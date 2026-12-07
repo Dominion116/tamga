@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useEscapeKey } from '../app/useEscapeKey';
 import { CREDITS } from '@tamga/content';
 import { PixelButton, PixelPanel } from '../components/ui';
 import { goTo } from '../state/actions';
-import { useStore } from '../state/store';
 import styles from './Credits.module.css';
 
 /** One credited asset, from public/assets/manifest.json. */
@@ -43,7 +43,6 @@ type Load = { state: 'loading' } | { state: 'ready'; credits: AssetCredits } | {
 /** The Credits screen: people and projects from content, assets from the asset manifest. */
 export function Credits() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
-  const overlayOpen = useStore((s) => s.session.overlays.length > 0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -59,15 +58,7 @@ export function Credits() {
     return () => controller.abort();
   }, []);
 
-  // Escape leads back to the menu, unless an overlay is open and owns Escape.
-  useEffect(() => {
-    if (overlayOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') goTo('menu');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [overlayOpen]);
+  useEscapeKey(() => goTo('menu'));
 
   return (
     <div className={styles.credits}>

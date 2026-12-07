@@ -1,0 +1,10 @@
+{
+  "//": "Local typecheck only (see CLAUDE.md): nothing is installed in this repo, so zod and vitest types resolve read-only from sibling projects.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "zod": ["../../../Relay/node_modules/zod/index.d.cts"],
+      "vitest": ["../../../splytai/node_modules/vitest/dist/index.d.ts"]
+    }
+  }
+}

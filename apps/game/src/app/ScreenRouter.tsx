@@ -1,7 +1,10 @@
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { BootLoader } from '../screens/BootLoader';
+import { ChapterComplete } from '../screens/ChapterComplete';
+import { ChapterSelect } from '../screens/ChapterSelect';
 import { Credits } from '../screens/Credits';
+import { GameplayStub } from '../screens/GameplayStub';
 import { MainMenu } from '../screens/MainMenu';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import type { ScreenId } from '../state/store';
@@ -11,18 +14,15 @@ import type { WipePhase } from './Wipe';
 import { Wipe } from './Wipe';
 import styles from './ScreenRouter.module.css';
 
-/** Screens that later phases build; until then they say so and lead back to the menu. */
-const ChapterSelect = () => <PlaceholderScreen title="Chapter Select" phase={3} />;
+/** The World Map arrives in Phase 4; until then it says so and leads back to the menu. */
 const WorldMap = () => <PlaceholderScreen title="World Map" phase={4} />;
-const Gameplay = () => <PlaceholderScreen title="Prologue" phase={5} note="Your autosave is kept, so Continue now works." />;
-const ChapterComplete = () => <PlaceholderScreen title="Chapter Complete" phase={3} />;
 
 const SCREENS: Record<ScreenId, ComponentType> = {
   boot: BootLoader,
   menu: MainMenu,
   chapterSelect: ChapterSelect,
   worldMap: WorldMap,
-  gameplay: Gameplay,
+  gameplay: GameplayStub,
   chapterComplete: ChapterComplete,
   credits: Credits,
 };

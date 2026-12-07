@@ -1,0 +1,20 @@
+.strip {
+  display: flex;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+}
+
+.numeral {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  color: var(--ink-500);
+}

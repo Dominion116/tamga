@@ -1,0 +1,34 @@
+import { CHAPTERS } from './chapters';
+import { COLLECTIBLES, OBJECTIVES } from './objectives';
+import type { Chapter, ChapterId, Collectible, Objective } from './types';
+
+const byId = new Map(CHAPTERS.map((c) => [c.id, c]));
+
+/** The chapter record for an id. Every ChapterId has one (checked by validateContent). */
+export function chapterFor(id: ChapterId): Chapter {
+  const chapter = byId.get(id);
+  if (!chapter) throw new Error(`Unknown chapter ${id}`);
+  return chapter;
+}
+
+/** The chapter that completing `id` unlocks, if any. */
+export function nextChapter(id: ChapterId): Chapter | undefined {
+  return CHAPTERS.find((c) => c.unlockCondition.type === 'chapterComplete' && c.unlockCondition.chapter === id);
+}
+
+export function objectivesFor(id: ChapterId): Objective[] {
+  return OBJECTIVES.filter((o) => o.chapter === id);
+}
+
+export function requiredObjectives(id: ChapterId): Objective[] {
+  return objectivesFor(id).filter((o) => o.required);
+}
+
+export function collectiblesFor(id: ChapterId): Collectible[] {
+  return COLLECTIBLES.filter((c) => c.chapter === id);
+}
+
+/** Roman numerals for chapter numbers; the Prologue has none. */
+export function chapterNumeral(chapter: Chapter): string {
+  return ['', 'I', 'II', 'III', 'IV', 'V'][chapter.number] ?? '';
+}

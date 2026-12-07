@@ -4,7 +4,8 @@ A five-chapter pixel-art story game set in a city made of glass, where everythin
 except what a courier seals. Every hidden thing in the game (NPC secrets, hidden choices, sealed
 bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the developers can peek.
 
-> Status: early development. Phase 1 of 12 (repository and pixel design system) is done.
+> Status: early development. Phases 1–3 of 12 are done: the pixel design system, the app shell and
+> menus, and Chapter Select with progression.
 > The full plan is in [`PRD.md`](PRD.md).
 
 ## Stack
@@ -31,6 +32,7 @@ docs/              asset licences and, later, architecture notes
 npm install
 npm run dev -w @tamga/game     # local dev server
 npm run build                  # typecheck + production build (what Vercel runs)
+npm test                       # content checks (schemas and cross-references)
 ```
 
 Requires Node `^20.19.0 || >=22.12.0`. Open `/#dev` for the design-system page, which shows every UI

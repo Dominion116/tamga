@@ -1,0 +1,68 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: var(--s-6);
+  background: var(--glass-950);
+}
+
+.panel {
+  width: calc(280 * var(--px));
+  max-height: 100%;
+  overflow: auto;
+}
+
+.panel > div {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.lede {
+  margin: 0;
+  color: var(--glass-300);
+}
+
+.objectives {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objectives li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.objectives li[data-done] {
+  color: var(--candle-200);
+}
+
+.tick {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(9 * var(--px));
+  height: calc(9 * var(--px));
+  border: var(--edge) solid var(--glass-500);
+}
+
+.optional {
+  color: var(--glass-400);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--glass-400);
+}

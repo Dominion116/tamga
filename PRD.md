@@ -662,11 +662,11 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the player can boot, open every menu item and change settings, and settings survive a refresh.
 
 ### Phase 3: Chapter Select, progression and Chapter Complete (~4 h)
-- [ ] Content package: chapter records for the Prologue and I–V (titles, descriptions and themes from the story bible), with zod schemas.
-- [ ] `progress` slice and the rules (§7.4); local persistence; New Game and Continue now real.
-- [ ] `ChapterSelector` with `ChapterCard` in all four states, the candle path and `LetterSealStrip`.
-- [ ] `ChapterComplete` screen (§5.13), with a Proof Card on mock entries and a working PNG export.
-- [ ] A dev menu action "complete current chapter" to exercise unlocking.
+- [x] Content package: chapter records for the Prologue and I–V (titles, descriptions and themes from the story bible), with zod schemas.
+- [x] `progress` slice and the rules (§7.4); local persistence; New Game and Continue now real.
+- [x] `ChapterSelector` with `ChapterCard` in all four states, the candle path and `LetterSealStrip`.
+- [x] `ChapterComplete` screen (§5.13), with a Proof Card on mock entries and a working PNG export.
+- [x] A dev menu action "complete current chapter" to exercise unlocking.
 - **Exit:** completing chapters in the dev menu unlocks the next one, updates the cards and letter seals, and survives a refresh.
 
 ### Phase 4: World Map (~4 h)

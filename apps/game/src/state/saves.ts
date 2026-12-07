@@ -1,32 +1,26 @@
-import { readJson, removeKey, writeJson } from './persist';
+import { readJson, removeKey, writeJsonDebounced } from './persist';
+import type { Progress } from './progress';
+import { sanitizeProgress } from './progress';
 
 /**
- * Save slots (PRD §6.3): one autosave plus three manual slots. Only the summary exists for now;
- * the full save (progress, inventory, flags) fills in from Phase 3.
+ * Save slots (PRD §6.3): one autosave plus three manual slots (the manual slots arrive with the
+ * pause menu in Phase 5). A save is versioned, so a later format can migrate an older one.
  */
-export interface SaveSummary {
-  /** The chapter id the save is in, e.g. 'prologue'. */
-  chapter: string;
-  /** Epoch milliseconds of the last write. */
-  updatedAt: number;
-}
-
 const AUTOSAVE = 'save:auto';
 const MANUAL = ['save:1', 'save:2', 'save:3'] as const;
+const VERSION = 1;
 
-function parse(raw: unknown): SaveSummary | null {
+export function readAutosave(): Progress | null {
+  const raw = readJson(AUTOSAVE);
   if (typeof raw !== 'object' || raw === null) return null;
-  const { chapter, updatedAt } = raw as Record<string, unknown>;
-  if (typeof chapter !== 'string' || typeof updatedAt !== 'number') return null;
-  return { chapter, updatedAt };
+  const { version, progress } = raw as Record<string, unknown>;
+  // Phase 2's placeholder saves had no version: they are ignored, as if there were no save.
+  return version === VERSION ? sanitizeProgress(progress) : null;
 }
 
-export function readAutosave(): SaveSummary | null {
-  return parse(readJson(AUTOSAVE));
-}
-
-export function writeAutosave(save: SaveSummary): void {
-  writeJson(AUTOSAVE, save);
+/** Debounced to 250 ms (PRD §6.3) and flushed when the page closes. */
+export function writeAutosave(progress: Progress): void {
+  writeJsonDebounced(AUTOSAVE, { version: VERSION, progress });
 }
 
 export function clearAllSaves(): void {

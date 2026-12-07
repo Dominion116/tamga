@@ -92,3 +92,8 @@ export function Glyph({ name, title, className, scale = 1 }: GlyphProps) {
     </svg>
   );
 }
+
+/** The raw pixel rows of a glyph ('#' = filled), for drawing it elsewhere (e.g. on a canvas). */
+export function glyphRows(name: GlyphName): readonly string[] {
+  return MAPS[name];
+}

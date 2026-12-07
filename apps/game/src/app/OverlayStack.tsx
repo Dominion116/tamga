@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { DevMenu } from '../overlays/DevMenu';
 import { JudgeIntro } from '../overlays/JudgeIntro';
 import { SettingsPanel } from '../overlays/SettingsPanel';
 import { closeOverlay } from '../state/actions';
@@ -12,6 +13,7 @@ export interface OverlayProps {
 const OVERLAYS: Record<OverlayId, ComponentType<OverlayProps>> = {
   settings: SettingsPanel,
   judgeIntro: JudgeIntro,
+  devMenu: DevMenu,
 };
 
 /**

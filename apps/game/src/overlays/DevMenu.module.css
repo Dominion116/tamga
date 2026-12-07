@@ -1,0 +1,21 @@
+.body {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.body button {
+  justify-content: flex-start;
+}
+
+.current {
+  margin: 0 0 var(--s-2);
+}
+
+.status {
+  color: var(--glass-300);
+}
+
+.note {
+  margin: var(--s-2) 0 0;
+  color: var(--glass-400);
+}

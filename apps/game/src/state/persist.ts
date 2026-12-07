@@ -4,6 +4,9 @@
  */
 const PREFIX = 'tamga:v1:';
 
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const pending = new Map<string, unknown>();
+
 export function readJson(key: string): unknown {
   try {
     const raw = window.localStorage.getItem(PREFIX + key);
@@ -21,16 +24,18 @@ export function writeJson(key: string, value: unknown): void {
   }
 }
 
+/** Removes a key, and cancels any debounced write still waiting for it (or it would come back). */
 export function removeKey(key: string): void {
+  const timer = timers.get(key);
+  if (timer !== undefined) clearTimeout(timer);
+  timers.delete(key);
+  pending.delete(key);
   try {
     window.localStorage.removeItem(PREFIX + key);
   } catch {
     // Nothing to do: storage is unavailable.
   }
 }
-
-const timers = new Map<string, ReturnType<typeof setTimeout>>();
-const pending = new Map<string, unknown>();
 
 /** Writes after `delay` ms of quiet; later writes to the same key replace earlier ones. */
 export function writeJsonDebounced(key: string, value: unknown, delay = 250): void {

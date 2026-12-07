@@ -17,7 +17,7 @@ These rules override the global "reuse before downloading" dependency rule for t
 
 ## Status (2026-12-07)
 Phase 1 is done and deployed at https://tamgagame.vercel.app (Vercel Root Directory = `apps/game`, config in `apps/game/vercel.json`).
-Phase 2 code is complete and typechecks clean: store and slices in `apps/game/src/state/` (store.ts, actions.ts, settings.ts, saves.ts, persist.ts), shell in `src/app/` (Shell, ScreenRouter + Wipe, OverlayStack, motion, applySettings, controls), screens in `src/screens/` (BootLoader, MainMenu + menu/, Credits, PlaceholderScreen), overlays in `src/overlays/` (SettingsPanel, JudgeIntro). Not yet done: the user's visual check on the deployed build. Phase 3 has not started.
+Phases 2 and 3 are merged. Phase 3 added: content records + zod schemas in `packages/content/src/` (types.ts, chapters.ts, objectives.ts, lookup.ts; schemas.ts/validate.ts/content.test.ts are test-only and never imported by the game, so zod stays out of the bundle; check them with `tsc -p packages/content/tsconfig.local.json`); progress rules as pure functions in `apps/game/src/state/progress.ts` (autosave `tamga:v1:save:auto`, versioned); screens ChapterSelect, ChapterComplete (+ complete/proofImage.ts), GameplayStub; DevMenu overlay (backquote key). Phase 4 has not started.
 
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
