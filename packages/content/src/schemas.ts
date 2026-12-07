@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { Chapter, Collectible, Objective } from './types';
+import { MAP_HEIGHT, MAP_WIDTH } from './locations';
+import type { Chapter, Collectible, Location, Objective } from './types';
 import { CHAPTER_IDS, GAME_IDS, NPC_IDS, WARD_IDS } from './types';
 
 /*
@@ -47,6 +48,25 @@ export const chapterSchema = z.object({
   ]),
 });
 
+export const locationSchema = z.object({
+  id: kebabId,
+  chapter: chapterIdSchema,
+  ward: z.enum(WARD_IDS),
+  name: text,
+  blurb: text,
+  mapPos: z.object({
+    x: z.number().int().min(8).max(MAP_WIDTH - 8),
+    y: z.number().int().min(8).max(MAP_HEIGHT - 8),
+  }),
+  discoveredBy: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('chapterStarted') }),
+    z.object({ type: z.literal('objective'), objective: kebabId }),
+  ]),
+  objectives: z.array(kebabId).readonly(),
+  collectibles: z.array(kebabId).readonly(),
+  sealedGame: z.enum(GAME_IDS).optional(),
+});
+
 export const objectiveSchema = z.object({
   id: kebabId,
   chapter: chapterIdSchema,
@@ -67,6 +87,7 @@ export const collectibleSchema = z.object({
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 export const schemasMatchTypes: [
   Same<z.infer<typeof chapterSchema>, Chapter>,
+  Same<z.infer<typeof locationSchema>, Location>,
   Same<z.infer<typeof objectiveSchema>, Objective>,
   Same<z.infer<typeof collectibleSchema>, Collectible>,
-] = [true, true, true];
+] = [true, true, true, true];

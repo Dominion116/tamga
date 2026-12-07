@@ -1,0 +1,106 @@
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--glass-950);
+  user-select: none;
+}
+
+/* The map window. overflow: clip, so focusing a marker can never scroll it out from under the camera. */
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline: var(--edge) solid var(--focus-color);
+  outline-offset: calc(-1 * var(--edge));
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.markers {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ward {
+  position: absolute;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  letter-spacing: var(--px);
+  white-space: nowrap;
+  opacity: 0.7;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.screen[data-lit] .ward {
+  color: var(--candle-200);
+}
+
+.header {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  left: var(--s-4);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-shadow: var(--px) var(--px) 0 var(--ink-950);
+  white-space: nowrap;
+}
+
+.zoom {
+  position: absolute;
+  bottom: var(--s-4);
+  left: var(--s-4);
+  z-index: 5;
+  display: flex;
+  gap: var(--s-2);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

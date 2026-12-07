@@ -10,6 +10,14 @@ export type ChapterNumber = 0 | 1 | 2 | 3 | 4 | 5;
 export const WARD_IDS = ['lowerRing', 'brinehook', 'millreach', 'spire', 'city'] as const;
 export type WardId = (typeof WARD_IDS)[number];
 
+export const WARD_NAMES: Record<WardId, string> = {
+  lowerRing: 'The Lower Ring',
+  brinehook: 'Brinehook Docks',
+  millreach: 'The Millreach',
+  spire: 'The Glass Spire',
+  city: 'The whole city',
+};
+
 export const NPC_IDS = ['wren', 'ledger', 'tamsin', 'orrin', 'silas', 'ossery', 'marrow', 'grell', 'hesper', 'pell'] as const;
 export type NpcId = (typeof NPC_IDS)[number];
 
@@ -30,6 +38,17 @@ export const NPC_NAMES: Record<NpcId, string> = {
 /** The seven sealed games (PRD §8). */
 export const GAME_IDS = ['longWick', 'tidegate', 'granary', 'lanternVote', 'lanternfall', 'appraisal', 'giftRing'] as const;
 export type GameId = (typeof GAME_IDS)[number];
+
+/** The sealed games’ names, as the player sees them. */
+export const GAME_NAMES: Record<GameId, string> = {
+  longWick: 'The Long Wick',
+  tidegate: 'The Tidegates',
+  granary: 'Granary Nights',
+  lanternVote: 'The Lantern Vote',
+  lanternfall: 'Lanternfall',
+  appraisal: 'The Appraisal',
+  giftRing: 'The Gift Ring',
+};
 
 /** Location, scene, objective and collectible ids are kebab-case strings, checked by validate.ts. */
 export type LocationId = string;
@@ -67,6 +86,7 @@ export interface Chapter {
   nights: string;
   /** Art paths under public/assets; null until the recoloured art exists (placeholders are drawn). */
   art: { card: string | null; complete: string | null; palette: PaletteWeighting };
+  /** The first location is the chapter's hub, where Wren arrives. */
   locations: readonly LocationId[];
   objectives: readonly ObjectiveId[];
   collectibles: readonly CollectibleId[];
@@ -75,6 +95,27 @@ export interface Chapter {
   sealedGames: readonly GameId[];
   letterSeal?: LetterSeal;
   unlockCondition: UnlockCondition;
+}
+
+/** When a location appears on the map. Flags join these with dialogue in Phase 6. */
+export type LocationCondition =
+  | { type: 'chapterStarted' }
+  | { type: 'objective'; objective: ObjectiveId };
+
+export interface Location {
+  id: LocationId;
+  chapter: ChapterId;
+  ward: WardId;
+  name: string;
+  /** One line for the location panel. */
+  blurb: string;
+  /** Position on the 640×360 map, in map pixels. */
+  mapPos: { x: number; y: number };
+  discoveredBy: LocationCondition;
+  /** Objectives done here; each objective is at exactly one location. */
+  objectives: readonly ObjectiveId[];
+  collectibles: readonly CollectibleId[];
+  sealedGame?: GameId;
 }
 
 export interface Objective {

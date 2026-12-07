@@ -1,0 +1,97 @@
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  /* Blocks the map while Wren is on the road. */
+  pointer-events: auto;
+}
+
+.band {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ink-950);
+}
+
+.wrap[data-phase='cover'] .band {
+  animation: cover var(--step-wipe) steps(6, end) forwards;
+}
+
+.wrap[data-phase='reveal'] .band {
+  animation: reveal var(--step-wipe) steps(6, end) forwards;
+}
+
+.label {
+  margin: 0;
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+/* Wren walks along the band's leading edge, one step per band step, two frames as she goes. */
+.courier {
+  position: absolute;
+  bottom: calc(24 * var(--px));
+  left: 0;
+  display: grid;
+  color: var(--candle-300);
+  animation: walk var(--step-wipe) steps(6, end) forwards;
+}
+
+.courier > span {
+  grid-area: 1 / 1;
+}
+
+.frameA {
+  animation: frameA calc(var(--step-wipe) / 3) steps(1, end) infinite;
+}
+
+.frameB {
+  animation: frameB calc(var(--step-wipe) / 3) steps(1, end) infinite;
+}
+
+@keyframes cover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes walk {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 14 * var(--px));
+  }
+}
+
+@keyframes frameA {
+  0% {
+    visibility: visible;
+  }
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes frameB {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}

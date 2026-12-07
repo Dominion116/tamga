@@ -1,0 +1,16 @@
+.counter {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: var(--edge) solid var(--glass-600);
+  background: var(--glass-950);
+  box-shadow: var(--drop);
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.n {
+  color: var(--candle-300);
+}

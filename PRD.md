@@ -670,10 +670,10 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** completing chapters in the dev menu unlocks the next one, updates the cards and letter seals, and survives a refresh.
 
 ### Phase 4: World Map (~4 h)
-- [ ] Location records for every chapter (§7.3) with map positions.
-- [ ] `WorldMap` with pan and integer zoom (mouse, touch and keys), `MapLocation` in all marker states, and `LocationPanel` (side panel, or bottom sheet on mobile).
-- [ ] Travel between discovered locations, with the courier wipe, and the `NightCounter`.
-- [ ] The Chapter 5 "whole city" variant and a static `CourierRoute`.
+- [x] Location records for every chapter (§7.3) with map positions.
+- [x] `WorldMap` with pan and integer zoom (mouse, touch and keys), `MapLocation` in all marker states, and `LocationPanel` (side panel, or bottom sheet on mobile).
+- [x] Travel between discovered locations, with the courier wipe, and the `NightCounter`.
+- [x] The Chapter 5 "whole city" variant and a static `CourierRoute`.
 - **Exit:** the player can move from Chapter Select to the map and travel between discovered locations, and locked or undiscovered places behave correctly.
 
 ### Phase 5: Gameplay viewport, HUD and pause (~5 h)

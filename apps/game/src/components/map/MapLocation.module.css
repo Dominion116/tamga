@@ -1,0 +1,85 @@
+.marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(9 * var(--px));
+  height: calc(9 * var(--px));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--state-available);
+  cursor: pointer;
+  /* A 1-px ink outline keeps every pin readable over the map. */
+  filter: drop-shadow(var(--px) 0 0 var(--ink-950)) drop-shadow(calc(-1 * var(--px)) 0 0 var(--ink-950))
+    drop-shadow(0 var(--px) 0 var(--ink-950)) drop-shadow(0 calc(-1 * var(--px)) 0 var(--ink-950));
+}
+
+.marker[data-state='current'] {
+  height: calc(11 * var(--px));
+  color: var(--candle-200);
+  z-index: 2;
+}
+
+.marker[data-state='locked'] {
+  color: var(--state-locked);
+  opacity: 0.85;
+}
+
+.marker[data-selected],
+.marker:hover {
+  z-index: 3;
+}
+
+.marker:focus-visible {
+  outline: var(--edge) solid var(--focus-color);
+  outline-offset: var(--px);
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+}
+
+.marker:hover .pin,
+.marker[data-selected] .pin {
+  transform: translateY(calc(-1 * var(--px)));
+}
+
+.drop {
+  position: absolute;
+  top: calc(-4 * var(--px));
+  right: calc(-5 * var(--px));
+  display: grid;
+  color: var(--candle-700);
+}
+
+.tamga {
+  position: absolute;
+  top: calc(-5 * var(--px));
+  left: calc(-6 * var(--px));
+  display: grid;
+  color: var(--candle-300);
+}
+
+/* The place's name, shown on hover, focus and selection. */
+.name {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  left: 50%;
+  display: none;
+  padding: var(--s-1) var(--s-2);
+  background: var(--ink-950);
+  color: var(--candle-100);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.marker:hover .name,
+.marker:focus-visible .name,
+.marker[data-selected] .name {
+  display: block;
+}

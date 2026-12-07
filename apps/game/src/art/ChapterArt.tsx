@@ -69,17 +69,20 @@ function draw(ward: WardId, seed: number, warm: number): Shape[] {
 
 interface ChapterArtProps {
   chapter: Chapter;
+  /** Draw another ward or variation, e.g. a location's thumbnail (PRD §5.5). */
+  ward?: WardId;
+  seed?: number;
   /** Locked chapters are seen through frosted glass: a dither, never a blur (PRD §5.1). */
   frosted?: boolean;
   className?: string;
 }
 
-export function ChapterArt({ chapter, frosted = false, className }: ChapterArtProps) {
+export function ChapterArt({ chapter, ward = chapter.ward, seed = 101 + chapter.number * 17, frosted = false, className }: ChapterArtProps) {
   // useId() can contain ':' or '«»', which some browsers reject inside url(#…).
   const patternId = `frost${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const shapes = useMemo(
-    () => draw(chapter.ward, 101 + chapter.number * 17, chapter.art.palette.candle),
-    [chapter.ward, chapter.number, chapter.art.palette.candle],
+    () => draw(ward, seed, chapter.art.palette.candle),
+    [ward, seed, chapter.art.palette.candle],
   );
   return (
     <svg
