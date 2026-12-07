@@ -1,5 +1,16 @@
-import type { ChapterId, CollectibleId, GameId, ObjectiveId } from '@tamga/content';
-import { CHAPTER_IDS, CHAPTERS, chapterFor, COLLECTIBLES, nextChapter, objectivesFor, OBJECTIVES, requiredObjectives } from '@tamga/content';
+import type { ChapterId, CollectibleId, GameId, LocationId, ObjectiveId } from '@tamga/content';
+import {
+  CHAPTER_IDS,
+  CHAPTERS,
+  chapterFor,
+  COLLECTIBLES,
+  hubFor,
+  locationFor,
+  nextChapter,
+  objectivesFor,
+  OBJECTIVES,
+  requiredObjectives,
+} from '@tamga/content';
 
 /*
  * The player's progress (PRD §7.2 PlayerProgress) and the progression rules (§7.4), as pure
@@ -24,6 +35,8 @@ export interface SealedResult {
 export interface Progress {
   /** The chapter Continue resumes. */
   currentChapter: ChapterId;
+  /** Where Wren is on the World Map: always a location of currentChapter (PRD §5.5). */
+  currentLocation: LocationId;
   unlockedChapters: readonly ChapterId[];
   startedChapters: readonly ChapterId[];
   completedChapters: readonly ChapterId[];
@@ -47,6 +60,7 @@ function touched(progress: Progress): Progress {
 export function newProgress(): Progress {
   return touched({
     currentChapter: 'prologue',
+    currentLocation: hubFor('prologue').id,
     unlockedChapters: CHAPTERS.filter((c) => c.unlockCondition.type === 'start').map((c) => c.id),
     startedChapters: [],
     completedChapters: [],
@@ -89,10 +103,25 @@ export function collectibleCount(progress: Progress, id: ChapterId): Count {
   return { done: all.filter((c) => progress.collectedItems.includes(c)).length, total: all.length };
 }
 
-/** Begins (or resumes, or replays) a chapter. Locked chapters cannot be started. */
+/**
+ * Begins (or resumes, or replays) a chapter. Locked chapters cannot be started. Wren stays where
+ * she is if that place belongs to the chapter, and otherwise arrives at its hub.
+ */
 export function startChapter(progress: Progress, id: ChapterId): Progress {
   if (!progress.unlockedChapters.includes(id)) return progress;
-  return touched({ ...progress, currentChapter: id, startedChapters: add(progress.startedChapters, id) });
+  const stay = locationFor(progress.currentLocation)?.chapter === id;
+  return touched({
+    ...progress,
+    currentChapter: id,
+    currentLocation: stay ? progress.currentLocation : hubFor(id).id,
+    startedChapters: add(progress.startedChapters, id),
+  });
+}
+
+/** Moves Wren to a location of the current chapter. The map decides whether she may go (map.ts). */
+export function moveTo(progress: Progress, id: LocationId): Progress {
+  if (locationFor(id)?.chapter !== progress.currentChapter || progress.currentLocation === id) return progress;
+  return touched({ ...progress, currentLocation: id });
 }
 
 export function completeObjective(progress: Progress, id: ObjectiveId): Progress {
@@ -197,8 +226,12 @@ export function sanitizeProgress(raw: unknown): Progress | null {
       if (isChapter(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) playTime[k] = v;
     });
   }
+  const currentChapter = isChapter(r.currentChapter) ? r.currentChapter : base.currentChapter;
+  const savedLocation = typeof r.currentLocation === 'string' ? locationFor(r.currentLocation) : undefined;
   return {
-    currentChapter: isChapter(r.currentChapter) ? r.currentChapter : base.currentChapter,
+    currentChapter,
+    // Saves from before the map (Phase 3) have no location: Wren starts at the chapter's hub.
+    currentLocation: savedLocation?.chapter === currentChapter ? savedLocation.id : hubFor(currentChapter).id,
     unlockedChapters: [...new Set([...base.unlockedChapters, ...unlocked])],
     startedChapters: ids(r.startedChapters, isChapter),
     completedChapters: ids(r.completedChapters, isChapter),

@@ -1,0 +1,86 @@
+/* A side panel on the right; on touch screens a bottom sheet (PRD §5.5). */
+.panel {
+  position: absolute;
+  top: calc(26 * var(--px));
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 10;
+  width: calc(112 * var(--px));
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.panel > div {
+  display: grid;
+  gap: var(--s-3);
+}
+
+@media (pointer: coarse) {
+  .panel {
+    top: auto;
+    left: var(--s-4);
+    width: auto;
+    max-height: 55%;
+  }
+}
+
+.art {
+  border: var(--edge) solid var(--ink-950);
+}
+
+.meta,
+.blurb,
+.game,
+.block {
+  margin: 0;
+}
+
+.meta {
+  color: var(--ink-500);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1.2;
+}
+
+.game {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--candle-700);
+}
+
+.block {
+  color: var(--candle-700);
+}
+
+.objectives {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objectives li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.objectives li[data-done] {
+  color: var(--ink-500);
+}
+
+.tick {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(9 * var(--px));
+  color: var(--candle-700);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}

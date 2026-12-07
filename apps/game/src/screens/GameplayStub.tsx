@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { chapterFor, chapterNumeral, collectiblesFor, objectivesFor } from '@tamga/content';
+import { chapterFor, chapterNumeral, collectiblesFor, locationFor, objectivesFor } from '@tamga/content';
 import { Glyph, KeyGlyph, PixelButton, PixelPanel } from '../components/ui';
 import { goTo, openOverlay, recordPlayTime } from '../state/actions';
 import { useStore } from '../state/store';
@@ -17,6 +17,7 @@ export function GameplayStub() {
   const id = progress?.currentChapter ?? 'prologue';
   const chapter = chapterFor(id);
   const numeral = chapterNumeral(chapter);
+  const here = progress ? locationFor(progress.currentLocation) : undefined;
 
   useEffect(() => {
     // `since` is when the page last became visible; null while it is hidden, so a hidden tab
@@ -44,7 +45,8 @@ export function GameplayStub() {
     <div className={styles.wrap}>
       <PixelPanel variant="glass" title={`${numeral ? `Chapter ${numeral}` : 'Prologue'} · ${chapter.title}`} className={styles.panel}>
         <p className={styles.lede}>
-          {chapter.nights}. The streets of this chapter are still being built; they open in phase 5.
+          {chapter.nights}.{here ? ` Wren is at ${here.name}.` : ''} The streets of this chapter are still being
+          built; they open in phase 5.
         </p>
         <ul className={styles.objectives} aria-label="Objectives">
           {objectivesFor(id).map((o) => (
@@ -61,7 +63,10 @@ export function GameplayStub() {
           </p>
         )}
         <div className={styles.actions}>
-          <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('chapterSelect')}>
+          <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('worldMap')}>
+            World Map
+          </PixelButton>
+          <PixelButton variant="glass" size="sm" onClick={() => goTo('chapterSelect')}>
             Chapter Select
           </PixelButton>
           <PixelButton variant="glass" size="sm" onClick={() => goTo('menu')}>

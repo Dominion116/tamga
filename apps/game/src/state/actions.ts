@@ -1,7 +1,8 @@
-import type { ChapterId, GameId } from '@tamga/content';
+import type { ChapterId, GameId, LocationId } from '@tamga/content';
 import { chapterFor, collectiblesFor, objectivesFor } from '@tamga/content';
 import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
+import * as map from './map';
 import { clearAllSaves } from './saves';
 import type { Settings } from './settings';
 import { DEFAULT_SETTINGS } from './settings';
@@ -90,6 +91,17 @@ export function continueGame(): void {
 export function playChapter(id: ChapterId): void {
   updateProgress((p) => rules.startChapter(p, id));
   if (getState().progress.current?.currentChapter === id) goTo('gameplay');
+}
+
+/**
+ * Travels on the World Map (PRD §5.5). Starts a game if there is none. Returns why not when the
+ * map refuses (undiscovered or locked); null on success.
+ */
+export function travelTo(id: LocationId): string | null {
+  const block = map.travelBlock(getState().progress.current ?? rules.newProgress(), id);
+  if (block) return block;
+  updateProgress((p) => map.travel(p, id));
+  return null;
 }
 
 export function recordPlayTime(id: ChapterId, ms: number): void {

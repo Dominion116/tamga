@@ -4,8 +4,20 @@
 // so the game bundle never includes zod; tests import them directly.
 export { CHAPTERS } from './chapters';
 export { COLLECTIBLES, OBJECTIVES } from './objectives';
-export { chapterFor, chapterNumeral, collectiblesFor, nextChapter, objectivesFor, requiredObjectives } from './lookup';
-export { CHAPTER_IDS, GAME_IDS, NPC_IDS, NPC_NAMES, WARD_IDS } from './types';
+export { COURIER_ROUTE, LOCATIONS, MAP_HEIGHT, MAP_WIDTH } from './locations';
+export {
+  chapterFor,
+  chapterNumeral,
+  collectiblesFor,
+  hubFor,
+  locationFor,
+  locationsFor,
+  nextChapter,
+  objectiveFor,
+  objectivesFor,
+  requiredObjectives,
+} from './lookup';
+export { CHAPTER_IDS, GAME_IDS, GAME_NAMES, NPC_IDS, NPC_NAMES, WARD_IDS, WARD_NAMES } from './types';
 export type {
   Chapter,
   ChapterId,
@@ -14,6 +26,9 @@ export type {
   CollectibleId,
   GameId,
   LetterSeal,
+  Location,
+  LocationCondition,
+  LocationId,
   NpcId,
   Objective,
   ObjectiveId,

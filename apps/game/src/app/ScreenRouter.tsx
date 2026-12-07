@@ -6,16 +6,13 @@ import { ChapterSelect } from '../screens/ChapterSelect';
 import { Credits } from '../screens/Credits';
 import { GameplayStub } from '../screens/GameplayStub';
 import { MainMenu } from '../screens/MainMenu';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { WorldMap } from '../screens/WorldMap';
 import type { ScreenId } from '../state/store';
 import { useStore } from '../state/store';
 import { useReducedMotion } from './motion';
 import type { WipePhase } from './Wipe';
 import { Wipe } from './Wipe';
 import styles from './ScreenRouter.module.css';
-
-/** The World Map arrives in Phase 4; until then it says so and leads back to the menu. */
-const WorldMap = () => <PlaceholderScreen title="World Map" phase={4} />;
 
 const SCREENS: Record<ScreenId, ComponentType> = {
   boot: BootLoader,

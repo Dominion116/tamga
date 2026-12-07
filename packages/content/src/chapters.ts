@@ -107,7 +107,8 @@ export const CHAPTERS: readonly Chapter[] = [
     nights: 'Nights 4–2',
     // The coldest, brightest palette in the game: the one place the seals glow like coals.
     art: { card: null, complete: null, palette: { glass: 0.75, candle: 0.25 } },
-    locations: ['lobby-of-clarity', 'archive-floors', 'prison-gallery', 'clear-room', 'spire-moon-well'],
+    // Wren gets in through the dry Moon Well, so it is the hub.
+    locations: ['spire-moon-well', 'lobby-of-clarity', 'archive-floors', 'prison-gallery', 'clear-room'],
     objectives: ['ch4-enter-spire', 'ch4-lanternfall', 'ch4-free-prisoners', 'ch4-appraisal', 'ch4-prison-pacts'],
     collectibles: ['ch4-archive-folio-1', 'ch4-archive-folio-2', 'ch4-archive-folio-3', 'ch4-archive-folio-4', 'ch4-archive-folio-5', 'ch4-archive-folio-6'],
     scenes: [],
@@ -131,7 +132,7 @@ export const CHAPTERS: readonly Chapter[] = [
     ward: 'city',
     nights: 'Night 1, then Midwinter morning',
     art: { card: null, complete: null, palette: { glass: 0.1, candle: 0.9 } },
-    locations: ['lit-market', 'busy-harbour', 'millreach-bonfire', 'spire-lobby', 'spire-door', 'midwinter-square'],
+    locations: ['spire-lobby', 'lit-market', 'busy-harbour', 'millreach-bonfire', 'spire-door', 'midwinter-square'],
     objectives: ['ch5-gift-ring', 'ch5-deliveries', 'ch5-last-seal', 'ch5-midwinter-morning', 'ch5-festivals'],
     collectibles: [],
     scenes: [],
