@@ -36,6 +36,13 @@ npm run build                  # typecheck + production build (what Vercel runs)
 Requires Node `^20.19.0 || >=22.12.0`. Open `/#dev` for the design-system page, which shows every UI
 primitive in every state at 2×–6× scale.
 
+## Deployment (Vercel)
+
+The Vercel project's **Root Directory is `apps/game`**, with "Include files outside the root
+directory" enabled so the workspace packages are available. Its settings live in
+[`apps/game/vercel.json`](apps/game/vercel.json), whose paths are relative to `apps/game`: the build
+runs the game's `build` script (typecheck, then `vite build`) and serves `apps/game/dist`.
+
 ## Art direction
 
 All art is authored for a 320×180 canvas and scaled by whole numbers only. Two palettes carry the
