@@ -86,8 +86,15 @@
   color: var(--candle-700);
 }
 
+/* Travel and Close stay in reach while the rest of the panel scrolls. */
 .actions {
+  position: sticky;
+  bottom: calc(-6 * var(--px));
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3);
+  margin-bottom: calc(-6 * var(--px));
+  padding: var(--s-3) 0 var(--s-6);
+  background: var(--ink-100);
 }

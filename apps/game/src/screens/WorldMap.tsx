@@ -64,7 +64,7 @@ function zoomAt(cam: Camera, z: Zoom, at: { x: number; y: number }, view: Size):
 /** The part of the viewport the location panel leaves uncovered: left of the side panel, or above the sheet. */
 function clearArea(view: Size): Size {
   const sheet = window.matchMedia('(pointer: coarse)').matches;
-  return sheet ? { w: view.w, h: Math.round(view.h * 0.45) } : { w: view.w - 124, h: view.h };
+  return sheet ? { w: view.w, h: Math.round(view.h * 0.4) } : { w: view.w - 124, h: view.h };
 }
 
 /** Pans, if needed, so a place sits in the uncovered part of the map. */
