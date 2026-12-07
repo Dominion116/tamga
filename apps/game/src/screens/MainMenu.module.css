@@ -1,0 +1,61 @@
+.menu {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.badges {
+  position: absolute;
+  top: var(--s-6);
+  right: var(--s-6);
+  z-index: 2;
+  display: flex;
+  gap: var(--s-3);
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding-top: var(--s-12);
+}
+
+.column {
+  position: absolute;
+  top: calc(20 * var(--px));
+  left: calc(20 * var(--px));
+  z-index: 1;
+  display: grid;
+  gap: var(--s-8);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: var(--size-hero);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: calc(2 * var(--px));
+  text-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--candle-800);
+}
+
+.mark {
+  filter: drop-shadow(calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--candle-800));
+}
+
+.buttons {
+  display: grid;
+  gap: var(--s-3);
+  width: calc(96 * var(--px));
+}
+
+.buttons button {
+  width: 100%;
+  justify-content: flex-start;
+}

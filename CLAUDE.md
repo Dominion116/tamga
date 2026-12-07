@@ -16,8 +16,10 @@ These rules override the global "reuse before downloading" dependency rule for t
 5. **Work one PRD phase at a time.** At the end of each phase, report what was built, the typecheck result and what's left, then stop and wait for the user before starting the next.
 
 ## Status (2026-12-07)
-Phase 1 code is complete and typechecks clean (local tsc, exit 0). Primitives live in `apps/game/src/components/ui/` (barrel `index.ts`; `Glyph` draws pixel glyphs from char maps; `toast.ts` is the toast store); `#dev` is `src/dev/DevPage.tsx`, lazy-loaded by `src/App.tsx` via hash routing. Not yet done: the visual exit check on a Vercel preview, verifying the two font licences (docs/asset-licences.md), and the first commit. Phase 2 has not started.
+Phase 1 is done and deployed at https://tamgagame.vercel.app (Vercel Root Directory = `apps/game`, config in `apps/game/vercel.json`).
+Phase 2 code is complete and typechecks clean: store and slices in `apps/game/src/state/` (store.ts, actions.ts, settings.ts, saves.ts, persist.ts), shell in `src/app/` (Shell, ScreenRouter + Wipe, OverlayStack, motion, applySettings, controls), screens in `src/screens/` (BootLoader, MainMenu + menu/, Credits, PlaceholderScreen), overlays in `src/overlays/` (SettingsPanel, JudgeIntro). Not yet done: the user's visual check on the deployed build. Phase 3 has not started.
 
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
 - Commit only when the user asks.
+- Never push to `main` directly. Work on a descriptively named branch (e.g. `phase-3/chapter-select`), open a PR, merge it with a merge commit (not squash), then delete the branch locally and on GitHub.

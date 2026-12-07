@@ -81,9 +81,18 @@
   --step-wipe: 480ms;
 }
 
+/*
+ * Reduced motion. useApplySettings() sets data-motion on <html> from Settings (System, On, Off);
+ * the media query only covers the first paint, before that runs.
+ */
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion='full']) {
     --step-fast: 0ms;
     --step-wipe: 0ms;
   }
+}
+
+:root[data-motion='reduced'] {
+  --step-fast: 0ms;
+  --step-wipe: 0ms;
 }

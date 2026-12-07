@@ -1,0 +1,21 @@
+.panel {
+  width: calc(240 * var(--px));
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-8);
+}
+
+.option {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--s-4);
+}
+
+.text {
+  margin: 0;
+  line-height: calc(10 * var(--px));
+}

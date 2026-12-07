@@ -1,0 +1,54 @@
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.label {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: calc(12 * var(--px));
+  padding: var(--s-1) var(--s-3);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-200);
+  color: var(--ink-800);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  box-shadow: inset var(--px) var(--px) 0 0 var(--ink-100);
+}
+
+.option:hover {
+  background: var(--ink-100);
+}
+
+.option[aria-checked='true'] {
+  background: var(--candle-300);
+  color: var(--ink-900);
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--candle-100),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--candle-500);
+}
+
+/* The check keeps its space when hidden, so selecting never shifts the row. */
+.mark {
+  visibility: hidden;
+}
+
+.option[aria-checked='true'] .mark {
+  visibility: visible;
+}

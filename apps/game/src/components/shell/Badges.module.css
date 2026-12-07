@@ -1,0 +1,45 @@
+.testnet,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: calc(12 * var(--px));
+  padding: 0 var(--s-3);
+  border: var(--edge) solid var(--ink-950);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Dashed edge: a testnet marker should never look like a real-money badge. */
+.testnet {
+  border: var(--edge) dashed var(--glass-300);
+  background: rgb(14 26 43 / 0.8);
+  color: var(--glass-200);
+}
+
+.chip {
+  padding-right: var(--px);
+  background: rgb(14 26 43 / 0.8);
+  color: var(--glass-100);
+  border-color: var(--glass-600);
+}
+
+.name {
+  max-width: calc(80 * var(--px));
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+.purse {
+  display: inline-flex;
+  align-items: center;
+  height: calc(8 * var(--px));
+  padding: 0 var(--s-2);
+  background: var(--candle-800);
+  color: var(--candle-200);
+  box-shadow: inset 0 0 0 var(--px) var(--candle-300);
+  font-variant-numeric: tabular-nums;
+}

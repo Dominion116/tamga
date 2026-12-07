@@ -1,0 +1,117 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* The night sky: flat bands, no gradient. */
+  background:
+    linear-gradient(var(--glass-950) 0 40%, transparent 40%),
+    linear-gradient(#0c1726 0 70%, transparent 70%),
+    var(--glass-900);
+}
+
+/* Stars and snow are one-pixel elements whose box-shadows are the actual pixels. */
+.stars,
+.snow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--px);
+  height: var(--px);
+  background: transparent;
+}
+
+.moon {
+  position: absolute;
+  top: calc(18 * var(--px));
+  left: calc(232 * var(--px));
+  width: calc(14 * var(--px));
+  height: calc(14 * var(--px));
+  background: var(--glass-100);
+  box-shadow:
+    inset calc(-3 * var(--px)) calc(-2 * var(--px)) 0 0 var(--glass-300),
+    0 0 0 var(--px) var(--glass-700);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+/* Each skyline svg is two tiles wide; drifting left by one tile loops it without a seam. */
+.layer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(640 * var(--px));
+  height: calc(180 * var(--px));
+  animation: drift linear infinite;
+}
+
+.far {
+  animation-duration: 240s;
+  animation-timing-function: steps(320, end);
+}
+
+.mid {
+  animation-duration: 140s;
+  animation-timing-function: steps(320, end);
+}
+
+.near {
+  animation-duration: 70s;
+  animation-timing-function: steps(320, end);
+}
+
+.spire {
+  position: absolute;
+  bottom: 0;
+  left: calc(196 * var(--px));
+  width: calc(24 * var(--px));
+  height: calc(150 * var(--px));
+}
+
+.glint {
+  animation: glint 4s steps(1, end) infinite;
+}
+
+.snow {
+  animation: fall linear infinite;
+}
+
+.snowFar {
+  animation-duration: 36s;
+  animation-timing-function: steps(180, end);
+}
+
+.snowNear {
+  animation-duration: 18s;
+  animation-timing-function: steps(180, end);
+}
+
+/* Reduced motion stops idle animation (PRD §5.1). */
+:root[data-motion='reduced'] .layer,
+:root[data-motion='reduced'] .snow,
+:root[data-motion='reduced'] .glint {
+  animation: none;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(calc(-320 * var(--px)));
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(calc(-180 * var(--px)));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes glint {
+  0%,
+  85% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 1;
+  }
+}

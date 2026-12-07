@@ -1,0 +1,57 @@
+.fields {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.note {
+  margin: calc(-3 * var(--px)) 0 0;
+  color: var(--ink-500);
+  line-height: calc(10 * var(--px));
+}
+
+.status {
+  margin: 0;
+}
+
+.sample {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-left: calc(2 * var(--px)) solid var(--candle-500);
+  background: var(--ink-200);
+}
+
+.controls {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.controls th,
+.controls td {
+  padding: var(--s-1) var(--s-2);
+  border-bottom: var(--edge) solid var(--ink-200);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.controls thead th {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--ink-500);
+}
+
+.controls tbody th {
+  font-weight: 400;
+}
+
+.keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.keyNote {
+  color: var(--ink-500);
+}

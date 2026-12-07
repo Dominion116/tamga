@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
 import { useIntegerScale } from '../app/scale';
+import { patchSettings } from '../state/actions';
+import type { TextSize } from '../state/settings';
+import { TEXT_SIZES } from '../state/settings';
+import { useStore } from '../state/store';
 import type { ButtonDemoState, ButtonVariant, GlyphName, PanelVariant, ToastTone } from '../components/ui';
 import {
   ConfirmDialog,
@@ -10,6 +14,7 @@ import {
   Modal,
   NotificationToast,
   PixelButton,
+  PixelChoice,
   PixelPanel,
   PixelSlider,
   PixelTabs,
@@ -20,7 +25,6 @@ import {
 import styles from './DevPage.module.css';
 
 const SCALES = [2, 3, 4, 5, 6] as const;
-const TEXT_SCALES = [1, 1.25, 1.5] as const;
 
 const PALETTE: Record<string, readonly string[]> = {
   Glass: ['950', '900', '800', '700', '600', '500', '400', '300', '200', '100'].map((n) => `--glass-${n}`),
@@ -77,8 +81,11 @@ function Section({ title, note, children }: { title: string; note?: string; chil
  */
 export default function DevPage() {
   const [fixedScale, setFixedScale] = useState<number | undefined>(undefined);
-  const scale = useIntegerScale(fixedScale);
-  const [textScale, setTextScale] = useState<number>(1);
+  // A preview scale may exceed the window here: the page scrolls.
+  const scale = useIntegerScale(fixedScale, true);
+  const textScale = useStore((s) => s.settings.text.size);
+  const setTextScale = (size: TextSize) => patchSettings('text', { size });
+  const [choice, setChoice] = useState<'slow' | 'normal' | 'instant'>('normal');
 
   const [volume, setVolume] = useState(70);
   const [speed, setSpeed] = useState(2);
@@ -87,14 +94,6 @@ export default function DevPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [dangerOpen, setDangerOpen] = useState(false);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty('--text-scale', String(textScale));
-    return () => {
-      root.style.removeProperty('--text-scale');
-    };
-  }, [textScale]);
 
   return (
     <main className={styles.page}>
@@ -130,7 +129,7 @@ export default function DevPage() {
           </div>
           <div className={styles.group} role="group" aria-label="Text size">
             <span className={styles.groupLabel}>Text</span>
-            {TEXT_SCALES.map((t) => (
+            {TEXT_SIZES.map((t) => (
               <PixelButton
                 key={t}
                 size="sm"
@@ -200,6 +199,21 @@ export default function DevPage() {
             </PixelPanel>
           ))}
         </div>
+      </Section>
+
+      <Section title="PixelChoice" note="A radio group: arrow keys move and select. The check mark shows the choice.">
+        <PixelPanel variant="parchment" className={styles.settings}>
+          <PixelChoice
+            label="Text speed"
+            options={[
+              { value: 'slow', label: 'Slow' },
+              { value: 'normal', label: 'Normal' },
+              { value: 'instant', label: 'Instant' },
+            ]}
+            value={choice}
+            onChange={setChoice}
+          />
+        </PixelPanel>
       </Section>
 
       <Section title="PixelSlider and PixelToggle">

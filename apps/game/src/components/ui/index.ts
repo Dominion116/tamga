@@ -9,6 +9,8 @@ export type { ModalProps } from './Modal';
 export { NotificationToast, ToastViewport } from './NotificationToast';
 export { PixelButton } from './PixelButton';
 export type { ButtonDemoState, ButtonVariant, PixelButtonProps } from './PixelButton';
+export { PixelChoice } from './PixelChoice';
+export type { ChoiceOption } from './PixelChoice';
 export { PixelPanel } from './PixelPanel';
 export type { PanelVariant, PixelPanelProps } from './PixelPanel';
 export { PixelSlider } from './PixelSlider';

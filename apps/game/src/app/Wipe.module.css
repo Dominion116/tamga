@@ -1,0 +1,34 @@
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: var(--ink-950);
+  /* Blocks clicks on the screen underneath while it changes. */
+  pointer-events: auto;
+}
+
+.wipe[data-phase='cover'] {
+  animation: cover calc(var(--step-wipe) / 2) steps(7, end) forwards;
+}
+
+.wipe[data-phase='reveal'] {
+  animation: reveal calc(var(--step-wipe) / 2) steps(7, end) forwards;
+}
+
+@keyframes cover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}

@@ -1,8 +1,7 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react';
-import { Stage } from './app/Stage';
-import { useIntegerScale } from './app/scale';
-import { PixelButton, ToastViewport } from './components/ui';
-import styles from './App.module.css';
+import { useApplySettings } from './app/applySettings';
+import { Shell } from './app/Shell';
+import { ToastViewport } from './components/ui';
 
 // The design-system page is its own chunk, so it costs the game nothing until #dev is opened.
 const DevPage = lazy(() => import('./dev/DevPage'));
@@ -16,24 +15,10 @@ function useHash(): string {
   return useSyncExternalStore(subscribeHash, () => window.location.hash);
 }
 
-/** Stand-in title card until the screen router and Main Menu arrive in Phase 2. */
-function Home() {
-  const scale = useIntegerScale();
-  return (
-    <Stage scale={scale}>
-      <div className={styles.home}>
-        <h1 className={styles.logo}>TAMGA</h1>
-        <p className={styles.tagline}>A city made of glass.</p>
-        <PixelButton variant="glass" size="sm" onClick={() => (window.location.hash = '#dev')}>
-          Design system
-        </PixelButton>
-      </div>
-    </Stage>
-  );
-}
-
+/** No URL router (PRD §6.1): the game is one shell; #dev swaps in the design-system page. */
 export function App() {
   const hash = useHash();
+  useApplySettings();
   return (
     <>
       {hash === '#dev' ? (
@@ -41,7 +26,7 @@ export function App() {
           <DevPage />
         </Suspense>
       ) : (
-        <Home />
+        <Shell />
       )}
       <ToastViewport />
     </>
