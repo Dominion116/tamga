@@ -1,0 +1,89 @@
+/*
+ * Tamga design tokens (PRD §5.1).
+ *
+ * Every size is a whole number of art pixels: write calc(N * var(--px)).
+ * --px is the integer scale of the 320×180 canvas, set by useIntegerScale().
+ * Colour values are ⏳ STYLE: they are refined when the recoloured asset packs land.
+ */
+:root {
+  --px: 3px;
+  --text-scale: 1;
+
+  /* Glass: transparent things, the Bureau, cold light. */
+  --glass-950: #0a1320;
+  --glass-900: #0e1a2b;
+  --glass-800: #16283f;
+  --glass-700: #22395a;
+  --glass-600: #345577;
+  --glass-500: #4f7a9e;
+  --glass-400: #78a3c2;
+  --glass-300: #a6c9de;
+  --glass-200: #cfe4ef;
+  --glass-100: #eaf5fa;
+
+  /* Candle: tamga seals, warm light, the restored city. */
+  --candle-900: #2a0f0c;
+  --candle-800: #4a1712; /* oxblood wax */
+  --candle-700: #7a2418;
+  --candle-600: #a8401f;
+  --candle-500: #d0662a;
+  --candle-400: #e8913a; /* ember */
+  --candle-300: #f2b950; /* brass */
+  --candle-200: #f8d98a;
+  --candle-100: #fcefc4;
+  --candle-50: #fff8e6;
+
+  /* Ink: text, frames, shadows, parchment. */
+  --ink-950: #07060a;
+  --ink-900: #0b0a10;
+  --ink-800: #1a1822;
+  --ink-700: #2c2936;
+  --ink-500: #5b5666;
+  --ink-300: #a39d8e;
+  --ink-200: #d8ccb2;
+  --ink-100: #efe6d2; /* parchment */
+
+  /* States: always paired with an icon or pattern, never colour alone. */
+  --state-locked: var(--glass-500);
+  --state-available: var(--candle-300);
+  --state-progress: var(--candle-400);
+  --state-completed: var(--candle-500);
+  --state-danger: #c2362b;
+  --state-verified: #3f8f5a;
+
+  /* Type. Sizes are in art pixels, multiplied by the text-size setting for long text. */
+  --font-display: 'Pixelify Sans', ui-monospace, monospace;
+  --font-label: 'Silkscreen', ui-monospace, monospace;
+  --font-body: 'Pixelify Sans', ui-monospace, monospace;
+  --size-label: calc(8 * var(--px));
+  --size-body: calc(8 * var(--px) * var(--text-scale));
+  --size-title: calc(16 * var(--px));
+  --size-hero: calc(32 * var(--px));
+
+  /* Spacing, in art pixels. */
+  --s-1: calc(1 * var(--px));
+  --s-2: calc(2 * var(--px));
+  --s-3: calc(3 * var(--px));
+  --s-4: calc(4 * var(--px));
+  --s-6: calc(6 * var(--px));
+  --s-8: calc(8 * var(--px));
+  --s-12: calc(12 * var(--px));
+  --s-16: calc(16 * var(--px));
+
+  /* Frames: a 1-px outline, a 1-px inner highlight, a hard 2-px drop shadow. No blur, ever. */
+  --edge: var(--px);
+  --drop: calc(2 * var(--px)) calc(2 * var(--px)) 0 0 var(--ink-950);
+  /* Focus is a 2-px dashed candle-gold outline (PRD §5.1); surfaces may darken the gold for contrast. */
+  --focus-color: var(--candle-300);
+
+  /* Motion: steps, not easing. */
+  --step-fast: 120ms;
+  --step-wipe: 480ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --step-fast: 0ms;
+    --step-wipe: 0ms;
+  }
+}

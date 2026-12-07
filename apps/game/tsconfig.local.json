@@ -1,0 +1,26 @@
+{
+  "//": "Local typecheck only (see CLAUDE.md): nothing is installed in this repo, so type packages resolve read-only from sibling projects. Vercel uses tsconfig.json.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@tamga/shared": [
+        "../../packages/shared/src/index.ts"
+      ],
+      "@tamga/content": [
+        "../../packages/content/src/index.ts"
+      ],
+      "react": [
+        "../../../balota/node_modules/@types/react/index.d.ts"
+      ],
+      "react/*": [
+        "../../../balota/node_modules/@types/react/*"
+      ],
+      "react-dom": [
+        "../../../balota/node_modules/@types/react-dom/index.d.ts"
+      ],
+      "react-dom/*": [
+        "../../../balota/node_modules/@types/react-dom/*"
+      ]
+    }
+  }
+}

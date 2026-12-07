@@ -1,0 +1,56 @@
+# Dependencies (installed by Vercel / CI, never committed)
+node_modules/
+.pnpm-store/
+.yarn/
+
+# Build output and caches
+dist/
+build/
+.vite/
+*.tsbuildinfo
+.turbo/
+.cache/
+.eslintcache
+
+# Hardhat (packages/contracts, Phase 11)
+packages/contracts/artifacts/
+packages/contracts/cache/
+packages/contracts/typechain-types/
+packages/contracts/fhevmTemp/
+
+# Tests (Vitest, Playwright)
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Environment and secrets. Commit only .env.example.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Deploy tooling
+.vercel/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editors and local AI tool settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

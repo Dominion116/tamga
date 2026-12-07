@@ -1,0 +1,89 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: rgb(7 6 10 / 0.72);
+  animation: fade var(--step-fast) steps(3, end);
+}
+
+.dialog {
+  --bg: var(--ink-100);
+  --fg: var(--ink-900);
+  --hi: var(--candle-50);
+  --bar: var(--ink-200);
+  --bar-fg: var(--ink-800);
+  --focus-color: var(--candle-600);
+
+  display: grid;
+  max-height: calc(100dvh - 8 * var(--px));
+  overflow: auto;
+  border: var(--edge) solid var(--ink-950);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--hi),
+    var(--drop);
+  animation: drop-in var(--step-fast) steps(3, end);
+}
+
+.dialog:focus-visible {
+  outline: none;
+}
+
+.dialog[data-variant='glass'] {
+  --bg: var(--glass-900);
+  --fg: var(--glass-100);
+  --hi: var(--glass-600);
+  --bar: var(--glass-800);
+  --bar-fg: var(--glass-200);
+  --focus-color: var(--candle-300);
+  border-color: var(--glass-300);
+}
+
+.dialog[data-variant='brass'] {
+  --bg: var(--candle-900);
+  --fg: var(--candle-100);
+  --hi: var(--candle-300);
+  --bar: var(--candle-800);
+  --bar-fg: var(--candle-200);
+  --focus-color: var(--candle-300);
+}
+
+.title {
+  margin: var(--px);
+  padding: var(--s-3) var(--s-6);
+  background: var(--bar);
+  color: var(--bar-fg);
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: calc(10 * var(--px));
+  border-bottom: var(--edge) solid var(--ink-950);
+}
+
+.body {
+  padding: var(--s-6);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s-4);
+  padding: 0 var(--s-6) var(--s-6);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop-in {
+  from {
+    transform: translateY(calc(-6 * var(--px)));
+  }
+}

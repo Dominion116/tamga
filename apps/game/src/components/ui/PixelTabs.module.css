@@ -1,0 +1,53 @@
+.tabs {
+  display: grid;
+}
+
+.list {
+  display: flex;
+  gap: var(--s-1);
+  padding-left: var(--s-2);
+}
+
+/* The selected tab joins the panel below it: it sits 1 px lower and has no bottom edge. */
+.tab {
+  position: relative;
+  top: var(--px);
+  padding: var(--s-2) var(--s-4);
+  border: var(--edge) solid var(--ink-950);
+  border-bottom: 0;
+  background: var(--ink-700);
+  color: var(--ink-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  box-shadow: inset var(--px) var(--px) 0 0 var(--ink-500);
+}
+
+.tab:hover {
+  color: var(--ink-100);
+}
+
+/* Selection is shown by position, an underline mark and colour together. */
+.tab[aria-selected='true'] {
+  z-index: 1;
+  padding-bottom: calc(3 * var(--px));
+  background: var(--ink-100);
+  color: var(--ink-900);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--candle-50);
+  text-decoration: underline;
+  text-decoration-thickness: var(--px);
+  text-underline-offset: calc(2 * var(--px));
+  --focus-color: var(--candle-600);
+}
+
+.panel {
+  padding: var(--s-6);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-100);
+  color: var(--ink-900);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--candle-50),
+    var(--drop);
+  --focus-color: var(--candle-600);
+}

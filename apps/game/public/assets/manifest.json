@@ -1,0 +1,27 @@
+{
+  "$comment": "Every asset file the game ships, with its source and licence (PRD §13). Mirror of docs/asset-licences.md. Allowed: CC0 (preferred), CC-BY (credited on the Credits screen), OFL for fonts. Never NC, ND or personal-use-only.",
+  "version": 1,
+  "files": [],
+  "remote": [
+    {
+      "name": "Pixelify Sans",
+      "use": "Display, headings, dialogue and long text",
+      "loadedFrom": "https://fonts.googleapis.com/css2?family=Pixelify+Sans",
+      "source": "https://fonts.google.com/specimen/Pixelify+Sans",
+      "author": "Stefie Justprince",
+      "licence": "OFL-1.1",
+      "licenceVerified": "2026-12-07",
+      "changes": "None"
+    },
+    {
+      "name": "Silkscreen",
+      "use": "Labels, buttons and HUD",
+      "loadedFrom": "https://fonts.googleapis.com/css2?family=Silkscreen",
+      "source": "https://fonts.google.com/specimen/Silkscreen",
+      "author": "Jason Kottke",
+      "licence": "OFL-1.1",
+      "licenceVerified": "2026-12-07",
+      "changes": "None"
+    }
+  ]
+}

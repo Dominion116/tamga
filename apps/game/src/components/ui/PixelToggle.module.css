@@ -1,0 +1,66 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-6);
+  width: 100%;
+  padding: var(--s-1) 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.state {
+  min-width: calc(14 * var(--px));
+  text-align: left;
+}
+
+.groove {
+  position: relative;
+  display: block;
+  width: calc(18 * var(--px));
+  height: calc(10 * var(--px));
+  background: var(--ink-800);
+  border: var(--edge) solid var(--ink-950);
+  box-shadow: inset 0 var(--px) 0 0 var(--ink-950);
+}
+
+.groove[data-on] {
+  background: var(--candle-500);
+  box-shadow: inset 0 var(--px) 0 0 var(--candle-700);
+}
+
+.knob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
+  background: var(--glass-300);
+  border-right: var(--edge) solid var(--ink-950);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--glass-100);
+  transition: left var(--step-fast) steps(2, end);
+}
+
+.groove[data-on] .knob {
+  left: calc(8 * var(--px));
+  background: var(--candle-200);
+  border-right: 0;
+  border-left: var(--edge) solid var(--ink-950);
+  box-shadow: inset var(--px) var(--px) 0 0 var(--candle-50);
+}

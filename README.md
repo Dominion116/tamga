@@ -1,0 +1,48 @@
+# Tamga
+
+A five-chapter pixel-art story game set in a city made of glass, where everything is visible —
+except what a courier seals. Every hidden thing in the game (NPC secrets, hidden choices, sealed
+bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the developers can peek.
+
+> Status: early development. Phase 1 of 12 (repository and pixel design system) is done.
+> The full plan is in [`PRD.md`](PRD.md).
+
+## Stack
+
+- **Game client** — Vite, React 19 and TypeScript; Phaser for gameplay (from Phase 5).
+- **Contracts** — Solidity on Zama FHEVM, Hardhat (Phase 11).
+- **API** — Node.js, Fastify and MongoDB Atlas (Phase 9).
+- **Hosting** — Vercel.
+
+## Repository layout
+
+```text
+apps/game          the game client (Vite + React)
+apps/api           backend API (Phase 9)
+packages/shared    shared TypeScript types, ABIs, addresses
+packages/content   story data: chapters, scenes, dialogue, items
+packages/contracts Solidity contracts (Phase 11)
+docs/              asset licences and, later, architecture notes
+```
+
+## Running it
+
+```sh
+npm install
+npm run dev -w @tamga/game     # local dev server
+npm run build                  # typecheck + production build (what Vercel runs)
+```
+
+Requires Node `^20.19.0 || >=22.12.0`. Open `/#dev` for the design-system page, which shows every UI
+primitive in every state at 2×–6× scale.
+
+## Art direction
+
+All art is authored for a 320×180 canvas and scaled by whole numbers only. Two palettes carry the
+story: cold **glass** for the transparent city, warm **candle** for seals and the restored city.
+Assets come from free CC0 / CC-BY packs, recoloured; every file and its licence is recorded in
+[`docs/asset-licences.md`](docs/asset-licences.md).
+
+## Licence
+
+Code: MIT. Fonts (Pixelify Sans, Silkscreen): SIL Open Font License 1.1, served by Google Fonts.

@@ -1,0 +1,20 @@
+{
+  "name": "tamga",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Tamga: a five-chapter pixel-art story game where every hidden thing is sealed with Zama FHEVM on Sepolia.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/game",
+    "packages/content",
+    "packages/shared"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @tamga/game",
+    "typecheck": "npm run typecheck -w @tamga/game",
+    "typecheck:local": "node ../Relay/node_modules/typescript/bin/tsc -p apps/game/tsconfig.local.json"
+  }
+}

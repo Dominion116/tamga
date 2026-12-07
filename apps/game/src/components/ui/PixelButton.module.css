@@ -1,0 +1,96 @@
+/*
+ * Drawn in CSS until the recoloured 9-slice button sprites land (PRD §13).
+ * Every edge is a whole art pixel: --px is the integer canvas scale.
+ */
+.button {
+  --face: var(--candle-300);
+  --face-hover: var(--candle-200);
+  --hi: var(--candle-100);
+  --lo: var(--candle-500);
+  --text: var(--ink-900);
+  --rim: var(--ink-950);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: calc(16 * var(--px));
+  padding: var(--s-3) var(--s-6);
+  border: var(--edge) solid var(--rim);
+  border-radius: 0;
+  background: var(--face);
+  color: var(--text);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--hi),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--lo),
+    var(--drop);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button[data-size='sm'] {
+  min-height: calc(12 * var(--px));
+  padding: var(--s-2) var(--s-4);
+}
+
+.button[data-variant='glass'] {
+  --face: rgb(120 163 194 / 0.22);
+  --face-hover: rgb(166 201 222 / 0.34);
+  --hi: var(--glass-200);
+  --lo: var(--glass-600);
+  --text: var(--glass-100);
+  --rim: var(--glass-950);
+}
+
+.button[data-variant='parchment'] {
+  --face: var(--ink-100);
+  --face-hover: var(--candle-50);
+  --hi: var(--candle-50);
+  --lo: var(--ink-300);
+  --text: var(--ink-900);
+  --focus-color: var(--candle-600);
+}
+
+/* Hover: raised 1 px, with a highlight. The shadow grows by 1 px so it still meets the ground. */
+.button:not([aria-disabled]):hover,
+.button[data-demo='hover'] {
+  background: var(--face-hover);
+  transform: translateY(calc(-1 * var(--px)));
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--hi),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--lo),
+    calc(2 * var(--px)) calc(3 * var(--px)) 0 0 var(--ink-950);
+}
+
+/* Pressed: down 1 px, no shadow, the bevel flips. */
+.button:not([aria-disabled]):active,
+.button[data-demo='pressed'] {
+  background: var(--face);
+  transform: translateY(var(--px));
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--lo),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--hi);
+}
+
+.button[data-demo='focus'] {
+  outline: calc(2 * var(--px)) dashed var(--focus-color);
+  outline-offset: calc(2 * var(--px));
+}
+
+.button[aria-disabled] {
+  --face: var(--ink-700);
+  --hi: var(--ink-500);
+  --lo: var(--ink-800);
+  --text: var(--ink-300);
+  cursor: not-allowed;
+}
+
+.label {
+  display: block;
+}

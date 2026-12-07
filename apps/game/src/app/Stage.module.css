@@ -1,0 +1,15 @@
+.letterbox {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--glass-950);
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-900);
+  image-rendering: pixelated;
+}

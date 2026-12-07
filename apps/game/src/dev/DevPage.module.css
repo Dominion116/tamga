@@ -1,0 +1,191 @@
+.page {
+  display: grid;
+  gap: var(--s-12);
+  max-width: calc(320 * var(--px));
+  margin: 0 auto;
+  padding: var(--s-12) var(--s-8) calc(40 * var(--px));
+  color: var(--glass-100);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-6);
+  padding-bottom: var(--s-6);
+  border-bottom: var(--edge) solid var(--glass-700);
+}
+
+.h1 {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-6);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.groupLabel {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  color: var(--glass-300);
+}
+
+.section {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.h2 {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  color: var(--candle-300);
+}
+
+.note {
+  margin: 0;
+  color: var(--glass-300);
+}
+
+.display {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+}
+
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.swatchRow .groupLabel {
+  width: calc(40 * var(--px));
+}
+
+.swatch {
+  width: calc(16 * var(--px));
+  height: calc(16 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: var(--edge) solid var(--ink-950);
+  color: var(--ink-950);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}
+
+.buttonGrid {
+  display: grid;
+  grid-template-columns: auto repeat(5, max-content);
+  align-items: center;
+  gap: var(--s-6) var(--s-8);
+  overflow-x: auto;
+  padding: var(--s-4) var(--s-4) var(--s-6);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(90 * var(--px)), 1fr));
+  gap: var(--s-8);
+}
+
+.settings {
+  max-width: calc(160 * var(--px));
+}
+
+.settings > div {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-6);
+}
+
+.toastGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(120 * var(--px)), 1fr));
+  gap: var(--s-4);
+}
+
+.prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+}
+
+.glyph {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+
+.canvas {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--glass-900);
+  outline: var(--edge) solid var(--glass-700);
+}
+
+.dialogue {
+  position: absolute;
+  right: var(--s-8);
+  bottom: var(--s-8);
+  left: var(--s-8);
+}
+
+.modalText {
+  margin: 0 0 var(--s-6);
+}

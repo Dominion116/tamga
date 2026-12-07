@@ -1,0 +1,66 @@
+/*
+ * Frames are drawn in CSS until the recoloured 24×24 9-slice frames land (PRD §13):
+ * a 1-px outline, a 1-px inner highlight and a hard 2-px drop shadow. No blur, no gradients.
+ */
+.panel {
+  --bg: var(--ink-100);
+  --fg: var(--ink-900);
+  --rim: var(--ink-950);
+  --hi: var(--candle-50);
+  --bar: var(--ink-200);
+  --bar-fg: var(--ink-800);
+
+  position: relative;
+  border: var(--edge) solid var(--rim);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--hi),
+    var(--drop);
+}
+
+.panel[data-variant='parchment'] {
+  --focus-color: var(--candle-600);
+}
+
+.panel[data-variant='glass'] {
+  --bg: rgb(14 26 43 / 0.72);
+  --fg: var(--glass-100);
+  --rim: var(--glass-300);
+  --hi: rgb(207 228 239 / 0.28);
+  --bar: rgb(166 201 222 / 0.16);
+  --bar-fg: var(--glass-200);
+}
+
+.panel[data-variant='brass'] {
+  --bg: var(--candle-900);
+  --fg: var(--candle-100);
+  --rim: var(--ink-950);
+  --hi: var(--candle-300);
+  --bar: var(--candle-800);
+  --bar-fg: var(--candle-200);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--hi),
+    inset 0 0 0 calc(2 * var(--px)) var(--candle-600),
+    var(--drop);
+}
+
+.title {
+  margin: var(--px);
+  padding: var(--s-2) var(--s-4);
+  background: var(--bar);
+  color: var(--bar-fg);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  border-bottom: var(--edge) solid var(--rim);
+}
+
+.panel[data-variant='brass'] .title {
+  margin: calc(2 * var(--px));
+}
+
+.body {
+  padding: var(--s-6);
+}
