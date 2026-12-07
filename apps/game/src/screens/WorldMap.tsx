@@ -41,7 +41,7 @@ const WARD_LABELS: readonly { text: string; x: number; y: number }[] = [
   { text: 'The Millreach', x: 128, y: 28 },
   { text: 'The Glass Spire', x: 320, y: 66 },
   { text: 'Brinehook Docks', x: 548, y: 222 },
-  { text: 'The Lower Ring', x: 132, y: 334 },
+  { text: 'The Lower Ring', x: 104, y: 204 },
 ];
 
 function readPx(): number {
@@ -59,6 +59,22 @@ function zoomAt(cam: Camera, z: Zoom, at: { x: number; y: number }, view: Size):
   if (z === cam.z) return cam;
   const k = z / cam.z;
   return clamp({ z, x: (cam.x + at.x) * k - at.x, y: (cam.y + at.y) * k - at.y }, view);
+}
+
+/** The part of the viewport the location panel leaves uncovered: left of the side panel, or above the sheet. */
+function clearArea(view: Size): Size {
+  const sheet = window.matchMedia('(pointer: coarse)').matches;
+  return sheet ? { w: view.w, h: Math.round(view.h * 0.45) } : { w: view.w - 124, h: view.h };
+}
+
+/** Pans, if needed, so a place sits in the uncovered part of the map. */
+function keepClear(cam: Camera, pos: { x: number; y: number }, view: Size): Camera {
+  const area = clearArea(view);
+  const x = pos.x * cam.z - cam.x;
+  const y = pos.y * cam.z - cam.y;
+  const m = 20;
+  if (x > m && x < area.w - m && y > m + 16 && y < area.h - m) return cam;
+  return clamp({ z: cam.z, x: pos.x * cam.z - area.w / 2, y: pos.y * cam.z - (area.h + 16) / 2 }, view);
 }
 
 function centredOn(z: Zoom, pos: { x: number; y: number }, view: Size): Camera {
@@ -241,7 +257,7 @@ export function WorldMap() {
     const to = locationFor(id);
     if (!to) return;
     setArrival(`Wren arrives at ${to.name}.`);
-    setCam((c) => centredOn(c.z, to.mapPos, view.current));
+    setCam((c) => keepClear(c, to.mapPos, view.current));
   };
 
   const travel = (id: LocationId) => {
@@ -317,7 +333,10 @@ export function WorldMap() {
                   zoom={cam.z}
                   selected={selected === m.location.id}
                   chapterLabel={chapterLabelFor(m.location.id)}
-                  onSelect={() => setSelected(m.location.id)}
+                  onSelect={() => {
+                    setSelected(m.location.id);
+                    setCam((c) => keepClear(c, m.location.mapPos, view.current));
+                  }}
                 />
               </li>
             ))}
@@ -336,19 +355,21 @@ export function WorldMap() {
       </header>
 
       <div className={styles.zoom}>
-        <PixelButton variant="glass" size="sm" aria-label="Zoom in" disabled={cam.z === 2} onClick={() => zoomTo(2)}>
-          +
-        </PixelButton>
-        <PixelButton variant="glass" size="sm" aria-label="Zoom out" disabled={cam.z === 1} onClick={() => zoomTo(1)}>
-          −
+        <PixelButton
+          variant="glass"
+          size="sm"
+          aria-label={cam.z === 1 ? 'Zoom in' : 'Zoom out'}
+          onClick={() => zoomTo(cam.z === 1 ? 2 : 1)}
+        >
+          {cam.z === 1 ? '+' : '−'}
         </PixelButton>
         {here && (
           <PixelButton
             variant="glass"
             size="sm"
             onClick={() => {
-              setCam((c) => centredOn(c.z, here.mapPos, view.current));
               setSelected(here.id);
+              setCam((c) => keepClear(centredOn(c.z, here.mapPos, view.current), here.mapPos, view.current));
             }}
           >
             Find Wren

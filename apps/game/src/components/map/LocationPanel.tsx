@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { chapterFor, chapterNumeral, GAME_NAMES, objectiveFor, WARD_NAMES } from '@tamga/content';
 import { ChapterArt } from '../../art/ChapterArt';
 import type { Marker } from '../../state/map';
@@ -33,6 +34,13 @@ export function LocationPanel({ marker, progress, block, onTravel, onEnter, onCl
   const locked = state === 'locked';
   const objectives = location.objectives.flatMap((id) => objectiveFor(id) ?? []);
   const found = location.collectibles.filter((id) => progress.collectedItems.includes(id)).length;
+  const elsewhere = location.chapter !== progress.currentChapter;
+
+  // Focus the main action without scrolling the panel past its picture (autoFocus would).
+  const primary = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    primary.current?.focus({ preventScroll: true });
+  }, [state]);
 
   return (
     <PixelPanel
@@ -46,50 +54,55 @@ export function LocationPanel({ marker, progress, block, onTravel, onEnter, onCl
         }
       }}
     >
-      <ChapterArt chapter={chapter} ward={location.ward} seed={seedOf(location.id)} frosted={locked} className={styles.art} />
-      <p className={styles.meta}>
-        {WARD_NAMES[location.ward]} · {numeral ? `Chapter ${numeral}` : 'Prologue'}
-      </p>
-      <p className={styles.blurb}>{locked ? `Through the frost: ${chapter.title}.` : location.blurb}</p>
+      <div className={styles.layout}>
+        <ChapterArt chapter={chapter} ward={location.ward} seed={seedOf(location.id)} frosted={locked} className={styles.art} />
+        <div className={styles.info}>
+          <p className={styles.meta}>
+            {WARD_NAMES[location.ward]}
+            {elsewhere && <> · {numeral ? `Chapter ${numeral}` : 'Prologue'}</>}
+          </p>
+          <p className={styles.blurb}>{locked ? `Through the frost: ${chapter.title}.` : location.blurb}</p>
 
-      {!locked && objectives.length > 0 && (
-        <ul className={styles.objectives} aria-label="Objectives here">
-          {objectives.map((o) => {
-            const done = progress.completedObjectives.includes(o.id);
-            return (
-              <li key={o.id} data-done={done || undefined}>
-                <span className={styles.tick}>{done ? <Glyph name="check" title="Done" /> : <Glyph name="drop" />}</span>
-                {o.title}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {!locked && location.sealedGame && (
-        <p className={styles.game}>
-          <Glyph name="tamgaSmall" /> Sealed game: {GAME_NAMES[location.sealedGame]}
-        </p>
-      )}
-      {!locked && location.collectibles.length > 0 && (
-        <p className={styles.meta}>
-          Found here: {found} / {location.collectibles.length}
-        </p>
-      )}
-      {block && state !== 'current' && <p className={styles.block}>{block}</p>}
+          {!locked && objectives.length > 0 && (
+            <ul className={styles.objectives} aria-label="Objectives here">
+              {objectives.map((o) => {
+                const done = progress.completedObjectives.includes(o.id);
+                return (
+                  <li key={o.id} data-done={done || undefined}>
+                    <span className={styles.tick}>{done ? <Glyph name="check" title="Done" /> : <Glyph name="drop" />}</span>
+                    {o.title}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {!locked && location.sealedGame && (
+            <p className={styles.game}>
+              <Glyph name="tamgaSmall" /> Sealed game: {GAME_NAMES[location.sealedGame]}
+            </p>
+          )}
+          {!locked && location.collectibles.length > 0 && (
+            <p className={styles.meta}>
+              Found here: {found} / {location.collectibles.length}
+            </p>
+          )}
+          {block && state !== 'current' && <p className={styles.block}>{block}</p>}
 
-      <div className={styles.actions}>
-        {state === 'current' ? (
-          <PixelButton variant="candle" size="sm" autoFocus onClick={onEnter}>
-            Go in
-          </PixelButton>
-        ) : (
-          <PixelButton variant="candle" size="sm" autoFocus disabled={block !== null} onClick={onTravel}>
-            Travel
-          </PixelButton>
-        )}
-        <PixelButton variant="glass" size="sm" onClick={onClose}>
-          Close
-        </PixelButton>
+          <div className={styles.actions}>
+            {state === 'current' ? (
+              <PixelButton ref={primary} variant="candle" size="sm" onClick={onEnter}>
+                Go in
+              </PixelButton>
+            ) : (
+              <PixelButton ref={primary} variant="candle" size="sm" disabled={block !== null} onClick={onTravel}>
+                Travel
+              </PixelButton>
+            )}
+            <PixelButton variant="parchment" size="sm" onClick={onClose}>
+              Close
+            </PixelButton>
+          </div>
+        </div>
       </div>
     </PixelPanel>
   );

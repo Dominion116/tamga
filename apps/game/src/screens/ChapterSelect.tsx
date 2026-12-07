@@ -48,8 +48,8 @@ export function ChapterSelect() {
           Back
         </PixelButton>
         <h1 className={styles.title}>Chapter Select</h1>
-        <PixelButton variant="glass" size="sm" onClick={() => goTo('worldMap')}>
-          World Map
+        <PixelButton variant="glass" size="sm" aria-label="World Map" onClick={() => goTo('worldMap')}>
+          Map
         </PixelButton>
         <LetterSealStrip opened={progress.letterSealsOpened} />
       </header>

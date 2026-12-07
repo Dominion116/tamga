@@ -109,9 +109,9 @@ function drawMap(warmth: number): Rect[] {
   stroke(out, [[394, 180], [470, 220], [560, 250]], 2, C.road);
 
   // The Lower Ring: tight streets of small houses.
-  for (let i = 0; i < 110; i++) {
-    const x = between(random, 60, 290);
-    const y = between(random, 214, 340);
+  for (let i = 0; i < 190; i++) {
+    const x = 60 + 11 * between(random, 0, 20);
+    const y = 216 + 10 * between(random, 0, 12);
     if (x > 240 && y < 232) continue;
     const w = between(random, 5, 9);
     const h = between(random, 4, 7);
