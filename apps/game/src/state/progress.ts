@@ -1,0 +1,214 @@
+import type { ChapterId, CollectibleId, GameId, ObjectiveId } from '@tamga/content';
+import { CHAPTER_IDS, CHAPTERS, chapterFor, COLLECTIBLES, nextChapter, objectivesFor, OBJECTIVES, requiredObjectives } from '@tamga/content';
+
+/*
+ * The player's progress (PRD §7.2 PlayerProgress) and the progression rules (§7.4), as pure
+ * functions: each takes a Progress and returns a new one, never mutating. The store calls these.
+ */
+
+export type ChapterStatus = 'locked' | 'available' | 'inProgress' | 'completed';
+
+/** One sealed game's result, for the chapter's Proof Card (PRD §5.13, §7.2). */
+export interface SealedResult {
+  game: GameId;
+  chapter: ChapterId;
+  table: string;
+  outcome: string;
+  reveals: readonly { txHash: `0x${string}`; label: string }[];
+  /** ISO time. */
+  at: string;
+  /** Made up by the dev menu; real results come from the chain in Phase 12. */
+  mock?: boolean;
+}
+
+export interface Progress {
+  /** The chapter Continue resumes. */
+  currentChapter: ChapterId;
+  unlockedChapters: readonly ChapterId[];
+  startedChapters: readonly ChapterId[];
+  completedChapters: readonly ChapterId[];
+  completedObjectives: readonly ObjectiveId[];
+  collectedItems: readonly CollectibleId[];
+  /** Seals on Tamsin's letter opened so far, 1–5. */
+  letterSealsOpened: readonly number[];
+  sealedResults: readonly SealedResult[];
+  playTimeMs: Readonly<Partial<Record<ChapterId, number>>>;
+  /** ISO time of the last change. */
+  lastPlayed: string;
+}
+
+const add = <T>(list: readonly T[], item: T): readonly T[] => (list.includes(item) ? list : [...list, item]);
+
+function touched(progress: Progress): Progress {
+  return { ...progress, lastPlayed: new Date().toISOString() };
+}
+
+/** A new game unlocks the Prologue and Chapter I: every chapter whose condition is 'start'. */
+export function newProgress(): Progress {
+  return touched({
+    currentChapter: 'prologue',
+    unlockedChapters: CHAPTERS.filter((c) => c.unlockCondition.type === 'start').map((c) => c.id),
+    startedChapters: [],
+    completedChapters: [],
+    completedObjectives: [],
+    collectedItems: [],
+    letterSealsOpened: [],
+    sealedResults: [],
+    playTimeMs: {},
+    lastPlayed: '',
+  });
+}
+
+export function chapterStatus(progress: Progress, id: ChapterId): ChapterStatus {
+  if (progress.completedChapters.includes(id)) return 'completed';
+  if (!progress.unlockedChapters.includes(id)) return 'locked';
+  const begun =
+    progress.startedChapters.includes(id) || objectivesFor(id).some((o) => progress.completedObjectives.includes(o.id));
+  return begun ? 'inProgress' : 'available';
+}
+
+export interface Count {
+  done: number;
+  total: number;
+}
+
+/** Required objectives done in a chapter: the card's progress bar. */
+export function requiredCount(progress: Progress, id: ChapterId): Count {
+  const required = requiredObjectives(id);
+  return { done: required.filter((o) => progress.completedObjectives.includes(o.id)).length, total: required.length };
+}
+
+/** All objectives done in a chapter, optional ones included: the Chapter Complete tally. */
+export function objectiveCount(progress: Progress, id: ChapterId): Count {
+  const all = objectivesFor(id);
+  return { done: all.filter((o) => progress.completedObjectives.includes(o.id)).length, total: all.length };
+}
+
+export function collectibleCount(progress: Progress, id: ChapterId): Count {
+  const all = chapterFor(id).collectibles;
+  return { done: all.filter((c) => progress.collectedItems.includes(c)).length, total: all.length };
+}
+
+/** Begins (or resumes, or replays) a chapter. Locked chapters cannot be started. */
+export function startChapter(progress: Progress, id: ChapterId): Progress {
+  if (!progress.unlockedChapters.includes(id)) return progress;
+  return touched({ ...progress, currentChapter: id, startedChapters: add(progress.startedChapters, id) });
+}
+
+export function completeObjective(progress: Progress, id: ObjectiveId): Progress {
+  if (!OBJECTIVES.some((o) => o.id === id)) return progress;
+  return touched({ ...progress, completedObjectives: add(progress.completedObjectives, id) });
+}
+
+export function collect(progress: Progress, id: CollectibleId): Progress {
+  if (!COLLECTIBLES.some((c) => c.id === id)) return progress;
+  return touched({ ...progress, collectedItems: add(progress.collectedItems, id) });
+}
+
+export function addPlayTime(progress: Progress, id: ChapterId, ms: number): Progress {
+  if (ms <= 0) return progress;
+  return { ...progress, playTimeMs: { ...progress.playTimeMs, [id]: (progress.playTimeMs[id] ?? 0) + ms } };
+}
+
+/**
+ * Whether a chapter can be completed now (PRD §7.4): it is unlocked, all its required objectives
+ * are done (the sealed game always among them), and Chapter I also needs the Prologue.
+ */
+export function canComplete(progress: Progress, id: ChapterId): { ok: true } | { ok: false; reason: string } {
+  if (!progress.unlockedChapters.includes(id)) return { ok: false, reason: 'This chapter is still locked.' };
+  if (id === 'ch1' && !progress.completedChapters.includes('prologue')) {
+    return { ok: false, reason: 'Finish the Prologue before Chapter I can end.' };
+  }
+  const missing = requiredObjectives(id).filter((o) => !progress.completedObjectives.includes(o.id));
+  if (missing.length > 0) return { ok: false, reason: `Still to do: ${missing.map((o) => o.title).join('; ')}.` };
+  return { ok: true };
+}
+
+/**
+ * Completes a chapter (PRD §7.4): it becomes completed, the next chapter unlocks, its letter seal
+ * opens, and its sealed results join the Proof Card. Replaying adds results and never relocks.
+ * Returns the input unchanged if canComplete says no.
+ */
+export function completeChapter(progress: Progress, id: ChapterId, results: readonly SealedResult[] = []): Progress {
+  if (!canComplete(progress, id).ok) return progress;
+  const chapter = chapterFor(id);
+  const next = nextChapter(id);
+  return touched({
+    ...progress,
+    completedChapters: add(progress.completedChapters, id),
+    unlockedChapters: next ? add(progress.unlockedChapters, next.id) : progress.unlockedChapters,
+    letterSealsOpened: chapter.letterSeal
+      ? add(progress.letterSealsOpened, chapter.letterSeal.index)
+      : progress.letterSealsOpened,
+    sealedResults: [...progress.sealedResults, ...results],
+  });
+}
+
+export function resultsFor(progress: Progress, id: ChapterId): SealedResult[] {
+  return progress.sealedResults.filter((r) => r.chapter === id);
+}
+
+// ── Loading a stored save ──────────────────────────────────────────────────
+
+const CHAPTER_SET = new Set<string>(CHAPTER_IDS);
+const OBJECTIVE_SET = new Set(OBJECTIVES.map((o) => o.id));
+const COLLECTIBLE_SET = new Set(COLLECTIBLES.map((c) => c.id));
+
+const isChapter = (v: unknown): v is ChapterId => typeof v === 'string' && CHAPTER_SET.has(v);
+
+function ids<T extends string | number>(value: unknown, valid: (v: unknown) => v is T): T[] {
+  return Array.isArray(value) ? [...new Set(value.filter(valid))] : [];
+}
+
+function parseResult(raw: unknown): SealedResult | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (!isChapter(r.chapter) || typeof r.game !== 'string' || !Array.isArray(r.reveals)) return null;
+  const reveals = r.reveals.flatMap((x: unknown) => {
+    if (typeof x !== 'object' || x === null) return [];
+    const { txHash, label } = x as Record<string, unknown>;
+    return typeof txHash === 'string' && /^0x[0-9a-fA-F]{64}$/.test(txHash) && typeof label === 'string'
+      ? [{ txHash: txHash as `0x${string}`, label }]
+      : [];
+  });
+  return {
+    game: r.game as GameId,
+    chapter: r.chapter,
+    table: typeof r.table === 'string' ? r.table : '',
+    outcome: typeof r.outcome === 'string' ? r.outcome : '',
+    reveals,
+    at: typeof r.at === 'string' ? r.at : '',
+    mock: r.mock === true ? true : undefined,
+  };
+}
+
+/**
+ * Turns a stored save back into a valid Progress, dropping anything unknown (ids from an older
+ * content version, corrupt entries). The start chapters are always unlocked.
+ */
+export function sanitizeProgress(raw: unknown): Progress | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  const base = newProgress();
+  const unlocked = ids(r.unlockedChapters, isChapter);
+  const playTime: Partial<Record<ChapterId, number>> = {};
+  if (typeof r.playTimeMs === 'object' && r.playTimeMs !== null) {
+    Object.entries(r.playTimeMs as Record<string, unknown>).forEach(([k, v]) => {
+      if (isChapter(k) && typeof v === 'number' && Number.isFinite(v) && v > 0) playTime[k] = v;
+    });
+  }
+  return {
+    currentChapter: isChapter(r.currentChapter) ? r.currentChapter : base.currentChapter,
+    unlockedChapters: [...new Set([...base.unlockedChapters, ...unlocked])],
+    startedChapters: ids(r.startedChapters, isChapter),
+    completedChapters: ids(r.completedChapters, isChapter),
+    completedObjectives: ids(r.completedObjectives, (v): v is string => typeof v === 'string' && OBJECTIVE_SET.has(v)),
+    collectedItems: ids(r.collectedItems, (v): v is string => typeof v === 'string' && COLLECTIBLE_SET.has(v)),
+    letterSealsOpened: ids(r.letterSealsOpened, (v): v is number => typeof v === 'number' && [1, 2, 3, 4, 5].includes(v)),
+    sealedResults: Array.isArray(r.sealedResults)
+      ? r.sealedResults.map(parseResult).filter((x): x is SealedResult => x !== null)
+      : [],
+    playTimeMs: playTime,
+    lastPlayed: typeof r.lastPlayed === 'string' ? r.lastPlayed : base.lastPlayed,
+  };
+}

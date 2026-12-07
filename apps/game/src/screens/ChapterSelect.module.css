@@ -1,0 +1,78 @@
+.screen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--s-4);
+  height: 100%;
+  padding: var(--s-4) 0 var(--s-4);
+  /* The scroll of Vitrea: a cold band of night over the ward strip. */
+  background:
+    linear-gradient(var(--glass-950) 0 22%, transparent 22%),
+    var(--glass-900);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  padding: 0 var(--s-6);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* One continuous strip: cards and path segments in a row, scrolled sideways. */
+.strip {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--s-2) var(--s-8) var(--s-4);
+  scroll-padding-inline: var(--s-8);
+  scrollbar-width: thin;
+}
+
+/* A path segment between two cards: unlit glass dashes, or a lit candle line with a flame. */
+.path {
+  position: relative;
+  flex: none;
+  width: calc(14 * var(--px));
+  height: calc(2 * var(--px));
+  background: repeating-linear-gradient(90deg, var(--glass-600) 0 calc(2 * var(--px)), transparent 0 calc(4 * var(--px)));
+}
+
+.path[data-lit] {
+  background: var(--candle-400);
+}
+
+.flame {
+  position: absolute;
+  top: calc(-4 * var(--px));
+  left: calc(6 * var(--px));
+  width: calc(2 * var(--px));
+  height: calc(3 * var(--px));
+  background: transparent;
+}
+
+.path[data-lit] .flame {
+  background: var(--candle-200);
+  box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--candle-400);
+  animation: flicker 0.8s steps(2, jump-none) infinite alternate;
+}
+
+:root[data-motion='reduced'] .path[data-lit] .flame {
+  animation: none;
+}
+
+@keyframes flicker {
+  to {
+    background: var(--candle-300);
+    box-shadow: 0 calc(-1 * var(--px)) 0 0 var(--candle-200);
+  }
+}

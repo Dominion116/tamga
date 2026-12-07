@@ -1,7 +1,7 @@
 // The pixel UI primitives (PRD §5.12). Every size is in art pixels via the --px variable.
 export { ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps } from './ConfirmDialog';
-export { Glyph } from './Glyph';
+export { Glyph, glyphRows } from './Glyph';
 export type { GlyphName } from './Glyph';
 export { KeyGlyph } from './KeyGlyph';
 export { Modal } from './Modal';

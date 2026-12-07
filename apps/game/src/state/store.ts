@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import type { ChapterId } from '@tamga/content';
 import { readJson, writeJsonDebounced } from './persist';
-import type { SaveSummary } from './saves';
-import { readAutosave } from './saves';
+import type { Progress } from './progress';
+import { readAutosave, writeAutosave } from './saves';
 import type { Settings } from './settings';
 import { sanitizeSettings } from './settings';
 
@@ -9,18 +10,21 @@ import { sanitizeSettings } from './settings';
  * The single app store (PRD §6.2): plain state, plain-function actions (see actions.ts), and
  * `useStore(selector)` built on useSyncExternalStore. No state library.
  *
- * Slices still to come: player (Phase 5), inventory and flags (Phase 6), sealed (Phase 7).
+ * Slices still to come: player (Phase 5), inventory and flags (Phase 6), sealed (Phase 7). The
+ * progress rules themselves are pure functions in progress.ts.
  */
 
 /** One active screen at a time (PRD §6.1). */
 export type ScreenId = 'boot' | 'menu' | 'chapterSelect' | 'worldMap' | 'gameplay' | 'chapterComplete' | 'credits';
 
 /** Overlays stack over the screen; Escape closes the top one. More kinds arrive with their phases. */
-export type OverlayId = 'settings' | 'judgeIntro';
+export type OverlayId = 'settings' | 'judgeIntro' | 'devMenu';
 
 export interface SessionState {
   screen: ScreenId;
   overlays: readonly OverlayId[];
+  /** The chapter the Chapter Complete screen celebrates. */
+  completedChapter: ChapterId | null;
 }
 
 export type AccountMode = 'unset' | 'guest' | 'account';
@@ -32,7 +36,8 @@ export interface AccountState {
 }
 
 export interface ProgressState {
-  autosave: SaveSummary | null;
+  /** null until a game is started: then there is no save, and Continue is disabled. */
+  current: Progress | null;
 }
 
 export interface AppState {
@@ -50,10 +55,10 @@ function sanitizeAccount(raw: unknown): AccountState {
 }
 
 let state: AppState = {
-  session: { screen: 'boot', overlays: [] },
+  session: { screen: 'boot', overlays: [], completedChapter: null },
   settings: sanitizeSettings(readJson('settings')),
   account: sanitizeAccount(readJson('account')),
-  progress: { autosave: readAutosave() },
+  progress: { current: readAutosave() },
 };
 
 const listeners = new Set<() => void>();
@@ -92,10 +97,11 @@ export function useStore<T>(selector: (state: AppState) => T): T {
 /** While any overlay is open, gameplay input is frozen (PRD §6.1). */
 export const selectInputFrozen = (s: AppState): boolean => s.session.overlays.length > 0;
 
-// Settings and the account choice write through to localStorage, debounced (PRD §6.3).
-let saved = { settings: state.settings, account: state.account };
+// Settings, the account choice and progress write through to localStorage, debounced (PRD §6.3).
+let saved = { settings: state.settings, account: state.account, progress: state.progress.current };
 subscribe(() => {
   if (state.settings !== saved.settings) writeJsonDebounced('settings', state.settings);
   if (state.account !== saved.account) writeJsonDebounced('account', state.account);
-  saved = { settings: state.settings, account: state.account };
+  if (state.progress.current !== saved.progress && state.progress.current) writeAutosave(state.progress.current);
+  saved = { settings: state.settings, account: state.account, progress: state.progress.current };
 });

@@ -1,8 +1,12 @@
-import { clearAllSaves, writeAutosave } from './saves';
+import type { ChapterId, GameId } from '@tamga/content';
+import { chapterFor, collectiblesFor, objectivesFor } from '@tamga/content';
+import type { Progress, SealedResult } from './progress';
+import * as rules from './progress';
+import { clearAllSaves } from './saves';
 import type { Settings } from './settings';
 import { DEFAULT_SETTINGS } from './settings';
 import type { OverlayId, ScreenId } from './store';
-import { setState } from './store';
+import { getState, setState } from './store';
 
 /* Actions are plain functions (PRD §6.2). */
 
@@ -59,17 +63,128 @@ export function resetAccountChoice(): void {
   setState((s) => ({ ...s, account: { mode: 'unset', displayName: null } }));
 }
 
-// ── Saves ───────────────────────────────────────────────────────────────────
+// ── Progress (the rules live in progress.ts) ────────────────────────────────
+
+function updateProgress(update: (progress: Progress) => Progress): void {
+  setState((s) => {
+    const current = s.progress.current ?? rules.newProgress();
+    const next = update(current);
+    return next === s.progress.current ? s : { ...s, progress: { current: next } };
+  });
+}
 
 /** Starts the Prologue, replacing any existing saves. */
 export function startNewGame(): void {
   clearAllSaves();
-  const autosave = { chapter: 'prologue', updatedAt: Date.now() };
-  writeAutosave(autosave);
-  setState((s) => ({ ...s, progress: { ...s.progress, autosave } }));
+  setState((s) => ({ ...s, progress: { current: rules.startChapter(rules.newProgress(), 'prologue') } }));
   goTo('gameplay');
 }
 
+/** Resumes the chapter the save was in. */
 export function continueGame(): void {
-  goTo('gameplay');
+  const current = getState().progress.current;
+  if (current) playChapter(current.currentChapter);
+}
+
+/** Begin, Resume, Replay or Next Chapter. Starts a game if there is none; locked chapters do nothing. */
+export function playChapter(id: ChapterId): void {
+  updateProgress((p) => rules.startChapter(p, id));
+  if (getState().progress.current?.currentChapter === id) goTo('gameplay');
+}
+
+export function recordPlayTime(id: ChapterId, ms: number): void {
+  setState((s) =>
+    s.progress.current ? { ...s, progress: { current: rules.addPlayTime(s.progress.current, id, ms) } } : s,
+  );
+}
+
+/**
+ * Completes a chapter and opens Chapter Complete. Returns the reason when the rules refuse
+ * (PRD §7.4), so the caller can say why; null on success.
+ */
+export function finishChapter(id: ChapterId, results: readonly SealedResult[] = []): string | null {
+  const verdict = rules.canComplete(getState().progress.current ?? rules.newProgress(), id);
+  if (!verdict.ok) return verdict.reason;
+  updateProgress((p) => rules.completeChapter(p, id, results));
+  setState((s) => ({ ...s, session: { ...s.session, completedChapter: id } }));
+  goTo('chapterComplete');
+  return null;
+}
+
+// ── Dev menu (Phase 3: exercises unlocking before there is gameplay) ────────
+
+const REVEAL_LABELS: Record<GameId, readonly string[]> = {
+  longWick: ['The wick’s length is unsealed', 'The winning spark is proven'],
+  tidegate: ['Gate one’s inspection is unsealed', 'The declaration is proven honest'],
+  granary: ['The morning stock is unsealed'],
+  lanternVote: ['The count is unsealed in the Meeting Barn'],
+  lanternfall: ['The last sighting is unsealed'],
+  appraisal: ['Both cards are unsealed', 'Neither player saw their own card'],
+  giftRing: ['The Gift Ring is unsealed, link by link'],
+};
+
+function mockHash(): `0x${string}` {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return `0x${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function mockResults(id: ChapterId): SealedResult[] {
+  const at = new Date().toISOString();
+  return chapterFor(id).sealedGames.map((game) => ({
+    game,
+    chapter: id,
+    table: 'mock',
+    outcome: 'Won (mock)',
+    reveals: REVEAL_LABELS[game].map((label) => ({ txHash: mockHash(), label })),
+    at,
+    mock: true,
+  }));
+}
+
+/**
+ * Dev: marks the current chapter's required objectives done, adds mock reveals and completes it.
+ * Returns why not, when the rules refuse (for example Chapter I before the Prologue).
+ */
+export function devCompleteCurrentChapter(): string | null {
+  const id = getState().progress.current?.currentChapter ?? 'prologue';
+  const verdictBefore = rules.canComplete(
+    objectivesFor(id)
+      .filter((o) => o.required)
+      .reduce((acc, o) => rules.completeObjective(acc, o.id), getState().progress.current ?? rules.newProgress()),
+    id,
+  );
+  if (!verdictBefore.ok) return verdictBefore.reason;
+  updateProgress((p) =>
+    objectivesFor(id)
+      .filter((o) => o.required)
+      .reduce((acc, o) => rules.completeObjective(acc, o.id), rules.startChapter(p, id)),
+  );
+  return finishChapter(id, mockResults(id));
+}
+
+/** Dev: marks the current chapter's next unfinished objective done. Returns its title, or null. */
+export function devCompleteNextObjective(): string | null {
+  const current = getState().progress.current;
+  if (!current) return null;
+  const next = objectivesFor(current.currentChapter).find((o) => !current.completedObjectives.includes(o.id));
+  if (!next) return null;
+  updateProgress((p) => rules.completeObjective(p, next.id));
+  return next.title;
+}
+
+/** Dev: finds the current chapter's next collectible. Returns its name, or null. */
+export function devCollectNext(): string | null {
+  const current = getState().progress.current;
+  if (!current) return null;
+  const next = collectiblesFor(current.currentChapter).find((c) => !current.collectedItems.includes(c.id));
+  if (!next) return null;
+  updateProgress((p) => rules.collect(p, next.id));
+  return next.name;
+}
+
+/** Dev: deletes all progress, as if the game had never been played. Settings are kept. */
+export function devResetProgress(): void {
+  clearAllSaves();
+  setState((s) => ({ ...s, progress: { current: null }, session: { ...s.session, completedChapter: null } }));
 }

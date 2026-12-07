@@ -1,0 +1,183 @@
+.card {
+  --rim: var(--glass-600);
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: var(--s-2);
+  flex: none;
+  width: calc(104 * var(--px));
+  min-height: calc(132 * var(--px));
+  padding: var(--s-3);
+  border: var(--edge) solid var(--rim);
+  background: var(--glass-900);
+  color: var(--glass-100);
+  box-shadow:
+    inset 0 0 0 var(--px) rgb(207 228 239 / 0.12),
+    var(--drop);
+}
+
+.card[data-compact] {
+  width: calc(80 * var(--px));
+}
+
+/* Available: a gentle candle glow, a hard ring that pulses in two steps. */
+.card[data-status='available'] {
+  --rim: var(--candle-300);
+  animation: glow 1.6s steps(2, jump-none) infinite alternate;
+}
+
+.card[data-status='inProgress'] {
+  --rim: var(--candle-400);
+}
+
+.card[data-status='completed'] {
+  --rim: var(--candle-500);
+  background: #1a1210;
+}
+
+.card[data-status='locked'] {
+  --rim: var(--glass-700);
+  color: var(--glass-300);
+}
+
+:root[data-motion='reduced'] .card[data-status='available'] {
+  animation: none;
+}
+
+@keyframes glow {
+  from {
+    box-shadow:
+      inset 0 0 0 var(--px) rgb(207 228 239 / 0.12),
+      var(--drop);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 var(--px) rgb(242 185 80 / 0.35),
+      0 0 0 var(--px) var(--candle-600),
+      var(--drop);
+  }
+}
+
+.art {
+  position: relative;
+  overflow: hidden;
+  border: var(--edge) solid var(--ink-950);
+}
+
+.padlock,
+.stamp {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.padlock {
+  inset: 0;
+  color: var(--glass-100);
+}
+
+/* The pressed tamga sits in the art's corner like a stamp on a finished page. */
+.stamp {
+  right: var(--s-2);
+  bottom: var(--s-2);
+  width: calc(17 * var(--px));
+  height: calc(17 * var(--px));
+  background: var(--candle-800);
+  color: var(--candle-300);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.headText {
+  display: grid;
+  gap: var(--px);
+  min-width: 0;
+}
+
+.numeral {
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}
+
+.card[data-status='locked'] .numeral {
+  color: var(--glass-400);
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+.description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  min-height: calc(2.5 * var(--size-body));
+  color: var(--glass-200);
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.bar {
+  flex: 1;
+  max-width: calc(40 * var(--px));
+  height: calc(4 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-800);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--candle-400);
+}
+
+.action {
+  display: flex;
+  align-items: flex-end;
+}
+
+.lockedText {
+  margin: 0;
+  color: var(--glass-400);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}

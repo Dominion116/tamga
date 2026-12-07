@@ -1,0 +1,47 @@
+/* A 16×16 octagon of wax. Its look changes with the state; the label always says it in words. */
+.seal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(16 * var(--px));
+  height: calc(16 * var(--px));
+  background: var(--ink-700);
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  box-shadow: inset calc(-2 * var(--px)) calc(-2 * var(--px)) 0 0 var(--ink-800);
+}
+
+.seal[data-state='pressed'],
+.seal[data-state='cracking'] {
+  background: var(--candle-800);
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--candle-700),
+    inset calc(-2 * var(--px)) calc(-2 * var(--px)) 0 0 var(--candle-900);
+}
+
+.mark {
+  color: var(--candle-300);
+}
+
+.crack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The crack runs top to bottom in six discrete steps (PRD §13: a 6-frame wax crack). */
+  animation: crack 0.9s steps(6, end) forwards;
+}
+
+:root[data-motion='reduced'] .crack {
+  /* The stamp stays, the motion goes: the crack appears whole. */
+  animation-duration: 1ms;
+}
+
+@keyframes crack {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

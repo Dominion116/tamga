@@ -34,14 +34,15 @@ function onMenuKeyDown(event: KeyboardEvent<HTMLElement>) {
 /** The Main Menu (PRD §5.3). */
 export function MainMenu() {
   const account = useStore((s) => s.account);
-  const autosave = useStore((s) => s.progress.autosave);
+  const save = useStore((s) => s.progress.current);
+  const completedCount = save?.completedChapters.filter((c) => c !== 'prologue').length ?? 0;
   const [confirmNew, setConfirmNew] = useState(false);
 
-  const newGame = () => (autosave ? setConfirmNew(true) : startNewGame());
+  const newGame = () => (save ? setConfirmNew(true) : startNewGame());
 
   return (
     <div className={styles.menu}>
-      <VitreaBackdrop />
+      <VitreaBackdrop warmth={completedCount} />
 
       <div className={styles.badges}>
         <TestnetBadge />
@@ -59,10 +60,10 @@ export function MainMenu() {
             TAMGA
           </h1>
           <nav aria-label="Main menu" className={styles.buttons} onKeyDown={onMenuKeyDown}>
-            <PixelButton variant="candle" size="sm" autoFocus={!autosave} onClick={newGame}>
+            <PixelButton variant="candle" size="sm" autoFocus={!save} onClick={newGame}>
               New Game
             </PixelButton>
-            {autosave ? (
+            {save ? (
               <PixelButton variant="candle" size="sm" autoFocus onClick={continueGame}>
                 Continue
               </PixelButton>
@@ -100,7 +101,7 @@ export function MainMenu() {
           startNewGame();
         }}
       >
-        Your save from {autosave ? formatAgo(autosave.updatedAt) : 'earlier'} will be replaced. The Prologue begins again.
+        Your save from {save ? formatAgo(Date.parse(save.lastPlayed)) : 'earlier'} will be replaced, with every chapter and seal. The Prologue begins again.
       </ConfirmDialog>
     </div>
   );

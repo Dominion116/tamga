@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { CHAPTERS } from '@tamga/content';
 import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
+import { ChapterCard } from '../components/chapters/ChapterCard';
+import { LetterSealStrip } from '../components/chapters/LetterSealStrip';
+import { WaxSeal } from '../components/chapters/WaxSeal';
+import type { ChapterStatus } from '../state/progress';
 import { useIntegerScale } from '../app/scale';
 import { patchSettings } from '../state/actions';
 import type { TextSize } from '../state/settings';
@@ -86,6 +91,7 @@ export default function DevPage() {
   const textScale = useStore((s) => s.settings.text.size);
   const setTextScale = (size: TextSize) => patchSettings('text', { size });
   const [choice, setChoice] = useState<'slow' | 'normal' | 'instant'>('normal');
+  const [crackKey, setCrackKey] = useState(0);
 
   const [volume, setVolume] = useState(70);
   const [speed, setSpeed] = useState(2);
@@ -311,6 +317,39 @@ export default function DevPage() {
             </span>
           ))}
         </div>
+      </Section>
+
+      <Section title="ChapterCard" note="All four states. Locked art is seen through frosted glass (a dither, never a blur).">
+        <div className={styles.row}>
+          {(['locked', 'available', 'inProgress', 'completed'] as const satisfies readonly ChapterStatus[]).map((status, i) => {
+            const chapter = CHAPTERS[i + 2] ?? CHAPTERS[1];
+            return chapter ? (
+              <ChapterCard
+                key={status}
+                chapter={chapter}
+                status={status}
+                progress={{ done: 2, total: 4 }}
+                sealGranted={status === 'completed'}
+                previous={CHAPTERS[i + 1]}
+                onPlay={() => toast.show({ title: `${status}: ${chapter.title}` })}
+              />
+            ) : null;
+          })}
+        </div>
+      </Section>
+
+      <Section title="WaxSeal and LetterSealStrip" note="Blank, pressed and cracking (the Chapter Complete letter beat).">
+        <div className={styles.row}>
+          <WaxSeal state="blank" label="Seal I" />
+          <WaxSeal state="pressed" label="Seal II" />
+          <WaxSeal key={crackKey} state="cracking" label="Seal III" />
+          <PixelButton size="sm" variant="glass" onClick={() => setCrackKey((k) => k + 1)}>
+            Crack again
+          </PixelButton>
+        </div>
+        <PixelPanel variant="parchment" className={styles.settings}>
+          <LetterSealStrip opened={[1, 2]} numerals />
+        </PixelPanel>
       </Section>
 
       <Section title="Canvas" note={`The 320×180 logical canvas at ${scale}×, with a dialogue panel inside.`}>
