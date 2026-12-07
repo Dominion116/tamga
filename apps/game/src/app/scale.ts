@@ -14,9 +14,10 @@ function readViewport(): { width: number; height: number } {
 
 /**
  * Tracks the integer scale and publishes it as the `--px` CSS variable, so every component can size
- * itself in art pixels. A fixed scale (from Settings, Phase 2) overrides the automatic one.
+ * itself in art pixels. A fixed scale (from Settings) overrides the automatic one, capped to what
+ * fits the window unless `allowOverflow` is set (the #dev page previews scales larger than the window).
  */
-export function useIntegerScale(fixedScale?: number): number {
+export function useIntegerScale(fixedScale?: number, allowOverflow = false): number {
   const [auto, setAuto] = useState(() => {
     const { width, height } = readViewport();
     return computeScale(width, height);
@@ -35,7 +36,7 @@ export function useIntegerScale(fixedScale?: number): number {
     };
   }, []);
 
-  const scale = fixedScale ?? auto;
+  const scale = fixedScale === undefined ? auto : allowOverflow ? fixedScale : Math.min(fixedScale, auto);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--px', `${scale}px`);

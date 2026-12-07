@@ -1,0 +1,20 @@
+.wrap {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: var(--glass-950);
+}
+
+.panel {
+  width: calc(200 * var(--px));
+}
+
+.panel > div {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-4);
+}
+
+.text {
+  margin: 0;
+}

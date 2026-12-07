@@ -1,0 +1,13 @@
+.body {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.body p {
+  margin: 0;
+  line-height: calc(10 * var(--px));
+}
+
+.small {
+  color: var(--candle-200);
+}

@@ -1,0 +1,77 @@
+.credits {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--s-4);
+  height: 100%;
+  padding: var(--s-8) calc(24 * var(--px));
+  background: var(--glass-950);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* The panel scrolls; it is focusable so the keyboard can scroll it too. */
+.panel {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.section + .section {
+  margin-top: var(--s-8);
+}
+
+.heading {
+  margin: 0 0 var(--s-3);
+  color: var(--candle-700);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  font-weight: 400;
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: calc(110 * var(--px)) 1fr;
+  gap: var(--s-4);
+}
+
+.row dt {
+  color: var(--ink-500);
+}
+
+.row dd {
+  margin: 0;
+}
+
+.row a {
+  color: var(--candle-700);
+}
+
+.licence {
+  color: var(--ink-500);
+}
+
+.note {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-500);
+}

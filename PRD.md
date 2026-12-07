@@ -653,12 +653,12 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the `#dev` page shows every primitive, crisp at 2×–6×, with keyboard focus visible. Checked locally by typecheck, and visually on the Vercel preview.
 
 ### Phase 2: App shell, main menu and settings (~4 h)
-- [ ] `ScreenRouter` (screen machine), `OverlayStack`, `Wipe`, `BootLoader`.
-- [ ] Main Menu (§5.3) with a placeholder parallax and every button wired. Continue is disabled when there is no save. Judge's Path is a stub.
-- [ ] `FirstVisitChoice` (guest or sign-in), stubbed to a local flag for now.
-- [ ] `SettingsPanel` (§5.10): every control works and persists to `localStorage`. The Account tab is a placeholder.
-- [ ] Credits screen, read from the asset manifest and a credits file.
-- [ ] The store skeleton (§6.2) with the `settings` slice.
+- [x] `ScreenRouter` (screen machine), `OverlayStack`, `Wipe`, `BootLoader`.
+- [x] Main Menu (§5.3) with a placeholder parallax and every button wired. Continue is disabled when there is no save. Judge's Path is a stub.
+- [x] `FirstVisitChoice` (guest or sign-in), stubbed to a local flag for now.
+- [x] `SettingsPanel` (§5.10): every control works and persists to `localStorage`. The Account tab is a placeholder.
+- [x] Credits screen, read from the asset manifest and a credits file.
+- [x] The store skeleton (§6.2) with the `settings` slice.
 - **Exit:** the player can boot, open every menu item and change settings, and settings survive a refresh.
 
 ### Phase 3: Chapter Select, progression and Chapter Complete (~4 h)

@@ -1,0 +1,61 @@
+.boot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-6);
+  height: 100%;
+  background: var(--glass-950);
+}
+
+.mark {
+  color: var(--candle-300);
+  animation: pulse 1s steps(2, jump-none) infinite alternate;
+}
+
+/* Fallback font until Silkscreen arrives is fine: it is the boot line. */
+.line {
+  margin: 0;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  text-transform: uppercase;
+}
+
+.bar {
+  width: calc(64 * var(--px));
+  height: calc(4 * var(--px));
+  border: var(--edge) solid var(--glass-600);
+  background: var(--glass-900);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--candle-400);
+  animation: fill 1.2s steps(8, end) forwards;
+}
+
+:root[data-motion='reduced'] .mark,
+:root[data-motion='reduced'] .fill {
+  animation: none;
+}
+
+:root[data-motion='reduced'] .fill {
+  width: 100%;
+}
+
+@keyframes pulse {
+  to {
+    color: var(--candle-200);
+  }
+}
+
+@keyframes fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

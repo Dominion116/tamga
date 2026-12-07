@@ -15,6 +15,22 @@ const MAPS = {
   down: ['..###..', '..###..', '#######', '.#####.', '..###..', '...#...'],
   left: ['...#..', '..##..', '.#####', '######', '.#####', '..##..', '...#..'],
   right: ['..#...', '..##..', '#####.', '######', '#####.', '..##..', '..#...'],
+  // The tamga mark: a seal ring around a forked staff. Placeholder until the drawn 16×16 mark (PRD §13).
+  tamga: [
+    '....#####....',
+    '..##.....##..',
+    '.#..#...#..#.',
+    '.#..#...#..#.',
+    '#...#...#...#',
+    '#....#.#....#',
+    '#.....#.....#',
+    '#.....#.....#',
+    '#.....#.....#',
+    '.#....#....#.',
+    '.#...###...#.',
+    '..##.....##..',
+    '....#####....',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type GlyphName = keyof typeof MAPS;
@@ -50,13 +66,15 @@ interface GlyphProps {
   /** Accessible name. Without one the glyph is decorative and hidden from assistive tech. */
   title?: string;
   className?: string;
+  /** Whole-number size multiplier: 2 draws each glyph pixel as 2×2 art pixels. */
+  scale?: number;
 }
 
-export function Glyph({ name, title, className }: GlyphProps) {
+export function Glyph({ name, title, className, scale = 1 }: GlyphProps) {
   const map = MAPS[name];
   const w = map[0]?.length ?? 0;
   const h = map.length;
-  const style: CSSProperties = { width: `calc(${w} * var(--px))`, height: `calc(${h} * var(--px))` };
+  const style: CSSProperties = { width: `calc(${w * scale} * var(--px))`, height: `calc(${h * scale} * var(--px))` };
   return (
     <svg
       className={className}
