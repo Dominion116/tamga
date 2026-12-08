@@ -1,0 +1,61 @@
+import { z } from 'zod';
+
+/*
+ * Configuration from the environment (PRD §10.5), validated once at start. Every variable is
+ * listed in .env.example. Secrets (the JWT secret, the faucet key, the Atlas URI) never leave the
+ * server.
+ */
+
+const ETH = 10n ** 18n;
+
+const wei = (fallback: bigint) =>
+  z
+    .string()
+    .regex(/^\d+$/, 'must be a whole number of wei')
+    .optional()
+    .transform((v) => (v === undefined ? fallback : BigInt(v)));
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(8080),
+  HOST: z.string().default('0.0.0.0'),
+  MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must be a mongodb:// or mongodb+srv:// URI'),
+  MONGODB_DB: z.string().min(1).default('tamga'),
+  JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  /** Comma-separated origins allowed by CORS. */
+  CORS_ORIGINS: z
+    .string()
+    .default('https://tamgagame.vercel.app')
+    .transform((v) =>
+      v
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
+  /** Where invite links point. */
+  GAME_URL: z.url().default('https://tamgagame.vercel.app'),
+  SEPOLIA_RPC_URL: z.url().optional(),
+  /** Without it the faucet is off: /faucet/drip answers 503 and /health says so. */
+  FAUCET_PRIVATE_KEY: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{64}$/, 'must be a 0x-prefixed 32-byte hex key')
+    .optional(),
+  FAUCET_DRIP_WEI: wei(ETH / 100n),
+  FAUCET_DAILY_CAP_WEI: wei(ETH),
+  FAUCET_LOW_WEI: wei(ETH / 5n),
+});
+
+export type Config = z.output<typeof schema>;
+
+/** Reads and checks the environment; throws one readable error listing every problem. */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map((i) => `  ${i.path.join('.') || '(env)'}: ${i.message}`);
+    throw new Error(`Invalid environment:\n${lines.join('\n')}`);
+  }
+  if (parsed.data.FAUCET_PRIVATE_KEY && !parsed.data.SEPOLIA_RPC_URL) {
+    throw new Error('Invalid environment:\n  SEPOLIA_RPC_URL: required when FAUCET_PRIVATE_KEY is set');
+  }
+  return parsed.data;
+}

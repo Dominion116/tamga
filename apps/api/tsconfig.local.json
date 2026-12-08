@@ -1,0 +1,17 @@
+{
+  "//": "Local typecheck only (see CLAUDE.md): nothing is installed in this repo, so packages resolve read-only from sibling projects, and Fastify (which no sibling has) from a loose stub. Render's build uses tsconfig.json.",
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "typeRoots": ["../../../Floe/node_modules/@types"],
+    "paths": {
+      "mongodb": ["../../../Omino/node_modules/mongodb/mongodb.d.ts"],
+      "viem": ["../../../Relay/node_modules/viem/_types/index.d.ts"],
+      "viem/accounts": ["../../../Relay/node_modules/viem/_types/accounts/index.d.ts"],
+      "viem/chains": ["../../../Relay/node_modules/viem/_types/chains/index.d.ts"],
+      "jose": ["../../../Floe/node_modules/jose/dist/types/index.d.ts"],
+      "zod": ["../../../Relay/node_modules/zod/index.d.cts"],
+      "vitest": ["../../../splytai/node_modules/vitest/dist/index.d.ts"]
+    }
+  },
+  "include": ["src", "test", "local-types"]
+}
