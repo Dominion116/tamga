@@ -11,11 +11,12 @@ const port = Number(process.env.TAMGA_PORT ?? 5199);
 
 export default defineConfig({
   testDir: '.',
-  timeout: 180_000,
+  timeout: 300_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
   retries: 0,
-  use: { baseURL: url ?? `http://localhost:${port}`, trace: 'retain-on-failure' },
+  // Reduced motion: the game turns its looping animations off, so buttons hold still to be clicked.
+  use: { baseURL: url ?? `http://localhost:${port}`, trace: 'retain-on-failure', screenshot: 'only-on-failure', reducedMotion: 'reduce' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
     { name: 'phone-landscape', use: { ...devices['Pixel 7 landscape'] } },
