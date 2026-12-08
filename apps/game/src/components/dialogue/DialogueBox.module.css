@@ -79,7 +79,8 @@
 
 .text {
   margin: 0;
-  min-height: calc(30 * var(--px) * var(--text-scale));
+  /* Three lines of text, so the box keeps its height from page to page. */
+  min-height: calc(3.75 * var(--size-body));
   font-family: var(--font-body);
   font-size: var(--size-body);
   line-height: 1.25;

@@ -15,6 +15,6 @@
 .numeral {
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   color: var(--ink-500);
 }

@@ -51,14 +51,19 @@
   --state-danger: #c2362b;
   --state-verified: #3f8f5a;
 
-  /* Type. Sizes are in art pixels, multiplied by the text-size setting for long text. */
+  /*
+   * Type. Text follows the art scale only between a readable floor and a comfortable ceiling, so a
+   * big screen shows more room around the words rather than bigger words, and a phone stays legible.
+   * Long text is also multiplied by the text-size setting. Line heights are ratios of the font.
+   */
   --font-display: 'Pixelify Sans', ui-monospace, monospace;
   --font-label: 'Silkscreen', ui-monospace, monospace;
   --font-body: 'Pixelify Sans', ui-monospace, monospace;
-  --size-label: calc(8 * var(--px));
-  --size-body: calc(8 * var(--px) * var(--text-scale));
-  --size-title: calc(16 * var(--px));
-  --size-hero: calc(32 * var(--px));
+  --size-small: clamp(10px, calc(4.5 * var(--px)), 15px);
+  --size-label: clamp(11px, calc(5 * var(--px)), 17px);
+  --size-body: calc(clamp(13px, calc(6 * var(--px)), 20px) * var(--text-scale));
+  --size-title: clamp(17px, calc(9 * var(--px)), 30px);
+  --size-hero: clamp(26px, calc(18 * var(--px)), 60px);
 
   /* Spacing, in art pixels. */
   --s-1: calc(1 * var(--px));

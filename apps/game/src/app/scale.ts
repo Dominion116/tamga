@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
 
-/** The largest whole-number scale at which the 320×180 canvas fits the viewport (PRD §5.1, D10). */
+/**
+ * The scale at which the 320×180 canvas fills the viewport: the largest that fits, to a hundredth.
+ * It used to be whole numbers only (PRD D10), which left wide black borders on most laptop screens;
+ * a fixed whole-number scale is still offered in Settings for crisp pixels.
+ */
 export function computeScale(viewportWidth: number, viewportHeight: number): number {
   const fit = Math.min(viewportWidth / BASE_WIDTH, viewportHeight / BASE_HEIGHT);
-  return Math.max(1, Math.floor(fit));
+  return Math.max(1, Math.floor(fit * 100) / 100);
 }
 
 function readViewport(): { width: number; height: number } {
@@ -13,7 +17,7 @@ function readViewport(): { width: number; height: number } {
 }
 
 /**
- * Tracks the integer scale and publishes it as the `--px` CSS variable, so every component can size
+ * Tracks the scale and publishes it as the `--px` CSS variable, so every component can size
  * itself in art pixels. A fixed scale (from Settings) overrides the automatic one, capped to what
  * fits the window unless `allowOverflow` is set (the #dev page previews scales larger than the window).
  */

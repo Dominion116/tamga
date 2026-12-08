@@ -8,7 +8,7 @@
 .warning,
 .purse {
   margin: 0;
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
 }
 
 .note {
@@ -42,6 +42,6 @@
   background: var(--ink-200);
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   user-select: all;
 }

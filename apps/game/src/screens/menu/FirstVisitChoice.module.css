@@ -17,5 +17,5 @@
 
 .text {
   margin: 0;
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
 }

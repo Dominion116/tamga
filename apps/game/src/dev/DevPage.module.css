@@ -43,7 +43,7 @@
 .groupLabel {
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
   color: var(--glass-300);
 }
@@ -58,7 +58,7 @@
   font-family: var(--font-label);
   font-size: var(--size-label);
   font-weight: 400;
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
   color: var(--candle-300);
 }
@@ -115,7 +115,7 @@
   color: var(--ink-950);
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
 }
 

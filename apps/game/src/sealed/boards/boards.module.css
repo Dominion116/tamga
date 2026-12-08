@@ -49,7 +49,7 @@
   margin: 0;
   color: var(--candle-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.4;
   opacity: 0.85;
 }
@@ -175,7 +175,7 @@
 .gateName {
   color: var(--glass-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 /* The public slate: what was declared, in chalk. */
@@ -189,7 +189,7 @@
   align-items: center;
   gap: var(--px);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 .pack {
@@ -200,7 +200,7 @@
 .tell {
   color: var(--candle-200);
   font-family: var(--font-body);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 .tell[data-twitch] {
@@ -233,7 +233,7 @@
 .seatLabel {
   color: var(--candle-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 /* Granary Nights: the glass granary, opaque once sealed; its light is the morning's band. */
@@ -270,7 +270,7 @@
   border: var(--edge) solid var(--candle-700);
   color: var(--candle-200);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   text-align: center;
 }
 
@@ -298,7 +298,7 @@
   gap: var(--s-4);
   color: var(--candle-100);
   font-family: var(--font-label);
-  font-size: calc(14 * var(--px));
+  font-size: var(--size-title);
   letter-spacing: calc(2 * var(--px));
 }
 
@@ -401,7 +401,7 @@
   list-style: none;
   color: var(--glass-100);
   font-family: var(--font-body);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.4;
 }
 
@@ -465,7 +465,7 @@
   place-items: center;
   color: var(--ink-950);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1;
 }
 

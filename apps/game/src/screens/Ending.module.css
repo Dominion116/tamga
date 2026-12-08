@@ -92,7 +92,7 @@
 .badge {
   color: var(--state-verified);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 .roll {

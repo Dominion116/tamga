@@ -60,7 +60,7 @@
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: 600;
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
   border-bottom: var(--edge) solid var(--ink-950);
 }
 

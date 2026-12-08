@@ -14,7 +14,7 @@ import styles from './DialogueBox.module.css';
 /** Characters per second for each text-speed setting (PRD §5.10); instant shows the page at once. */
 const CPS = { slow: 20, normal: 40 } as const;
 /** About three lines of the box at the default text size. */
-const PAGE_CHARS = 120;
+const PAGE_CHARS = 160;
 
 /**
  * The dialogue box (PRD §5.7): the speaker's portrait (Wren's on the right, whoever she is talking
