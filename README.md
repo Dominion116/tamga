@@ -4,16 +4,18 @@ A five-chapter pixel-art story game set in a city made of glass, where everythin
 except what a courier seals. Every hidden thing in the game (NPC secrets, hidden choices, sealed
 bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the developers can peek.
 
-> Status: early development. Phases 1–8 of 12 are done, and Phase 9 (the API) is written: the pixel design system, the app shell and
+> Status: early development. Phases 1–8 of 12 are done, and Phases 9–10 (the API, and wallets, accounts and cloud saves) are written: the pixel design system, the app shell and
 > menus, Chapter Select with progression, the World Map, the gameplay viewport with its HUD and
 > pause menu, dialogue, the satchel and the Codex, and all seven sealed games on a mock engine,
 > with the whole story playable from New Game to the Midwinter ending. A Playwright smoke test
-> lives in `e2e/` (`npm install` and `npm test` there). The API is in [`apps/api`](apps/api/README.md), for Render.
+> lives in `e2e/` (`npm install` and `npm test` there). The API is in [`apps/api`](apps/api/README.md), for Render. Players
+> start as a guest (a key kept in the browser) or sign in with Privy, and saves sync through the API.
 > The full plan is in [`PRD.md`](PRD.md).
 
 ## Stack
 
-- **Game client** — Vite, React 19 and TypeScript; Phaser for gameplay (from Phase 5).
+- **Game client** — Vite, React 19 and TypeScript; Phaser for gameplay (from Phase 5); viem, Privy
+  (`@privy-io/react-auth`, loaded only on sign-in) and the Zama SDK (`@zama-fhe/sdk`, loaded on the first seal).
 - **Contracts** — Solidity on Zama FHEVM, Hardhat (Phase 11).
 - **API** — Node.js, Fastify and MongoDB Atlas (Phase 9).
 - **Hosting** — Vercel.
@@ -47,6 +49,8 @@ The Vercel project's **Root Directory is `apps/game`**, with "Include files outs
 directory" enabled so the workspace packages are available. Its settings live in
 [`apps/game/vercel.json`](apps/game/vercel.json), whose paths are relative to `apps/game`: the build
 runs the game's `build` script (typecheck, then `vite build`) and serves `apps/game/dist`.
+The game's optional settings (`VITE_API_URL`, `VITE_PRIVY_APP_ID`, `VITE_SEPOLIA_RPC_URL`) are listed
+in [`apps/game/.env.example`](apps/game/.env.example); without them it plays offline, as a guest.
 
 ## Art direction
 

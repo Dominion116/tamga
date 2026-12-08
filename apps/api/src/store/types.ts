@@ -74,6 +74,24 @@ export interface Store {
   userById(id: string): Promise<User | null>;
   userByAddress(address: Address): Promise<User | null>;
   createGuest(address: Address, displayName: string, now: Date): Promise<User>;
+  userByPrivyDid(did: string): Promise<User | null>;
+  /**
+   * Makes the account for a Privy DID with the wallet it signed for, or returns the one already
+   * made (two sign-ins at once). Null if another user already has that address.
+   */
+  createAccount(did: string, address: Address, displayName: string, now: Date): Promise<User | null>;
+  /** Adds an address the user signed for. False if another user already has it. */
+  addAddress(userId: string, address: Address): Promise<boolean>;
+  /**
+   * Upgrade (PRD §11.2) when the DID has no account yet: the guest becomes the account, keeping
+   * its id, addresses and saves. Null if the guest is gone or the DID is taken meanwhile.
+   */
+  upgradeGuest(guestId: string, did: string): Promise<User | null>;
+  /**
+   * Upgrade when the DID already has an account (made on another device): the guest's addresses
+   * move to it, each save slot keeps the newer of the two, and the guest is removed.
+   */
+  mergeGuest(guestId: string, accountId: string): Promise<User | null>;
   touchUser(id: string, now: Date): Promise<void>;
   setDisplayName(id: string, displayName: string): Promise<User | null>;
 

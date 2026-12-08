@@ -1,6 +1,7 @@
 import type { OverlayProps } from '../app/OverlayStack';
 import { Modal, PixelButton } from '../components/ui';
 import { judgesPath } from '../state/storyActions';
+import { topUp } from '../wallet/account';
 import styles from './JudgeIntro.module.css';
 
 /**
@@ -27,6 +28,8 @@ export function JudgeIntro({ onClose }: OverlayProps) {
             onClick={() => {
               onClose();
               judgesPath();
+              // The Judge's Path drips automatically (PRD §10.4); a purse topped up today stays as it is.
+              void topUp({ quiet: true });
             }}
           >
             Take a seat

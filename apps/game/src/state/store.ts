@@ -32,7 +32,8 @@ export type OverlayId =
   | 'codex'
   | 'inspect'
   | 'letter'
-  | 'sealed';
+  | 'sealed'
+  | 'saveConflict';
 
 /** The conversation on screen (PRD §5.7). */
 export interface DialogueState {
@@ -68,14 +69,40 @@ export interface SessionState {
   inspect: string | null;
   /** The sealed table that is open, and the scene to play once it is won (PRD §5.11). */
   sealed: { game: GameId; then: SceneId | null } | null;
+  /** The link to the API (PRD §10): whether saves sync, and why not. */
+  net: NetState;
+  /** The purse: Sepolia ETH at the player's address, as wei in a string (null: not read yet). */
+  purse: { wei: string | null; reading: boolean; toppingUp: boolean };
+  /** Mounts the Privy bridge: true while signing in, and whenever the player has an account. */
+  privy: boolean;
+  /** A newer save in the cloud than on this device (PRD §6.3): the prompt asks which to keep. */
+  conflict: SaveConflict | null;
+}
+
+export type NetStatus = 'offline' | 'connecting' | 'online' | 'signedOut' | 'failed';
+
+export interface NetState {
+  status: NetStatus;
+  /** Why it is not online, in words for the player. */
+  message: string | null;
+}
+
+export interface SaveConflict {
+  local: Progress;
+  remote: Progress;
+  remoteAt: string;
 }
 
 export type AccountMode = 'unset' | 'guest' | 'account';
 
 export interface AccountState {
-  /** unset until the first-visit choice is made. 'account' is a local stub until Phase 10. */
+  /** unset until the first-visit choice is made. */
   mode: AccountMode;
   displayName: string | null;
+  /** The address that signs for the player: the guest key's, or the Privy wallet's. */
+  address: string | null;
+  /** The one consent screen before an account's wallet signs silently (PRD §11.1). */
+  consented: boolean;
 }
 
 export interface ProgressState {
@@ -95,7 +122,9 @@ function sanitizeAccount(raw: unknown): AccountState {
   const r = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
   const mode: AccountMode = r.mode === 'guest' || r.mode === 'account' ? r.mode : 'unset';
   const displayName = typeof r.displayName === 'string' ? r.displayName : null;
-  return mode === 'unset' ? { mode, displayName: null } : { mode, displayName };
+  const address = typeof r.address === 'string' && /^0x[0-9a-fA-F]{40}$/.test(r.address) ? r.address : null;
+  const consented = r.consented === true;
+  return mode === 'unset' ? { mode, displayName: null, address: null, consented } : { mode, displayName, address, consented };
 }
 
 let state: AppState = {
@@ -108,6 +137,10 @@ let state: AppState = {
     log: [],
     inspect: null,
     sealed: null,
+    net: { status: 'offline', message: null },
+    purse: { wei: null, reading: false, toppingUp: false },
+    privy: false,
+    conflict: null,
   },
   settings: sanitizeSettings(readJson('settings')),
   account: sanitizeAccount(readJson('account')),

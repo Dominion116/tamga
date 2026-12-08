@@ -1,5 +1,5 @@
 {
-  "//": "Local typecheck only (see CLAUDE.md): nothing is installed in this repo, so type packages resolve read-only from sibling projects. Vercel uses tsconfig.json.",
+  "//": "Local typecheck only (see CLAUDE.md): nothing is installed in this repo, so type packages resolve read-only from sibling projects (React from balota, viem from Relay), and the packages no sibling has (Phaser, Privy, the Zama SDK) from loose stubs in local-types. Vercel uses tsconfig.json.",
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "paths": {
@@ -23,7 +23,21 @@
       ],
       "phaser": [
         "./local-types/phaser.d.ts"
+      ],
+      "viem": [
+        "../../../Relay/node_modules/viem/_types/index.d.ts"
+      ],
+      "viem/accounts": [
+        "../../../Relay/node_modules/viem/_types/accounts/index.d.ts"
+      ],
+      "viem/chains": [
+        "../../../Relay/node_modules/viem/_types/chains/index.d.ts"
       ]
     }
-  }
+  },
+  "include": [
+    "src",
+    "local-types/privy-react.d.ts",
+    "local-types/zama-sdk.d.ts"
+  ]
 }

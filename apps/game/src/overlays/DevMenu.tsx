@@ -4,6 +4,8 @@ import type { OverlayProps } from '../app/OverlayStack';
 import { ConfirmDialog, Modal, PixelButton, toast } from '../components/ui';
 import { closeOverlay, devCollectNext, devLoseNerve, devCompleteCurrentChapter, devCompleteNextObjective, devResetProgress } from '../state/actions';
 import { getMockPace, setMockPace } from '../sealed/mock/core';
+import { smokeTest } from '../fhe';
+import type { SealError } from '../fhe';
 import { chapterStatus } from '../state/progress';
 import { useStore } from '../state/store';
 import styles from './DevMenu.module.css';
@@ -16,6 +18,22 @@ export function DevMenu({ onClose }: OverlayProps) {
   const progress = useStore((s) => s.progress.current);
   const [confirmReset, setConfirmReset] = useState(false);
   const [pace, setPace] = useState(getMockPace());
+  const [sealing, setSealing] = useState(false);
+
+  // The Phase 10 smoke test: one live encrypt against the Sepolia relayer (PRD §11.3).
+  const seal = () => {
+    setSealing(true);
+    smokeTest()
+      .then((r) => {
+        console.info('FHE smoke test', r);
+        toast.show({ tone: 'success', title: `Sealed in ${(r.ms / 1000).toFixed(1)} s`, body: `Handle ${r.handle.slice(0, 18)}…, proof ${r.proofBytes} bytes.`, duration: 8000 });
+      })
+      .catch((error: SealError) => {
+        console.error('FHE smoke test failed', error.raw ?? error);
+        toast.show({ tone: 'warning', title: error.inWorld, body: error.detail, duration: 0 });
+      })
+      .finally(() => setSealing(false));
+  };
   const chapter = chapterFor(progress?.currentChapter ?? 'prologue');
   const numeral = chapterNumeral(chapter);
   const label = numeral ? `Chapter ${numeral}: ${chapter.title}` : `Prologue: ${chapter.title}`;
@@ -78,6 +96,9 @@ export function DevMenu({ onClose }: OverlayProps) {
             }}
           >
             Sealed tables: {pace === 'brisk' ? 'brisk waits' : 'Sepolia waits'}
+          </PixelButton>
+          <PixelButton variant="glass" size="sm" disabled={sealing} onClick={seal}>
+            {sealing ? 'Sealing on Sepolia…' : 'Seal one value on Sepolia'}
           </PixelButton>
           <PixelButton variant="glass" size="sm" onClick={() => setConfirmReset(true)}>
             Reset progress

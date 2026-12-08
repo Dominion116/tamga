@@ -7,6 +7,7 @@ import type { Claims } from './auth.js';
 import type { Chain } from './chain.js';
 import type { Config } from './config.js';
 import { HttpError } from './http.js';
+import type { Privy } from './privy.js';
 import { authRoutes } from './routes/auth.js';
 import { faucetRoutes } from './routes/faucet.js';
 import { healthRoutes } from './routes/health.js';
@@ -21,6 +22,8 @@ export interface Deps {
   store: Store;
   chain: Chain;
   tokens: Tokens;
+  /** Privy token checks, or null when accounts are off. */
+  privy: Privy | null;
   now: () => Date;
   /** The signed-in user, or a 401. Also marks them as seen. */
   user(request: FastifyRequest): Promise<Claims>;
@@ -36,7 +39,14 @@ export const LIMITS = {
 /** Saves are a few kilobytes; this leaves room and still stops abuse. */
 const BODY_LIMIT = 256 * 1024;
 
-export async function buildApp(options: { config: Config; store: Store; chain: Chain; now?: () => Date; logger?: boolean }): Promise<FastifyInstance> {
+export async function buildApp(options: {
+  config: Config;
+  store: Store;
+  chain: Chain;
+  privy?: Privy | null;
+  now?: () => Date;
+  logger?: boolean;
+}): Promise<FastifyInstance> {
   const { config, store, chain } = options;
   const now = options.now ?? (() => new Date());
   // No request logging of IPs or bodies: only method, path and status (data minimisation, §10.2).
@@ -87,6 +97,7 @@ export async function buildApp(options: { config: Config; store: Store; chain: C
     store,
     chain,
     tokens,
+    privy: options.privy ?? null,
     now,
     async user(request) {
       const claims = await tokens.read(request.headers.authorization, now());

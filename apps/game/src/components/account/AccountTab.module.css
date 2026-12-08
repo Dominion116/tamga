@@ -1,0 +1,47 @@
+.tab {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.line,
+.note,
+.warning,
+.purse {
+  margin: 0;
+  line-height: calc(10 * var(--px));
+}
+
+.note {
+  margin-top: calc(-3 * var(--px));
+  color: var(--ink-500);
+}
+
+.warning {
+  padding: var(--s-2) var(--s-4);
+  border-left: calc(2 * var(--px)) solid var(--candle-500);
+  background: var(--ink-200);
+}
+
+.link {
+  color: inherit;
+}
+
+.row,
+.buttons,
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.code {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+  padding: var(--s-2) var(--s-3);
+  background: var(--ink-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: calc(8 * var(--px));
+  user-select: all;
+}

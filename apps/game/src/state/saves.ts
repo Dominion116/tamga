@@ -65,9 +65,36 @@ export function readSlot(n: SlotNumber): SlotSave | null {
   };
 }
 
-/** Written at once, not debounced: the player is waiting to see "Saved". */
-export function writeSlot(n: SlotNumber, save: SlotSave): void {
+export const SAVE_VERSION = VERSION;
+
+const slotListeners = new Set<(n: SlotNumber, save: SlotSave) => void>();
+
+/** Cloud sync listens here, so a manual save goes up at once (PRD §6.3). */
+export function onSlotWritten(listener: (n: SlotNumber, save: SlotSave) => void): () => void {
+  slotListeners.add(listener);
+  return () => {
+    slotListeners.delete(listener);
+  };
+}
+
+/**
+ * Written at once, not debounced: the player is waiting to see "Saved". `fromCloud` marks a slot
+ * brought down from the cloud, which need not go back up.
+ */
+export function writeSlot(n: SlotNumber, save: SlotSave, fromCloud = false): void {
   writeJson(slotKey(n), { version: VERSION, ...save });
+  if (!fromCloud) slotListeners.forEach((l) => l(n, save));
+}
+
+/** A slot from the cloud's copy of it; null if it does not read as a save. */
+export function slotFromCloud(raw: { progress: unknown; gameState: unknown }, savedAt: string): SlotSave | null {
+  const progress = sanitizeProgress(raw.progress);
+  if (!progress) return null;
+  const game = typeof raw.gameState === 'object' && raw.gameState !== null ? (raw.gameState as Record<string, unknown>) : {};
+  const pos = typeof game.position === 'object' && game.position !== null ? (game.position as Record<string, unknown>) : null;
+  const position =
+    pos && pos.location === progress.currentLocation && typeof pos.x === 'number' ? { location: progress.currentLocation, x: Math.round(pos.x) } : null;
+  return { savedAt, progress, player: sanitizePlayer(game.player), position };
 }
 
 /** The most recently written manual save, if any. */

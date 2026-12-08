@@ -4,6 +4,7 @@ import { AccountChip, TestnetBadge } from '../components/shell/Badges';
 import { ConfirmDialog, Glyph, PixelButton, Tooltip } from '../components/ui';
 import { continueGame, goTo, openOverlay, startNewGame } from '../state/actions';
 import { useStore } from '../state/store';
+import { formatPurse } from '../wallet/chain';
 import { FirstVisitChoice } from './menu/FirstVisitChoice';
 import { VitreaBackdrop } from './menu/VitreaBackdrop';
 import styles from './MainMenu.module.css';
@@ -34,6 +35,7 @@ function onMenuKeyDown(event: KeyboardEvent<HTMLElement>) {
 /** The Main Menu (PRD §5.3). */
 export function MainMenu() {
   const account = useStore((s) => s.account);
+  const wei = useStore((s) => s.session.purse.wei);
   const save = useStore((s) => s.progress.current);
   const completedCount = save?.completedChapters.filter((c) => c !== 'prologue').length ?? 0;
   const [confirmNew, setConfirmNew] = useState(false);
@@ -46,7 +48,7 @@ export function MainMenu() {
 
       <div className={styles.badges}>
         <TestnetBadge />
-        <AccountChip account={account} />
+        <AccountChip account={account} balance={wei === null ? null : formatPurse(BigInt(wei))} />
       </div>
 
       {account.mode === 'unset' ? (

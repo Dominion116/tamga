@@ -3,6 +3,7 @@ import { CHAPTERS, chapterFor, collectiblesFor, objectivesFor } from '@tamga/con
 import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
 import * as map from './map';
+import type { PlayerState } from './player';
 import { MAX_NERVE, MAX_OIL, RESTED } from './player';
 import type { SlotNumber } from './saves';
 import { clearAllSaves, newestSlot, readSlot, writeSlot } from './saves';
@@ -49,22 +50,7 @@ export function resetSettings(): void {
   setState((s) => ({ ...s, settings: DEFAULT_SETTINGS }));
 }
 
-// ── Account (local stub until Phase 10) ─────────────────────────────────────
-
-export function playAsGuest(): void {
-  const name = `Courier ${1000 + Math.floor(Math.random() * 9000)}`;
-  setState((s) => (s.account.mode === 'guest' ? s : { ...s, account: { mode: 'guest', displayName: name } }));
-}
-
-/** Records the sign-in choice only. Real sign-in (Privy) arrives in Phase 10. */
-export function signInStub(): void {
-  setState((s) => ({ ...s, account: { mode: 'account', displayName: 'Signed-in courier' } }));
-}
-
-/** Shows the first-visit choice again. */
-export function resetAccountChoice(): void {
-  setState((s) => ({ ...s, account: { mode: 'unset', displayName: null } }));
-}
+// Accounts and wallets live in src/wallet/account.ts.
 
 // ── Progress (the rules live in progress.ts) ────────────────────────────────
 
@@ -177,6 +163,12 @@ export function saveToSlot(slot: SlotNumber, x: number | null): boolean {
     position: x === null ? null : { location: progress.current.currentLocation, x: Math.round(x) },
   });
   return true;
+}
+
+/** Takes a save from elsewhere (the cloud, PRD §6.3) as the current game; Wren starts at the entrance. */
+export function replaceProgress(progress: Progress, player?: PlayerState): void {
+  setState((s) => ({ ...s, progress: { current: progress }, player: player ?? s.player }));
+  respawn(null);
 }
 
 /** Loads a manual slot and puts Wren where she was saved. */

@@ -1,10 +1,15 @@
-import { lazy, Suspense, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { useApplySettings } from './app/applySettings';
 import { Shell } from './app/Shell';
 import { ToastViewport } from './components/ui';
+import { accountsEnabled } from './net/config';
+import { useStore } from './state/store';
+import { resumeAtBoot } from './wallet/account';
 
 // The design-system page is its own chunk, so it costs the game nothing until #dev is opened.
 const DevPage = lazy(() => import('./dev/DevPage'));
+// Privy is large and only accounts need it: it loads when someone signs in, or comes back signed in.
+const PrivyBridge = lazy(() => import('./wallet/privy/PrivyBridge'));
 
 function subscribeHash(listener: () => void) {
   window.addEventListener('hashchange', listener);
@@ -18,7 +23,9 @@ function useHash(): string {
 /** No URL router (PRD §6.1): the game is one shell; #dev swaps in the design-system page. */
 export function App() {
   const hash = useHash();
+  const privy = useStore((s) => s.session.privy);
   useApplySettings();
+  useEffect(resumeAtBoot, []);
   return (
     <>
       {hash === '#dev' ? (
@@ -29,6 +36,11 @@ export function App() {
         <Shell />
       )}
       <ToastViewport />
+      {privy && accountsEnabled && (
+        <Suspense fallback={null}>
+          <PrivyBridge />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { privateKeyToAccount } from 'viem/accounts';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { TestApi } from './helpers.js';
-import { bearer, KEYS, signIn, testApi } from './helpers.js';
+import { bearer, KEYS, signedNonce, signIn, testApi } from './helpers.js';
 
 let api: TestApi;
 afterEach(async () => {
@@ -85,6 +85,101 @@ describe('guest sign-in', () => {
     // A token lives 24 hours.
     api.clock.advance(24 * 3600_000 + 1000);
     expect((await api.app.inject({ method: 'GET', url: '/me', headers: bearer(token) })).statusCode).toBe(401);
+  });
+});
+
+describe('account sign-in (Privy)', () => {
+  const privy = async (did: string, key: `0x${string}` = KEYS.carol) => {
+    const proof = await signedNonce(api, key);
+    return api.app.inject({ method: 'POST', url: '/auth/privy', payload: { accessToken: `privy:${did}`, ...proof } });
+  };
+
+  it('creates an account with its wallet, and finds it again', async () => {
+    api = await testApi();
+    const first = await privy('did:privy:carol');
+    expect(first.statusCode).toBe(200);
+    const body = first.json() as { token: string; user: { id: string; kind: string; addresses: string[] } };
+    expect(body.user.kind).toBe('account');
+    expect(body.user.addresses).toEqual([privateKeyToAccount(KEYS.carol).address.toLowerCase()]);
+    const again = await privy('did:privy:carol');
+    expect((again.json() as { user: { id: string } }).user.id).toBe(body.user.id);
+    const me = await api.app.inject({ method: 'GET', url: '/me', headers: bearer(body.token) });
+    expect(me.json()).toMatchObject({ kind: 'account' });
+  });
+
+  it('refuses a bad Privy token, a wallet the caller cannot sign for, and a guest’s wallet', async () => {
+    api = await testApi();
+    const proof = await signedNonce(api, KEYS.carol);
+    const bad = await api.app.inject({ method: 'POST', url: '/auth/privy', payload: { accessToken: 'forged', ...proof } });
+    expect(bad.statusCode).toBe(401);
+    const other = await signedNonce(api, KEYS.bob);
+    const wrong = await api.app.inject({
+      method: 'POST',
+      url: '/auth/privy',
+      payload: { accessToken: 'privy:did:privy:x', address: privateKeyToAccount(KEYS.carol).address, signature: other.signature },
+    });
+    expect(wrong.statusCode).toBe(401);
+    await signIn(api, KEYS.alice);
+    const taken = await privy('did:privy:alice', KEYS.alice);
+    expect(taken.statusCode).toBe(409);
+    expect(taken.json()).toMatchObject({ error: 'address_taken' });
+  });
+
+  it('is off without Privy keys, and health says so', async () => {
+    api = await testApi({}, { privy: false });
+    expect((await privy('did:privy:carol')).json()).toMatchObject({ error: 'accounts_off' });
+    expect((await api.app.inject({ method: 'GET', url: '/health' })).json()).toMatchObject({ accounts: 'off' });
+  });
+});
+
+describe('upgrade', () => {
+  const upgrade = async (guestToken: string, did: string) => {
+    const proof = await signedNonce(api, KEYS.carol);
+    return api.app.inject({ method: 'POST', url: '/auth/upgrade', headers: bearer(guestToken), payload: { accessToken: `privy:${did}`, ...proof } });
+  };
+
+  it('turns a guest into an account, keeping its id, saves and address', async () => {
+    api = await testApi();
+    const guest = await signIn(api, KEYS.alice);
+    await api.app.inject({ method: 'PUT', url: '/saves/auto', headers: bearer(guest.token), payload: save('2026-12-08T11:00:00.000Z', 'ch2') });
+    const res = await upgrade(guest.token, 'did:privy:alice');
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { token: string; merged: boolean; user: { id: string; kind: string; addresses: string[] } };
+    expect(body).toMatchObject({ merged: false, user: { id: guest.userId, kind: 'account' } });
+    expect(body.user.addresses).toContain(guest.address);
+    expect(body.user.addresses).toContain(privateKeyToAccount(KEYS.carol).address.toLowerCase());
+    const saved = await api.app.inject({ method: 'GET', url: '/saves/auto', headers: bearer(body.token) });
+    expect(saved.json()).toMatchObject({ progress: { currentChapter: 'ch2' } });
+  });
+
+  it('merges into an account made on another device, keeping the newer save', async () => {
+    api = await testApi();
+    const proof = await signedNonce(api, KEYS.carol);
+    const account = (await api.app.inject({ method: 'POST', url: '/auth/privy', payload: { accessToken: 'privy:did:privy:dana', ...proof } })).json() as {
+      token: string;
+      user: { id: string };
+    };
+    await api.app.inject({ method: 'PUT', url: '/saves/auto', headers: bearer(account.token), payload: save('2026-12-08T10:00:00.000Z', 'ch1') });
+    const guest = await signIn(api, KEYS.alice);
+    await api.app.inject({ method: 'PUT', url: '/saves/auto', headers: bearer(guest.token), payload: save('2026-12-08T11:00:00.000Z', 'ch3') });
+    await api.app.inject({ method: 'PUT', url: '/saves/1', headers: bearer(guest.token), payload: save('2026-12-08T11:00:00.000Z', 'ch2') });
+
+    const res = await upgrade(guest.token, 'did:privy:dana');
+    const body = res.json() as { token: string; merged: boolean; user: { id: string; addresses: string[] } };
+    expect(body).toMatchObject({ merged: true, user: { id: account.user.id } });
+    expect(body.user.addresses).toContain(guest.address);
+    expect((await api.app.inject({ method: 'GET', url: '/saves/auto', headers: bearer(body.token) })).json()).toMatchObject({ progress: { currentChapter: 'ch3' } });
+    expect((await api.app.inject({ method: 'GET', url: '/saves/1', headers: bearer(body.token) })).json()).toMatchObject({ progress: { currentChapter: 'ch2' } });
+    expect(await api.store.userById(guest.userId)).toBeNull();
+  });
+
+  it('only upgrades a guest', async () => {
+    api = await testApi();
+    const proof = await signedNonce(api, KEYS.carol);
+    const account = (await api.app.inject({ method: 'POST', url: '/auth/privy', payload: { accessToken: 'privy:did:privy:erin', ...proof } })).json() as { token: string };
+    const res = await upgrade(account.token, 'did:privy:erin');
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({ error: 'not_guest' });
   });
 });
 
