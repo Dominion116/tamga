@@ -22,7 +22,14 @@ export interface Faucet {
   balance(): Promise<bigint>;
   /** Sends Sepolia ETH and returns the transaction hash once the network has accepted it. */
   send(to: Address, amountWei: bigint): Promise<Hex>;
+  /** Mints the day's sealed Wax (Wax.drip); absent when no Wax contract is configured. */
+  mintWax?(to: Address): Promise<Hex>;
 }
+
+/** Wax.drip(address): the faucet is the contract's minter. */
+const WAX_ABI = [
+  { type: 'function', name: 'drip', stateMutability: 'nonpayable', inputs: [{ name: 'to', type: 'address' }], outputs: [] },
+] as const;
 
 export async function verifySignature(address: Address, message: string, signature: Hex): Promise<boolean> {
   try {
@@ -45,6 +52,9 @@ export function sepoliaChain(config: Config): Chain {
       address: account.address.toLowerCase() as Address,
       balance: () => reader.getBalance({ address: account.address }),
       send: (to, amountWei) => wallet.sendTransaction({ to, value: amountWei }),
+      ...(config.WAX_ADDRESS
+        ? { mintWax: (to: Address) => wallet.writeContract({ address: config.WAX_ADDRESS as Hex, abi: WAX_ABI, functionName: 'drip', args: [to] }) }
+        : {}),
     },
   };
 }

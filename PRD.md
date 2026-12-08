@@ -516,8 +516,8 @@ Every game uses the same onchain pattern (§9.1). All randomness comes from `FHE
 - **Division:** `FHE.div`/`FHE.rem` take only a plaintext divisor.
 - **ACL:** `allow`, `allowThis`, `allowTransient`, `makePubliclyDecryptable`, `isAllowed`. Inputs come in as `externalEuintX` + `inputProof` through `FHE.fromExternal`.
 - **Public decryption:** asynchronous. Off-chain the SDK returns cleartexts and a proof, and `FHE.checkSignatures` verifies them on-chain. Handle order matters.
-- **HCU limits:** 20,000,000 total and 5,000,000 depth per transaction. ⏳ VERIFY these Sepolia limits and re-measure in tests.
-- ⏳ VERIFY the package versions of `@fhevm/solidity`, the Hardhat plugin and `@openzeppelin/confidential-contracts` from the template on Phase 11 day.
+- **HCU limits:** 20,000,000 total and 5,000,000 depth per transaction. ✅ Confirmed in `HCULimit.sol` (`@fhevm/host-contracts`) on 2026-12-08; measured per function in `docs/contracts-hcu.md`.
+- ✅ Versions (2026-12-08, from the template): `@fhevm/solidity` 0.11.1 (pinned as a peer by `@openzeppelin/confidential-contracts` 0.5.3), `@fhevm/hardhat-plugin` 0.4.2, `@fhevm/mock-utils` 0.4.2, Hardhat 2.28, solc 0.8.27 (cancun).
 
 ### 9.4 Tests (Hardhat with FHEVM mock mode)
 - **Every game:** a full round from start to verified reveal; every phase guard; a replayed `finalize` reverts; acting while a reveal is pending reverts.
@@ -531,7 +531,7 @@ Every game uses the same onchain pattern (§9.1). All randomness comes from `FHE
 - **Target:** `npx hardhat test` green, and coverage reported in the README.
 
 ### 9.5 Deployment
-- `packages/contracts/scripts/deploy.ts` deploys Wax and the six games to Sepolia and writes `packages/shared/addresses.sepolia.json`. Contracts are verified on Etherscan. ⏳ VERIFY the template's verification task.
+- `packages/contracts/scripts/deploy.ts` deploys Wax and the six games to Sepolia and writes `packages/shared/src/addresses.sepolia.json`. Contracts are verified on Etherscan through `hardhat-verify` (`verify:verify`, run by the deploy script; the template's own task).
 - Every deployed address and one full-round tx set per game is recorded in `docs/tx-hashes.md`.
 
 ---
@@ -642,7 +642,7 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 
 **Local machine rules (2026-12-07; full text in `CLAUDE.md`, and they override the global dependency rule):** nothing is installed locally, and no dev server, build, test run or Hardhat command runs on this machine. Dependencies are added to `package.json` only, using versions already installed in sibling projects so they are known to exist. Vercel installs and builds, and its build runs `tsc` before `vite build`. The only local check is a typecheck with a sibling's TypeScript (`node ../Relay/node_modules/typescript/bin/tsc -p apps/game/tsconfig.local.json`). Consequences:
 - The pre-phase Sepolia relayer check moves into Phase 10, where it runs in the deployed client.
-- Vitest, Playwright and Hardhat tests (§9.4, §12) are written in their phases but run in CI (a GitHub Actions workflow added in Phase 11) or on the user's command, never automatically here.
+- Vitest, Playwright and Hardhat tests (§9.4, §12) are written in their phases but run on the user's command, never automatically here. The exception, by the user's decision in Phase 11: Hardhat compiles and tests `packages/contracts` on this machine (no GitHub Actions workflow).
 
 ### Phase 1: Repository and pixel design system (~4 h)
 - [x] Create the `tamga` repository with npm workspaces (§4): `apps/game` (Vite + React + TS), `packages/content`, `packages/shared`. Add empty `apps/api` and `packages/contracts` folders. Move this PRD to the root.
@@ -725,11 +725,12 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** a new browser can play as a guest, be funded, sign in with email, upgrade, and see the same saves on a second device.
 
 ### Phase 11: Contracts and tests (~8 h)
-- [ ] `packages/contracts` from `fhevm-hardhat-template`, plus `@openzeppelin/confidential-contracts`.
-- [ ] `SealedTable` base (§9.1) and `Wax` (ERC-7984 with a faucet mint).
-- [ ] `LongWick`, `Tidegate`, `Granary` (+ vote mode), `Lanternfall`, `Appraisal`, `GiftRing`.
-- [ ] Tests and invariants (§9.4); HCU measurements written into `docs/contracts.md`.
-- [ ] Deploy to Sepolia and verify; `addresses.sepolia.json`; turn on the Wax mint in the faucet.
+- [x] `packages/contracts` from `fhevm-hardhat-template`, plus `@openzeppelin/confidential-contracts`.
+- [x] `SealedTable` base (§9.1) and `Wax` (ERC-7984 with a faucet mint).
+- [x] `LongWick`, `Tidegate`, `Granary` (+ vote mode), `Lanternfall`, `Appraisal`, `GiftRing`.
+- [x] Tests and invariants (§9.4); HCU measurements written into `docs/contracts-hcu.md` by every test run (linked from `docs/contracts.md`).
+- [ ] Deploy to Sepolia and verify; `addresses.sepolia.json`. *(`scripts/deploy.ts` and `scripts/rounds.ts` are written and dry-run on the mock; the live run needs a funded deployer key and an Etherscan key.)*
+- [x] Turn on the Wax mint in the faucet (`WAX_ADDRESS` on Render; the faucet key is the Wax minter).
 - **Exit:** `npx hardhat test` green, all seven contracts deployed and verified on Sepolia, and one scripted full round per game recorded in `docs/tx-hashes.md`.
 
 ### Phase 12: Chain integration, end-to-end on Sepolia, and the submission (~6 h)

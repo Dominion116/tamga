@@ -34,6 +34,8 @@ services:
         sync: false
       - key: FAUCET_PRIVATE_KEY
         sync: false
+      - key: WAX_ADDRESS
+        sync: false
       - key: PRIVY_APP_ID
         sync: false
       - key: PRIVY_APP_SECRET
