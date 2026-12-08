@@ -1,11 +1,13 @@
-import type { LocationId, NpcId } from '@tamga/content';
-import { chapterFor, COLLECTIBLES, GAME_NAMES, hubFor, locationFor, NPC_NAMES } from '@tamga/content';
+import type { NpcId } from '@tamga/content';
+import { COLLECTIBLES, GAME_NAMES, hubFor, locationFor, NPC_NAMES } from '@tamga/content';
 import type { Progress } from '../state/progress';
+import { npcsAt } from '../state/story';
 import type { SceneData, SceneProp } from './bridge';
 
 /*
- * Builds the placeholder scene for a location (PRD Phase 5: one side-scrolling template, every
- * place drawn from it). Everything comes from content and progress: who stands here, what can be
+ * Builds the scene for a location (one side-scrolling template, every place drawn from it; Hask &
+ * Daughter and Market Row have their own backdrops). Everything comes from content and progress:
+ * who stands here (story.ts npcsAt), what can be
  * inspected, the sealed table if this is where a sealed game is played, and the collectibles not
  * yet found. Phaser only draws what this describes.
  */
@@ -25,11 +27,8 @@ const SLOTS = [
   { x: 888, high: false },
 ] as const;
 
-/** Who waits in each chapter until the real scenes arrive (Phase 6): the seal's giver, or Tamsin. */
-function hostFor(progress: Progress, location: LocationId): NpcId {
-  const chapter = chapterFor(locationFor(location)?.chapter ?? progress.currentChapter);
-  return chapter.letterSeal?.grantedBy ?? 'tamsin';
-}
+/** Where people stand, in order: near the entrance first, the far end of the street last. */
+const STANDS = [232, 288, 760] as const;
 
 const COATS: Partial<Record<NpcId, string>> = {
   tamsin: '#a8401f',
@@ -38,6 +37,11 @@ const COATS: Partial<Record<NpcId, string>> = {
   hesper: '#3f8f5a',
   ledger: '#78a3c2',
   orrin: '#f2b950',
+  pell: '#345577',
+  silas: '#d8ccb2',
+  tuck: '#7a2418',
+  nell: '#e8913a',
+  grell: '#4f7a9e',
 };
 
 /** A small stable number from a string. */
@@ -47,14 +51,27 @@ export function hashOf(text: string): number {
   return h >>> 0;
 }
 
+/** The zone id of someone standing in the street, and back. */
+export const npcZone = (npc: NpcId): string => `npc-${npc}`;
+export const npcOfZone = (id: string): NpcId | null =>
+  id.startsWith('npc-') && id.slice(4) in NPC_NAMES ? (id.slice(4) as NpcId) : null;
+
 export function sceneFor(progress: Progress, spawnX: number | null, reducedMotion: boolean): SceneData {
   const location = locationFor(progress.currentLocation) ?? hubFor(progress.currentChapter);
-  const host = hostFor(progress, location.id);
+  const npcs = npcsAt(progress, location.id).slice(0, STANDS.length);
 
   const props: SceneProp[] = [
     { id: 'lantern', kind: 'inspect', name: 'Glass lantern', verb: 'Inspect', sprite: 'lantern', x: 136 },
-    { id: `npc-${host}`, kind: 'talk', name: NPC_NAMES[host], verb: 'Talk', sprite: 'npc', x: 232, tint: COATS[host] },
     { id: 'bench', kind: 'rest', name: 'Bench', verb: 'Rest', sprite: 'bench', x: 664 },
+    ...npcs.map((npc, i): SceneProp => ({
+      id: npcZone(npc),
+      kind: 'talk',
+      name: NPC_NAMES[npc],
+      verb: 'Talk',
+      sprite: 'npc',
+      x: STANDS[i]!,
+      tint: COATS[npc],
+    })),
   ];
   if (location.sealedGame) {
     props.push({

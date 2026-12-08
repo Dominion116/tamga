@@ -1,0 +1,214 @@
+/* Sits on the stage's bottom edge: the overlays render outside the scaled stage. */
+.anchor {
+  position: fixed;
+  isolation: isolate;
+  left: 50%;
+  bottom: max(0px, calc((100dvh - 180 * var(--px)) / 2 + 4 * var(--px)));
+  z-index: 90;
+  width: min(calc(312 * var(--px)), calc(100vw - 4 * var(--px)));
+  transform: translateX(-50%);
+}
+
+.box {
+  display: flex;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-100);
+  color: var(--ink-900);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--candle-50),
+    var(--drop);
+  cursor: pointer;
+  animation: rise var(--step-fast) steps(3, end);
+  --focus-color: var(--candle-600);
+}
+
+.box:focus-visible {
+  outline: calc(2 * var(--px)) dashed var(--focus-color);
+  outline-offset: var(--px);
+}
+
+.box[data-narrator] {
+  background: var(--glass-900);
+  color: var(--glass-100);
+  box-shadow:
+    inset 0 0 0 var(--px) var(--glass-600),
+    var(--drop);
+  --focus-color: var(--candle-300);
+}
+
+.box[data-side='right'] {
+  flex-direction: row-reverse;
+}
+
+.portrait {
+  flex: none;
+  align-self: flex-start;
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  gap: var(--s-2);
+  min-width: 0;
+  align-content: start;
+}
+
+/* The brass name tab, over the box's top edge on the speaker's side. */
+.name {
+  position: absolute;
+  bottom: calc(100% - var(--px));
+  left: calc(6 * var(--px));
+  z-index: 1;
+  margin: 0;
+  padding: var(--s-1) var(--s-4);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--candle-300);
+  color: var(--ink-900);
+  box-shadow: inset 0 0 0 var(--px) var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+}
+
+.name[data-side='right'] {
+  right: calc(6 * var(--px));
+  left: auto;
+}
+
+.text {
+  margin: 0;
+  min-height: calc(30 * var(--px) * var(--text-scale));
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  line-height: 1.25;
+}
+
+.box[data-narrator] .text {
+  font-style: italic;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.choices {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  width: 100%;
+  padding: var(--s-1) var(--s-3);
+  border: var(--edge) solid var(--ink-300);
+  background: var(--ink-200);
+  color: var(--ink-900);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover,
+.choice:focus-visible {
+  border-color: var(--candle-600);
+  background: var(--candle-100);
+}
+
+.choice:focus-visible {
+  outline: calc(2 * var(--px)) dashed var(--candle-600);
+  outline-offset: var(--px);
+}
+
+.choice[aria-disabled='true'] {
+  color: var(--ink-500);
+  background: var(--ink-100);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(8 * var(--px));
+  height: calc(8 * var(--px));
+  background: var(--ink-800);
+  color: var(--ink-100);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  min-height: calc(7 * var(--px));
+}
+
+.hint {
+  color: var(--ink-500);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  opacity: 0.8;
+}
+
+.box[data-narrator] .hint {
+  color: var(--glass-400);
+}
+
+.more {
+  color: var(--candle-600);
+  animation: bob 600ms steps(2, end) infinite;
+}
+
+.box[data-narrator] .more {
+  color: var(--candle-300);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(calc(6 * var(--px)));
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(var(--px));
+  }
+}
+
+:root[data-motion='reduced'] .more {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .more {
+    animation: none;
+  }
+}

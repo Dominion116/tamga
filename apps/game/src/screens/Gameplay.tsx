@@ -9,12 +9,13 @@ import { TouchControls } from '../components/hud/TouchControls';
 import { toast } from '../components/ui';
 import type { Zone } from '../phaser/bridge';
 import { fromPhaser, toPhaser } from '../phaser/bridge';
-import { sceneFor } from '../phaser/sceneData';
+import { npcOfZone, sceneFor } from '../phaser/sceneData';
 import { goTo, openOverlay, pickUp, recordPlayTime, rest, setOil } from '../state/actions';
 import { MAX_OIL } from '../state/player';
 import { setWrenX } from '../state/position';
 import { newProgress } from '../state/progress';
 import { getState, useStore } from '../state/store';
+import { arriveAt, inspect, talkTo } from '../state/storyActions';
 import styles from './Gameplay.module.css';
 
 /** Play time is banked this often, and when the screen is left. */
@@ -26,15 +27,18 @@ const OIL_REFILL = 10;
 const OIL_RECOVERED = 30;
 const TOAST_MS = 3000;
 
-/** Placeholder replies until dialogue, inspection and the sealed boards arrive. */
+/** What Wren's interact does in each kind of zone. The sealed boards arrive in Phase 7. */
 function answer(zone: Zone): void {
   switch (zone.kind) {
-    case 'talk':
+    case 'talk': {
+      const npc = npcOfZone(zone.id);
+      if (!npc) break;
       toPhaser.emit('npc:emote', { id: zone.id, emote: 'talk' });
-      toast.show({ title: zone.name, body: 'Conversations open with dialogue in Phase 6.', duration: TOAST_MS });
+      talkTo(npc);
       break;
+    }
     case 'inspect':
-      toast.show({ title: zone.name, body: 'The wick inside is cased in glass. Close inspection arrives in Phase 6.', duration: TOAST_MS });
+      inspect(`prop:${zone.id}`);
       break;
     case 'table':
       toast.show({ title: zone.name, body: 'The sealed table opens in Phase 7.', duration: TOAST_MS });
@@ -87,7 +91,11 @@ export function Gameplay() {
   const running = useRef(false);
   useEffect(() => {
     const offs = [
-      fromPhaser.on('scene:ready', () => toPhaser.emit(frozenRef.current ? 'player:freeze' : 'player:unfreeze')),
+      fromPhaser.on('scene:ready', ({ location }) => {
+        toPhaser.emit(frozenRef.current ? 'player:freeze' : 'player:unfreeze');
+        // Arriving somewhere plays the scene waiting there (PRD §5.7).
+        arriveAt(location);
+      }),
       fromPhaser.on('zone:enter', (z) => setZone(z)),
       fromPhaser.on('zone:exit', ({ id }) => setZone((z) => (z?.id === id ? null : z))),
       fromPhaser.on('interact', answer),
@@ -128,13 +136,14 @@ export function Gameplay() {
     return () => clearInterval(timer);
   }, []);
 
-  // Escape pauses; I and M are the shortcuts (PRD §5.6).
+  // Escape pauses; I, C and M are the shortcuts (PRD §5.6).
   useEscapeKey(() => openOverlay('pause'));
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (getState().session.overlays.length > 0 || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const key = event.key.toLowerCase();
       if (key === 'i') shortcut('inventory');
+      else if (key === 'c') shortcut('codex');
       else if (key === 'm') shortcut('map');
     };
     window.addEventListener('keydown', onKey);
@@ -169,9 +178,8 @@ export function Gameplay() {
   );
 }
 
-function shortcut(action: 'inventory' | 'map' | 'pause'): void {
+function shortcut(action: 'inventory' | 'codex' | 'map' | 'pause'): void {
   if (getState().session.overlays.length > 0) return;
-  if (action === 'pause') openOverlay('pause');
-  else if (action === 'map') goTo('worldMap');
-  else toast.show({ title: 'The bag', body: 'The inventory opens in Phase 6.', duration: TOAST_MS });
+  if (action === 'map') goTo('worldMap');
+  else openOverlay(action);
 }

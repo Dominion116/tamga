@@ -61,6 +61,8 @@ export interface ToPhaser {
   'input:virtual': { dx: number; run: boolean };
   /** The touch A button. */
   'input:interact': undefined;
+  /** A story beat (PRD §5.7 camera effects). shake is false when Settings turn screen shake off. */
+  'camera:cue': { cue: 'shake' | 'flash'; shake: boolean };
 }
 
 /** Phaser → React. */
@@ -75,8 +77,8 @@ export interface FromPhaser {
   'player:moved': { x: number };
   /** A gamepad was used: the HUD switches its glyphs. */
   'input:device': { device: InputDevice };
-  /** Gamepad buttons for things the DOM owns: Menu, Y, View. */
-  command: { name: 'pause' | 'inventory' | 'map' };
+  /** Gamepad buttons for things the DOM owns: Menu, X, Y, View. */
+  command: { name: 'pause' | 'inventory' | 'map' | 'codex' };
 }
 
 type Args<T> = T extends undefined ? [] : [payload: T];

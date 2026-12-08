@@ -15,6 +15,7 @@ import {
 } from './art';
 import type { PropSprite, SceneData, Zone } from './bridge';
 import { fromPhaser, toPhaser } from './bridge';
+import { interiorTilesetArt, PLACE_ART } from './placeArt';
 
 /*
  * The side-scrolling location template (PRD §5.6): three parallax layers, a ground and walkway tile
@@ -72,6 +73,10 @@ function addAnim(scene: Phaser.Scene, key: string, texture: string, start: numbe
   });
 }
 
+/** Places with their own art (placeArt.ts) get their own textures; the rest share their ward's. */
+const tilesKey = (d: SceneData) => (PLACE_ART[d.location]?.interior ? 'tiles-interior' : `tiles-${d.ward}`);
+const backdropKey = (d: SceneData) => (PLACE_ART[d.location] ? `bg-${d.location}` : `bg-${d.ward}-${d.seed}`);
+
 export class LocationScene extends Phaser.Scene {
   /** This location, as React described it. (`data` is taken: Phaser.Scene has its own.) */
   private spec!: SceneData;
@@ -114,7 +119,7 @@ export class LocationScene extends Phaser.Scene {
 
     // Parallax: three looping layers that scroll slower than the street.
     this.backdrops = [0, 1, 2].map((i) =>
-      this.add.tileSprite(0, 0, 320, VIEW_H, `bg-${d.ward}-${d.seed}-${i}`).setOrigin(0, 0).setScrollFactor(0).setDepth(-30 + i),
+      this.add.tileSprite(0, 0, 320, VIEW_H, `${backdropKey(d)}-${i}`).setOrigin(0, 0).setScrollFactor(0).setDepth(-30 + i),
     );
 
     // The street: ground along the bottom, walkways raised two tiles, a one-tile step at each end.
@@ -133,7 +138,7 @@ export class LocationScene extends Phaser.Scene {
       if (b + 1 < cols) grid[GROUND_ROW - 1]![b + 1] = TILE.walkTop;
     });
     const map = this.make.tilemap({ data: grid, tileWidth: TILE_SIZE, tileHeight: TILE_SIZE });
-    const tileset = map.addTilesetImage('tiles', `tiles-${d.ward}`, TILE_SIZE, TILE_SIZE, 0, 0);
+    const tileset = map.addTilesetImage('tiles', tilesKey(d), TILE_SIZE, TILE_SIZE, 0, 0);
     if (!tileset) throw new Error('Tileset missing');
     this.layer = map.createLayer(0, tileset, 0, 0) as Phaser.Tilemaps.TilemapLayer;
     this.layer.setCollision([TILE.groundTop, TILE.ground, TILE.walkTop, TILE.walk]);
@@ -206,6 +211,12 @@ export class LocationScene extends Phaser.Scene {
       toPhaser.on('input:interact', () => {
         this.touchInteract = true;
       }),
+      toPhaser.on('camera:cue', ({ cue, shake }) => {
+        // Reduced motion keeps the flash, softened, and drops the shake (PRD §5.16).
+        const camera = this.cameras.main;
+        if (cue === 'flash') camera.flash(this.spec.reducedMotion ? 120 : 240, 252, 239, 196);
+        else if (shake && !this.spec.reducedMotion) camera.shake(260, 0.012);
+      }),
       toPhaser.on('npc:emote', ({ id }) => {
         const prop = this.props.find((p) => p.zone.id === id);
         if (prop?.bubble && !this.spec.reducedMotion) {
@@ -239,12 +250,12 @@ export class LocationScene extends Phaser.Scene {
     addSheet(this, 'bubble', bubbleArt());
     addSheet(this, 'collectible', collectibleArt());
     addAnim(this, 'collectible-glow', 'collectible', 0, 2, 3, -1);
-    const tiles = `tiles-${d.ward}`;
-    if (!this.textures.exists(tiles)) this.textures.addCanvas(tiles, tilesetArt(d.ward));
-    backdropArt(d.ward, d.seed).forEach((c, i) => {
-      const key = `bg-${d.ward}-${d.seed}-${i}`;
-      if (!this.textures.exists(key)) this.textures.addCanvas(key, c);
-    });
+    const place = PLACE_ART[d.location];
+    const tiles = tilesKey(d);
+    if (!this.textures.exists(tiles)) this.textures.addCanvas(tiles, place?.interior ? interiorTilesetArt() : tilesetArt(d.ward));
+    if (!this.textures.exists(`${backdropKey(d)}-0`)) {
+      (place ? place.paint() : backdropArt(d.ward, d.seed)).forEach((c, i) => this.textures.addCanvas(`${backdropKey(d)}-${i}`, c));
+    }
   }
 
   /** Overlays freeze the player (PRD §6.1), and give the keyboard back to the page. */
@@ -274,8 +285,12 @@ export class LocationScene extends Phaser.Scene {
     fromPhaser.emit('player:running', { running });
   }
 
-  /** Reads the first gamepad: its stick or d-pad, A, B, and the menu buttons as commands. */
-  private readPad(): { dx: number; run: boolean; interact: boolean } {
+  /**
+   * Reads the first gamepad: its stick or d-pad, A, B, and the menu buttons as commands. Quiet, it
+   * only remembers which buttons are held: while frozen, so the A that closed a dialogue is not
+   * read as a fresh press when Wren is free again.
+   */
+  private readPad(quiet = false): { dx: number; run: boolean; interact: boolean } {
     const pad = this.input.gamepad && this.input.gamepad.total > 0 ? this.input.gamepad.getPad(0) : null;
     if (!pad) return { dx: 0, run: false, interact: false };
     const stick = pad.leftStick.x;
@@ -288,8 +303,10 @@ export class LocationScene extends Phaser.Scene {
     const interact = pressed('A', pad.A);
     const menu = pressed('menu', pad.buttons[9]?.pressed ?? false);
     const bag = pressed('Y', pad.Y);
+    const codex = pressed('X', pad.X);
     const map = pressed('view', pad.buttons[8]?.pressed ?? false);
-    const active = dx !== 0 || pad.A || pad.B || pad.Y || menu || map;
+    if (quiet) return { dx: 0, run: false, interact: false };
+    const active = dx !== 0 || pad.A || pad.B || pad.X || pad.Y || menu || map;
     if (active && !this.usedPad) {
       this.usedPad = true;
       fromPhaser.emit('input:device', { device: 'gamepad' });
@@ -297,6 +314,7 @@ export class LocationScene extends Phaser.Scene {
     if (menu) fromPhaser.emit('command', { name: 'pause' });
     if (bag) fromPhaser.emit('command', { name: 'inventory' });
     if (map) fromPhaser.emit('command', { name: 'map' });
+    if (codex) fromPhaser.emit('command', { name: 'codex' });
     return { dx, run: pad.B || Math.abs(stick) > 0.9, interact };
   }
 
@@ -306,7 +324,11 @@ export class LocationScene extends Phaser.Scene {
     this.backdrops.forEach((layer, i) => {
       layer.tilePositionX = Math.round(camera.scrollX * PARALLAX[i]!);
     });
-    if (this.frozen) return;
+    if (this.frozen) {
+      this.readPad(true);
+      this.touchInteract = false;
+      return;
+    }
 
     const k = this.keys;
     const pad = this.readPad();

@@ -4,7 +4,7 @@ import { ChapterArt } from '../art/ChapterArt';
 import { useEscapeKey } from '../app/useEscapeKey';
 import { LetterSealStrip } from '../components/chapters/LetterSealStrip';
 import { PixelButton, PixelPanel, toast } from '../components/ui';
-import { goTo, playChapter } from '../state/actions';
+import { goTo, startNextChapter } from '../state/actions';
 import type { Progress } from '../state/progress';
 import { collectibleCount, objectiveCount, resultsFor } from '../state/progress';
 import { useStore } from '../state/store';
@@ -190,7 +190,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
           Return to Chapter Select
         </PixelButton>
         {next && nextOpen ? (
-          <PixelButton variant="candle" size="sm" autoFocus onClick={() => playChapter(next.id)}>
+          <PixelButton variant="candle" size="sm" autoFocus onClick={() => startNextChapter(next.id)}>
             Next Chapter
           </PixelButton>
         ) : !next ? (

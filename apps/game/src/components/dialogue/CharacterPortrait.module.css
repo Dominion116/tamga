@@ -1,0 +1,8 @@
+.portrait {
+  display: block;
+  width: calc(48 * var(--px));
+  height: calc(48 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+  box-shadow: inset 0 0 0 var(--px) var(--candle-50);
+  image-rendering: pixelated;
+}

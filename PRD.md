@@ -686,10 +686,10 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** Wren walks through one placeholder location on keyboard, gamepad and touch; the HUD updates; pause, save and load work.
 
 ### Phase 6: Dialogue, inventory, codex and the Prologue (~5 h)
-- [ ] Dialogue runner on scene graphs (§7.2): `DialogueBox`, `CharacterPortrait`, choices, conditions, effects, pagination, history.
-- [ ] `InventoryGrid`, `ItemDetail`, equipment slots, the empty state, and `LetterView` with five seals.
-- [ ] `Codex` with Ledger's Noted pages.
-- [ ] Write the Prologue's 3 scenes and Chapter I's 6 scenes as content, and swap in the first real art for Hask & Daughter and the Market Row.
+- [x] Dialogue runner on scene graphs (§7.2): `DialogueBox`, `CharacterPortrait`, choices, conditions, effects, pagination, history.
+- [x] `InventoryGrid`, `ItemDetail`, equipment slots, the empty state, and `LetterView` with five seals.
+- [x] `Codex` with Ledger's Noted pages.
+- [x] Write the Prologue's 3 scenes and Chapter I's 6 scenes as content, and swap in the first real art for Hask & Daughter and the Market Row.
 - **Exit:** the Prologue plays from start to finish (talk, receive the Ring and Letter, codex pages unlock), ending at Chapter I on the map.
 
 ### Phase 7: Sealed-table kit and the Chapter I–II boards on the MockEngine (~5 h)

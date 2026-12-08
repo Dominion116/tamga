@@ -98,6 +98,7 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
         {(
           [
             ['inventory', 'Bag'],
+            ['codex', 'Codex'],
             ['map', 'Map'],
             ['pause', 'Pause'],
           ] as const
