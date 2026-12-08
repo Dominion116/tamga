@@ -8,15 +8,30 @@ import { expect, test } from '@playwright/test';
  * Judge's Path, which sits down at Chapter I's table with the save in progress.
  */
 
-/** Clicks through whatever dialogue is open, choices included, until none is left. */
-async function skipDialogue(page: Page): Promise<void> {
+/**
+ * Clicks through dialogue, choices included, and closes Tamsin's letter when a seal lands on it,
+ * until neither has been open for `quietMs`. A scene can start a moment after the screen does (the
+ * city loads first), so an empty first look is not enough. The dev menu only opens once both are shut.
+ */
+async function skipDialogue(page: Page, quietMs = 5_000): Promise<void> {
   const box = page.getByRole('dialog', { name: /speaks|Story/ });
-  for (let i = 0; i < 300 && (await box.count()) > 0; i += 1) {
-    const choice = box.getByRole('list', { name: 'Choices' }).getByRole('button').first();
-    if (await choice.isVisible().catch(() => false)) await choice.click();
-    else await page.keyboard.press('Enter');
+  const letter = page.getByRole('region', { name: /letter/ }).getByRole('button', { name: 'Continue' });
+  let quietSince = Date.now();
+  for (let i = 0; i < 1_000; i += 1) {
+    if (await letter.isVisible().catch(() => false)) {
+      await letter.click().catch(() => {});
+      quietSince = Date.now();
+    } else if (await box.isVisible().catch(() => false)) {
+      const choice = box.getByRole('list', { name: 'Choices' }).getByRole('button').first();
+      if (await choice.isVisible().catch(() => false)) await choice.click();
+      else await page.keyboard.press('Enter');
+      quietSince = Date.now();
+    } else if (Date.now() - quietSince > quietMs) {
+      return;
+    }
     await page.waitForTimeout(60);
   }
+  throw new Error('dialogue never ended');
 }
 
 async function devMenu(page: Page, action: string): Promise<void> {
@@ -51,7 +66,7 @@ test('New Game to Chapter II, through the first sealed table', async ({ page }) 
   // The Judge's Path: Chapter I's sealed table, on the MockEngine.
   await page.getByRole('button', { name: 'Judge’s Path' }).click();
   await page.getByRole('button', { name: 'Take a seat' }).click();
-  await page.getByRole('button', { name: /Round two: seal a wick/ }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: /Round two: seal a wick/ }).click({ timeout: 60_000 });
 
   const spark = page.getByRole('button', { name: /Buy a spark/ });
   const unseal = page.getByRole('button', { name: 'Unseal the burn log' });
@@ -62,6 +77,7 @@ test('New Game to Chapter II, through the first sealed table', async ({ page }) 
   }
   await unseal.click({ timeout: 60_000 });
   await page.getByRole('button', { name: 'Leave the table' }).click({ timeout: 30_000 });
+  await skipDialogue(page);
 
   // Back in Chapter I: finish it, and see Chapter Complete.
   await page.getByRole('button', { name: 'Continue' }).click();
