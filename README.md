@@ -10,7 +10,7 @@
 [![Zama FHEVM](https://img.shields.io/badge/Zama-FHEVM%200.11-ffd208?style=flat-square)](https://docs.zama.org/protocol)
 [![Node version](https://img.shields.io/badge/Node.js-%3E%3D20.19-3c873a?style=flat-square&logo=node.js)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](#license)
+[![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 [Overview](#overview) • [The games](#the-sealed-games) • [Judging criteria](#how-tamga-meets-the-judging-criteria) • [Verify a reveal](#how-to-verify-a-reveal) • [Getting started](#getting-started) • [Architecture](#architecture)
 
@@ -214,4 +214,4 @@ listed in [docs/asset-licences.md](docs/asset-licences.md) and on the in-game Cr
 
 ## License
 
-Code: MIT. Fonts (Pixelify Sans, Silkscreen): SIL Open Font License 1.1, served by Google Fonts.
+Code: [MIT](LICENSE). Fonts (Pixelify Sans, Silkscreen): SIL Open Font License 1.1, served by Google Fonts.
