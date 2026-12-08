@@ -541,7 +541,7 @@ Every game uses the same onchain pattern (§9.1). All randomness comes from `FHE
 ### 10.1 Stack
 Fastify, TypeScript, the official `mongodb` driver, `zod` validation, `@fastify/cors`, `@fastify/rate-limit`, JWTs (`jose`), viem (guest signature checks and faucet transfers), and `@privy-io/server-auth` (Privy token verification). ⏳ VERIFY the Privy server package name.
 
-Hosting: ⏳ DECIDE in Phase 9 between Render, Railway and Fly. Atlas runs on a free M0 cluster.
+Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas runs on a free M0 cluster.
 
 ### 10.2 Collections
 
@@ -610,7 +610,7 @@ Hosting: ⏳ DECIDE in Phase 9 between Render, Railway and Fly. Atlas runs on a 
   - store and progression rules (§7.4)
   - content schema validation (every scene node reachable, every `next` resolves, every item id exists)
   - MockEngine game rules, with the same seeds as the contract tests where possible
-  - API route tests against an in-memory MongoDB. ⏳ VERIFY that `mongodb-memory-server` runs on Windows, or use a test Atlas database.
+  - API route tests against an in-memory store (`MemoryStore`, with the same rules as the Atlas store), decided in Phase 9 instead of `mongodb-memory-server`.
 - **Playwright** smoke test: New Game → Prologue → Chapter I sealed game on MockEngine → Chapter Complete → Chapter II unlocked. One run at desktop size, one at phone-landscape size.
 - **Manual checklist per chapter on Sepolia** in Phase 12, recorded in `docs/tx-hashes.md`.
 
@@ -707,11 +707,11 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the whole game can be played on the MockEngine from New Game to the curtains ending, on desktop and phone landscape. **UI complete.**
 
 ### Phase 9: API and MongoDB Atlas (~4 h)
-- [ ] `apps/api`: Fastify, config and env validation, the Atlas connection, the collections and indexes (§10.2).
-- [ ] Guest auth (nonce, then verify) and the JWT; `/me`; `/saves/:slot`; `/health`.
-- [ ] Faucet route with its limits (sends ETH; the Wax mint is stubbed until Phase 11).
-- [ ] Tables (friend-seat invites).
-- [ ] Route tests; deploy to the chosen host; `.env.example`.
+- [x] `apps/api`: Fastify, config and env validation, the Atlas connection, the collections and indexes (§10.2).
+- [x] Guest auth (nonce, then verify) and the JWT; `/me`; `/saves/:slot`; `/health`.
+- [x] Faucet route with its limits (sends ETH; the Wax mint is stubbed until Phase 11).
+- [x] Tables (friend-seat invites).
+- [ ] Route tests; deploy to the chosen host; `.env.example`. *Tests and `.env.example` are written, and Render is chosen (`render.yaml`); the tests have not been run, and the deploy waits on the Atlas cluster and faucet key.*
 - **Exit:** the deployed API creates guest users, stores and returns saves, and drips Sepolia ETH within its limits.
 
 ### Phase 10: Wallets, accounts and cloud saves in the client (~4 h)

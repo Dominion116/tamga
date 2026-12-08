@@ -1,0 +1,36 @@
+# Render blueprint for the Tamga API (PRD Phase 9). New → Blueprint, pick this repo, and fill in
+# the variables marked sync: false. The game stays on Vercel; only changes under apps/api redeploy.
+services:
+  - type: web
+    name: tamga-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: apps/api
+    # NODE_ENV=production would skip devDependencies, and the build needs TypeScript.
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - apps/api/**
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: tamga
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://tamgagame.vercel.app
+      - key: GAME_URL
+        value: https://tamgagame.vercel.app
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: FAUCET_PRIVATE_KEY
+        sync: false

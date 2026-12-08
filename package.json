@@ -15,7 +15,7 @@
   "scripts": {
     "build": "npm run build -w @tamga/game",
     "typecheck": "npm run typecheck -w @tamga/game",
-    "typecheck:local": "node ../Relay/node_modules/typescript/bin/tsc -p apps/game/tsconfig.local.json && node ../Relay/node_modules/typescript/bin/tsc -p packages/content/tsconfig.local.json",
+    "typecheck:local": "node ../Relay/node_modules/typescript/bin/tsc -p apps/game/tsconfig.local.json && node ../Relay/node_modules/typescript/bin/tsc -p packages/content/tsconfig.local.json && node ../Relay/node_modules/typescript/bin/tsc -p apps/api/tsconfig.local.json",
     "test": "npm run test -w @tamga/content"
   }
 }
