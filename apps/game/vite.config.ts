@@ -9,5 +9,8 @@ export default defineConfig({
     outDir: 'dist',
     // Pixel art must never be inlined as a resampled data URL.
     assetsInlineLimit: 0,
+    // Phaser is one lazy chunk of about 1.3 MB (loaded only by the gameplay screen, PRD §6.5);
+    // the default 500 kB warning would fire on every build.
+    chunkSizeWarningLimit: 1600,
   },
 });

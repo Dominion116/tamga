@@ -14,7 +14,7 @@ export interface Binding {
 export const BINDINGS: readonly Binding[] = [
   { action: 'Walk', keys: ['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'], keyNote: 'or WASD', gamepad: 'Left stick', touch: 'Joystick' },
   { action: 'Run', keys: ['Shift'], gamepad: 'Hold B', touch: 'Push the stick fully' },
-  { action: 'Interact', keys: ['e'], gamepad: 'A', touch: 'Hand button' },
+  { action: 'Interact', keys: ['e', ' '], gamepad: 'A', touch: 'Hand button' },
   { action: 'Next line', keys: [' ', 'Enter'], gamepad: 'A', touch: 'Tap the dialogue' },
   { action: 'Inventory', keys: ['i'], gamepad: 'Y', touch: 'Bag button' },
   { action: 'World map', keys: ['m'], gamepad: 'View', touch: 'Map button' },

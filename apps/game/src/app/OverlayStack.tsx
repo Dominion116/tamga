@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { DevMenu } from '../overlays/DevMenu';
 import { JudgeIntro } from '../overlays/JudgeIntro';
+import { PauseMenu } from '../overlays/PauseMenu';
 import { SettingsPanel } from '../overlays/SettingsPanel';
 import { closeOverlay } from '../state/actions';
 import type { OverlayId } from '../state/store';
@@ -14,6 +15,7 @@ const OVERLAYS: Record<OverlayId, ComponentType<OverlayProps>> = {
   settings: SettingsPanel,
   judgeIntro: JudgeIntro,
   devMenu: DevMenu,
+  pause: PauseMenu,
 };
 
 /**

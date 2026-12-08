@@ -3,7 +3,9 @@ import { chapterFor, collectiblesFor, objectivesFor } from '@tamga/content';
 import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
 import * as map from './map';
-import { clearAllSaves } from './saves';
+import { MAX_NERVE, MAX_OIL, RESTED } from './player';
+import type { SlotNumber } from './saves';
+import { clearAllSaves, newestSlot, readSlot, writeSlot } from './saves';
 import type { Settings } from './settings';
 import { DEFAULT_SETTINGS } from './settings';
 import type { OverlayId, ScreenId } from './store';
@@ -77,7 +79,8 @@ function updateProgress(update: (progress: Progress) => Progress): void {
 /** Starts the Prologue, replacing any existing saves. */
 export function startNewGame(): void {
   clearAllSaves();
-  setState((s) => ({ ...s, progress: { current: rules.startChapter(rules.newProgress(), 'prologue') } }));
+  setState((s) => ({ ...s, progress: { current: rules.startChapter(rules.newProgress(), 'prologue') }, player: RESTED }));
+  respawn(null);
   goTo('gameplay');
 }
 
@@ -102,6 +105,85 @@ export function travelTo(id: LocationId): string | null {
   if (block) return block;
   updateProgress((p) => map.travel(p, id));
   return null;
+}
+
+// ── Gameplay: Nerve, Lamp oil and the scene (PRD §5.6) ────────────────────────
+
+/** Asks the viewport to (re)load the current location with Wren at x (null: its entrance). */
+export function respawn(x: number | null): void {
+  setState((s) => ({ ...s, session: { ...s.session, spawn: { x, token: s.session.spawn.token + 1 } } }));
+}
+
+/**
+ * Takes Nerve away. Running out restarts the scene, never the chapter (PRD §5.6): Wren is back at
+ * the entrance with full Nerve. Returns true when that happened.
+ */
+export function loseNerve(amount = 1): boolean {
+  const nerve = Math.max(0, getState().player.nerve - amount);
+  if (nerve > 0) {
+    setState((s) => ({ ...s, player: { ...s.player, nerve } }));
+    return false;
+  }
+  setState((s) => ({ ...s, player: { ...s.player, nerve: MAX_NERVE } }));
+  respawn(null);
+  return true;
+}
+
+/** Rest points refill Nerve and Lamp oil. */
+export function rest(): void {
+  setState((s) => (s.player.nerve === MAX_NERVE && s.player.oil === MAX_OIL ? s : { ...s, player: RESTED }));
+}
+
+export function setOil(oil: number): void {
+  const next = Math.min(MAX_OIL, Math.max(0, oil));
+  setState((s) => (s.player.oil === next ? s : { ...s, player: { ...s.player, oil: next } }));
+}
+
+/** Records a collectible Wren picked up. Returns its name and the chapter's count, or null. */
+export function pickUp(id: string): { name: string; done: number; total: number } | null {
+  const item = collectiblesFor(getState().progress.current?.currentChapter ?? 'prologue').find((c) => c.id === id);
+  if (!item) return null;
+  updateProgress((p) => rules.collect(p, id));
+  const progress = getState().progress.current;
+  if (!progress) return null;
+  const { done, total } = rules.collectibleCount(progress, progress.currentChapter);
+  return { name: item.name, done, total };
+}
+
+// ── Save slots (PRD §5.9, §6.3) ─────────────────────────────────────────────
+
+/** Saves to a manual slot, with Wren's position in the current location. */
+export function saveToSlot(slot: SlotNumber, x: number | null): boolean {
+  const { progress, player } = getState();
+  if (!progress.current) return false;
+  writeSlot(slot, {
+    savedAt: new Date().toISOString(),
+    progress: progress.current,
+    player,
+    position: x === null ? null : { location: progress.current.currentLocation, x: Math.round(x) },
+  });
+  return true;
+}
+
+/** Loads a manual slot and puts Wren where she was saved. */
+export function loadSlot(slot: SlotNumber): boolean {
+  const save = readSlot(slot);
+  if (!save) return false;
+  setState((s) => ({ ...s, progress: { current: save.progress }, player: save.player }));
+  respawn(save.position?.x ?? null);
+  return true;
+}
+
+/**
+ * Whether leaving would lose progress since the last manual save (PRD §5.9), and when that save
+ * was. With no manual save at all, any progress counts as unsaved.
+ */
+export function unsavedSince(): { unsaved: boolean; savedAt: string | null; slot: SlotNumber | null } {
+  const current = getState().progress.current;
+  const newest = newestSlot();
+  if (!current) return { unsaved: false, savedAt: newest?.save.savedAt ?? null, slot: newest?.slot ?? null };
+  const unsaved = !newest || newest.save.progress.lastPlayed !== current.lastPlayed;
+  return { unsaved, savedAt: newest?.save.savedAt ?? null, slot: newest?.slot ?? null };
 }
 
 export function recordPlayTime(id: ChapterId, ms: number): void {
@@ -196,6 +278,11 @@ export function devCollectNext(): string | null {
 }
 
 /** Dev: deletes all progress, as if the game had never been played. Settings are kept. */
+/** Dev: Wren loses a point of Nerve, to exercise the HUD and the scene restart. */
+export function devLoseNerve(): boolean {
+  return loseNerve(1);
+}
+
 export function devResetProgress(): void {
   clearAllSaves();
   setState((s) => ({ ...s, progress: { current: null }, session: { ...s.session, completedChapter: null } }));

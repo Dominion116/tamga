@@ -1,0 +1,55 @@
+.menu,
+.slots {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.menu button {
+  justify-content: flex-start;
+}
+
+.note,
+.text {
+  margin: 0;
+}
+
+.note {
+  color: var(--ink-500);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1.3;
+}
+
+.list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3);
+  border: var(--edge) solid var(--ink-300);
+  background: var(--ink-200);
+}
+
+.slotText {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.slotName {
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  color: var(--candle-700);
+}
+
+.slotWhen {
+  color: var(--ink-500);
+}

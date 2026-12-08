@@ -1,0 +1,39 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  background: var(--glass-950);
+}
+
+.host,
+.host canvas {
+  display: block;
+}
+
+.host canvas {
+  image-rendering: pixelated;
+}
+
+.loading,
+.failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s-4);
+  margin: 0;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-align: center;
+}
+
+.failed {
+  background: var(--glass-950);
+  color: var(--candle-100);
+}
+
+.failed p {
+  max-width: calc(200 * var(--px));
+  margin: 0;
+}
