@@ -4,8 +4,8 @@ import type { SceneData } from './bridge';
 import { LocationScene } from './LocationScene';
 
 /*
- * The Phaser game (PRD §5.6): a 320×180 canvas drawn at a whole-number zoom, pixel art kept
- * crisp. Imported only by GameViewport through a dynamic import, so Phaser is its own chunk and
+ * The Phaser game (PRD §5.6): a 320×180 canvas drawn at the stage's zoom, pixel art drawn without
+ * smoothing. Imported only by GameViewport through a dynamic import, so Phaser is its own chunk and
  * the menus never load it.
  */
 export function createGame(parent: HTMLElement, first: SceneData, zoom: number): Phaser.Game {
@@ -31,7 +31,7 @@ export function createGame(parent: HTMLElement, first: SceneData, zoom: number):
   return game;
 }
 
-/** Follows the stage's integer scale. */
+/** Follows the stage's scale. */
 export function setZoom(game: Phaser.Game, zoom: number): void {
   game.scale.setZoom(zoom);
 }

@@ -62,7 +62,7 @@
   margin: 0;
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(12 * var(--px));
+  line-height: 1.5;
   text-transform: uppercase;
 }
 

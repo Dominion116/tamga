@@ -9,7 +9,7 @@
   background: none;
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
   text-align: left;
 }

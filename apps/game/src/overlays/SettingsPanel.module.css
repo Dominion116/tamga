@@ -6,7 +6,7 @@
 .note {
   margin: calc(-3 * var(--px)) 0 0;
   color: var(--ink-500);
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
 }
 
 .status {

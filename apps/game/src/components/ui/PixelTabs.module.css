@@ -19,7 +19,7 @@
   color: var(--ink-300);
   font-family: var(--font-label);
   font-size: var(--size-label);
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
   box-shadow: inset var(--px) var(--px) 0 0 var(--ink-500);
 }

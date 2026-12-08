@@ -39,7 +39,7 @@
   font-family: var(--font-label);
   font-size: var(--size-label);
   font-weight: 400;
-  line-height: calc(8 * var(--px));
+  line-height: 1;
   text-transform: uppercase;
 }
 

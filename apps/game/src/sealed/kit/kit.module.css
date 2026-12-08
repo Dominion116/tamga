@@ -1,7 +1,7 @@
 .note {
   color: var(--candle-200);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.4;
   opacity: 0.85;
 }
@@ -45,7 +45,7 @@
 
 .tokenValue {
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 @keyframes pulse {
@@ -157,7 +157,7 @@
 .tx {
   color: var(--glass-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 /* MoonWellDraw */
@@ -165,7 +165,7 @@
   margin: 0;
   color: var(--glass-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 /* SealedHand */
@@ -188,7 +188,7 @@
 
 .handLabel {
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.3;
 }
 
@@ -222,7 +222,7 @@
 .seatKind {
   color: var(--candle-300);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
 }
 
 .turnMark {
@@ -275,7 +275,7 @@
 .hood {
   color: var(--glass-200);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.4;
 }
 
@@ -320,7 +320,7 @@
 .frameMode {
   color: var(--candle-200);
   font-family: var(--font-label);
-  font-size: calc(5 * var(--px));
+  font-size: var(--size-small);
   letter-spacing: 0.04em;
   opacity: 0.7;
 }
@@ -331,7 +331,7 @@
   background: var(--candle-200);
   border: var(--edge) solid var(--ink-950);
   font-family: var(--font-label);
-  font-size: calc(6 * var(--px));
+  font-size: var(--size-small);
   line-height: 1.4;
   padding: calc(1 * var(--px)) calc(3 * var(--px));
 }

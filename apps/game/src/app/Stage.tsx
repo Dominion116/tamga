@@ -5,13 +5,13 @@ import styles from './Stage.module.css';
 
 const ScaleContext = createContext(1);
 
-/** The stage's whole-number scale, for things that size themselves in screen pixels (the Phaser canvas). */
+/** The stage's scale, for things that size themselves in screen pixels (the Phaser canvas). */
 export function useStageScale(): number {
   return useContext(ScaleContext);
 }
 
 interface StageProps {
-  /** The integer scale from useIntegerScale(). */
+  /** The scale from useIntegerScale(). */
   scale: number;
   /** Letterbox colour around the canvas; defaults to the current ward's backdrop. */
   backdrop?: string;
@@ -19,7 +19,7 @@ interface StageProps {
 }
 
 /**
- * The 320×180 logical canvas, scaled by a whole number and centred, with the rest of the window
+ * The 320×180 logical canvas, scaled to fit and centred, with the rest of the window
  * letterboxed. Screens render inside it; overlays may extend past it.
  */
 export function Stage({ scale, backdrop, children }: StageProps) {

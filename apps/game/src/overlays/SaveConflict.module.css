@@ -1,6 +1,6 @@
 .text {
   margin: 0 0 var(--s-4);
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
 }
 
 .sides {
@@ -16,7 +16,7 @@
   padding: var(--s-3) var(--s-4);
   border-left: calc(2 * var(--px)) solid var(--candle-500);
   background: var(--ink-200);
-  line-height: calc(10 * var(--px));
+  line-height: 1.25;
 }
 
 .label {
