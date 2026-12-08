@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import type { ChapterId } from '@tamga/content';
+import type { ChapterId, NodeId, NpcId, SceneId } from '@tamga/content';
 import { readJson, writeJsonDebounced } from './persist';
 import type { PlayerState } from './player';
 import { RESTED } from './player';
 import type { Progress } from './progress';
+import type { WorldEffect } from './story';
 import { readAutosave, writeAutosave } from './saves';
 import type { Settings } from './settings';
 import { sanitizeSettings } from './settings';
@@ -12,15 +13,42 @@ import { sanitizeSettings } from './settings';
  * The single app store (PRD §6.2): plain state, plain-function actions (see actions.ts), and
  * `useStore(selector)` built on useSyncExternalStore. No state library.
  *
- * Slices still to come: inventory and flags (Phase 6), sealed (Phase 7). The
- * progress rules themselves are pure functions in progress.ts.
+ * Slices still to come: sealed (Phase 7). The progress and story rules themselves are pure
+ * functions in progress.ts and story.ts.
  */
 
 /** One active screen at a time (PRD §6.1). */
 export type ScreenId = 'boot' | 'menu' | 'chapterSelect' | 'worldMap' | 'gameplay' | 'chapterComplete' | 'credits';
 
 /** Overlays stack over the screen; Escape closes the top one. More kinds arrive with their phases. */
-export type OverlayId = 'settings' | 'judgeIntro' | 'devMenu' | 'pause';
+export type OverlayId =
+  | 'settings'
+  | 'judgeIntro'
+  | 'devMenu'
+  | 'pause'
+  | 'dialogue'
+  | 'history'
+  | 'inventory'
+  | 'codex'
+  | 'inspect'
+  | 'letter';
+
+/** The conversation on screen (PRD §5.7). */
+export interface DialogueState {
+  /** The scene being played, or null for someone's idle line. */
+  scene: SceneId | null;
+  node: NodeId;
+  /** For an idle line: who says it, and what. */
+  idle: { npc: NpcId; text: string } | null;
+  /** World effects met so far (a sealed game, the next scene, the chapter's end): done when the scene ends. */
+  pending: readonly WorldEffect[];
+}
+
+/** One line in the dialogue history (H). */
+export interface LogLine {
+  speaker: NpcId | 'narrator';
+  text: string;
+}
 
 export interface SessionState {
   screen: ScreenId;
@@ -32,6 +60,11 @@ export interface SessionState {
    * Bumping `token` asks the viewport to reload the scene (loading a save, running out of Nerve).
    */
   spawn: { x: number | null; token: number };
+  dialogue: DialogueState | null;
+  /** The current conversation's lines so far, oldest first, for the history (H). */
+  log: readonly LogLine[];
+  /** What the inspect overlay shows: an item id, or a prop such as 'prop:lantern'. */
+  inspect: string | null;
 }
 
 export type AccountMode = 'unset' | 'guest' | 'account';
@@ -63,7 +96,15 @@ function sanitizeAccount(raw: unknown): AccountState {
 }
 
 let state: AppState = {
-  session: { screen: 'boot', overlays: [], completedChapter: null, spawn: { x: null, token: 0 } },
+  session: {
+    screen: 'boot',
+    overlays: [],
+    completedChapter: null,
+    spawn: { x: null, token: 0 },
+    dialogue: null,
+    log: [],
+    inspect: null,
+  },
   settings: sanitizeSettings(readJson('settings')),
   account: sanitizeAccount(readJson('account')),
   progress: { current: readAutosave() },

@@ -1,7 +1,10 @@
 import { CHAPTERS } from './chapters';
+import { CODEX } from './codex';
+import { ITEMS } from './items';
 import { LOCATIONS } from './locations';
 import { COLLECTIBLES, OBJECTIVES } from './objectives';
-import type { Chapter, ChapterId, Collectible, Location, LocationId, Objective } from './types';
+import { SCENES } from './scenes';
+import type { Chapter, ChapterId, CodexId, CodexPage, Collectible, Item, ItemId, Location, LocationId, Objective, Scene, SceneId } from './types';
 
 const byId = new Map(CHAPTERS.map((c) => [c.id, c]));
 
@@ -56,4 +59,25 @@ export function hubFor(id: ChapterId): Location {
 /** Roman numerals for chapter numbers; the Prologue has none. */
 export function chapterNumeral(chapter: Chapter): string {
   return ['', 'I', 'II', 'III', 'IV', 'V'][chapter.number] ?? '';
+}
+
+const ITEM_INDEX = new Map(ITEMS.map((i) => [i.id, i]));
+const CODEX_INDEX = new Map(CODEX.map((p) => [p.id, p]));
+const SCENE_INDEX = new Map(SCENES.map((s) => [s.id, s]));
+
+export function itemFor(id: ItemId): Item | undefined {
+  return ITEM_INDEX.get(id);
+}
+
+export function codexFor(id: CodexId): CodexPage | undefined {
+  return CODEX_INDEX.get(id);
+}
+
+export function sceneFor(id: SceneId): Scene | undefined {
+  return SCENE_INDEX.get(id);
+}
+
+/** The scenes that play at a location, in story order. */
+export function scenesAt(id: LocationId): Scene[] {
+  return SCENES.filter((s) => s.location === id);
 }

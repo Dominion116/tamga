@@ -18,7 +18,7 @@ export const WARD_NAMES: Record<WardId, string> = {
   city: 'The whole city',
 };
 
-export const NPC_IDS = ['wren', 'ledger', 'tamsin', 'orrin', 'silas', 'ossery', 'marrow', 'grell', 'hesper', 'pell'] as const;
+export const NPC_IDS = ['wren', 'ledger', 'tamsin', 'orrin', 'silas', 'ossery', 'marrow', 'grell', 'hesper', 'pell', 'tuck', 'nell'] as const;
 export type NpcId = (typeof NPC_IDS)[number];
 
 /** How each character is named on screen. */
@@ -33,6 +33,8 @@ export const NPC_NAMES: Record<NpcId, string> = {
   grell: 'Customs Master Grell',
   hesper: 'Hesper Vale',
   pell: 'Inspector Pell',
+  tuck: 'Tuck',
+  nell: 'Nell',
 };
 
 /** The seven sealed games (PRD §8). */
@@ -90,7 +92,7 @@ export interface Chapter {
   locations: readonly LocationId[];
   objectives: readonly ObjectiveId[];
   collectibles: readonly CollectibleId[];
-  /** Dialogue scenes arrive in Phase 6. */
+  /** Dialogue scenes, in story order (Chapters II–V fill theirs in later phases). */
   scenes: readonly SceneId[];
   sealedGames: readonly GameId[];
   letterSeal?: LetterSeal;
@@ -130,4 +132,103 @@ export interface Collectible {
   id: CollectibleId;
   chapter: ChapterId;
   name: string;
+}
+
+// ── Items, codex and dialogue (PRD §5.7, §5.8, §7.2), from Phase 6 ───────────────
+
+export type ItemId = string;
+export type CodexId = string;
+export type NodeId = string;
+
+export const ITEM_CATEGORIES = ['key', 'letter', 'tool', 'collectible', 'wax'] as const;
+export type ItemCategory = (typeof ITEM_CATEGORIES)[number];
+
+/** Icons the game knows how to draw (16×16). */
+export const ITEM_ICONS = ['ring', 'letter', 'slates', 'chips', 'wick', 'chestnuts', 'stub', 'purse', 'scrap', 'tally', 'folio'] as const;
+export type ItemIcon = (typeof ITEM_ICONS)[number];
+
+export interface Item {
+  id: ItemId;
+  chapter: ChapterId;
+  name: string;
+  description: string;
+  /** Ledger's one-line note, shown when the item is inspected. */
+  note: string;
+  icon: ItemIcon;
+  category: ItemCategory;
+  stackable: boolean;
+  /** Items that sit in an equipment slot once owned (PRD §5.8). */
+  equip?: 'ring' | 'lantern';
+}
+
+/** One of Ledger's Noted pages: the in-world idea, then (in a footnote) the real one. */
+export interface CodexPage {
+  id: CodexId;
+  chapter: ChapterId;
+  title: string;
+  body: string;
+  /** The real concept behind the page. The only place the cryptography is named (PRD §5.14). */
+  footnote: string;
+}
+
+export const EXPRESSIONS = ['neutral', 'smile', 'worried', 'stern'] as const;
+export type Expression = (typeof EXPRESSIONS)[number];
+
+/** Gates on choices and scenes. */
+export type Condition =
+  | { type: 'item'; item: ItemId }
+  | { type: 'flag'; flag: string; value: boolean }
+  | { type: 'objective'; objective: ObjectiveId }
+  | { type: 'scene'; scene: SceneId };
+
+/** What a node or choice does when it is reached or picked. */
+export type Effect =
+  | { type: 'give'; item: ItemId; qty?: number }
+  | { type: 'take'; item: ItemId; qty?: number }
+  | { type: 'flag'; flag: string; value: boolean }
+  | { type: 'objective'; objective: ObjectiveId }
+  | { type: 'codex'; page: CodexId }
+  | { type: 'startSealedGame'; game: GameId }
+  | { type: 'camera'; cue: 'shake' | 'flash' }
+  | { type: 'startScene'; scene: SceneId }
+  | { type: 'completeChapter'; chapter: ChapterId };
+
+export interface DialogueChoice {
+  label: string;
+  next: NodeId;
+  /** Unmet, the choice shows greyed with its requirement. */
+  requires?: Condition;
+  effects?: readonly Effect[];
+}
+
+export interface DialogueNode {
+  speaker: NpcId | 'narrator';
+  text: string;
+  portrait?: Expression;
+  /** The line after this one. A node with neither next nor choices ends the scene. */
+  next?: NodeId;
+  choices?: readonly DialogueChoice[];
+  effects?: readonly Effect[];
+}
+
+/**
+ * What starts a scene: arriving at its location, talking to an NPC there, or another scene's
+ * `startScene` effect (follow).
+ */
+export type SceneTrigger = { type: 'enter' } | { type: 'talk'; npc: NpcId } | { type: 'follow' };
+
+/** A dialogue graph (PRD §5.7). Every scene plays once; NPCs then say their idle line. */
+export interface Scene {
+  id: SceneId;
+  chapter: ChapterId;
+  location: LocationId;
+  trigger: SceneTrigger;
+  /** All must hold for the scene to start. */
+  requires?: readonly Condition[];
+  /** Who stands in the street for it, and who may speak (besides Wren and the narrator). */
+  participants: readonly NpcId[];
+  /** Who is gone from the location once this scene has played (Tamsin, after the arrest). */
+  leaves?: readonly NpcId[];
+  start: NodeId;
+  nodes: Readonly<Record<NodeId, DialogueNode>>;
 }

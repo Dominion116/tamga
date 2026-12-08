@@ -97,6 +97,15 @@ export function playChapter(id: ChapterId): void {
 }
 
 /**
+ * Next Chapter, from Chapter Complete: the new chapter begins on the World Map, where the night
+ * counter has moved on and its hub is waiting (PRD §5.5).
+ */
+export function startNextChapter(id: ChapterId): void {
+  updateProgress((p) => rules.startChapter(p, id));
+  if (getState().progress.current?.currentChapter === id) goTo('worldMap');
+}
+
+/**
  * Travels on the World Map (PRD §5.5). Starts a game if there is none. Returns why not when the
  * map refuses (undiscovered or locked); null on success.
  */
@@ -277,12 +286,12 @@ export function devCollectNext(): string | null {
   return next.name;
 }
 
-/** Dev: deletes all progress, as if the game had never been played. Settings are kept. */
 /** Dev: Wren loses a point of Nerve, to exercise the HUD and the scene restart. */
 export function devLoseNerve(): boolean {
   return loseNerve(1);
 }
 
+/** Dev: deletes all progress, as if the game had never been played. Settings are kept. */
 export function devResetProgress(): void {
   clearAllSaves();
   setState((s) => ({ ...s, progress: { current: null }, session: { ...s.session, completedChapter: null } }));

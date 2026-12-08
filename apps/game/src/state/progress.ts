@@ -1,15 +1,19 @@
-import type { ChapterId, CollectibleId, GameId, LocationId, ObjectiveId } from '@tamga/content';
+import type { ChapterId, CodexId, CollectibleId, GameId, ItemId, LocationId, ObjectiveId, SceneId } from '@tamga/content';
 import {
   CHAPTER_IDS,
   CHAPTERS,
   chapterFor,
+  CODEX,
   COLLECTIBLES,
   hubFor,
+  itemFor,
+  ITEMS,
   locationFor,
   nextChapter,
   objectivesFor,
   OBJECTIVES,
   requiredObjectives,
+  SCENES,
 } from '@tamga/content';
 
 /*
@@ -46,6 +50,14 @@ export interface Progress {
   letterSealsOpened: readonly number[];
   sealedResults: readonly SealedResult[];
   playTimeMs: Readonly<Partial<Record<ChapterId, number>>>;
+  /** What is in Wren's satchel, and how many (PRD §5.8). Items without a count are not held. */
+  inventory: Readonly<Record<ItemId, number>>;
+  /** Story switches set by dialogue (PRD §5.7). */
+  flags: Readonly<Record<string, boolean>>;
+  /** Ledger's Noted pages found so far, in the order they were noted. */
+  codexPages: readonly CodexId[];
+  /** Dialogue scenes that have played to the end; each plays once. */
+  seenScenes: readonly SceneId[];
   /** ISO time of the last change. */
   lastPlayed: string;
 }
@@ -69,6 +81,10 @@ export function newProgress(): Progress {
     letterSealsOpened: [],
     sealedResults: [],
     playTimeMs: {},
+    inventory: {},
+    flags: {},
+    codexPages: [],
+    seenScenes: [],
     lastPlayed: '',
   });
 }
@@ -134,6 +150,42 @@ export function collect(progress: Progress, id: CollectibleId): Progress {
   return touched({ ...progress, collectedItems: add(progress.collectedItems, id) });
 }
 
+/** Adds an item. Stackable items count up; anything else is held once. */
+export function giveItem(progress: Progress, id: ItemId, qty = 1): Progress {
+  const item = itemFor(id);
+  if (!item || qty <= 0) return progress;
+  const held = progress.inventory[id] ?? 0;
+  const count = item.stackable ? held + qty : 1;
+  if (count === held) return progress;
+  return touched({ ...progress, inventory: { ...progress.inventory, [id]: count } });
+}
+
+/** Removes some of an item (all of it by default). */
+export function takeItem(progress: Progress, id: ItemId, qty = Infinity): Progress {
+  const held = progress.inventory[id] ?? 0;
+  if (held === 0) return progress;
+  const inventory = { ...progress.inventory };
+  const left = held - Math.min(held, qty);
+  if (left > 0) inventory[id] = left;
+  else delete inventory[id];
+  return touched({ ...progress, inventory });
+}
+
+export function setFlag(progress: Progress, flag: string, value: boolean): Progress {
+  if ((progress.flags[flag] ?? false) === value) return progress;
+  return touched({ ...progress, flags: { ...progress.flags, [flag]: value } });
+}
+
+export function notePage(progress: Progress, id: CodexId): Progress {
+  if (!CODEX.some((p) => p.id === id) || progress.codexPages.includes(id)) return progress;
+  return touched({ ...progress, codexPages: [...progress.codexPages, id] });
+}
+
+export function markSeen(progress: Progress, id: SceneId): Progress {
+  if (progress.seenScenes.includes(id)) return progress;
+  return touched({ ...progress, seenScenes: [...progress.seenScenes, id] });
+}
+
 export function addPlayTime(progress: Progress, id: ChapterId, ms: number): Progress {
   if (ms <= 0) return progress;
   return { ...progress, playTimeMs: { ...progress.playTimeMs, [id]: (progress.playTimeMs[id] ?? 0) + ms } };
@@ -182,6 +234,11 @@ export function resultsFor(progress: Progress, id: ChapterId): SealedResult[] {
 const CHAPTER_SET = new Set<string>(CHAPTER_IDS);
 const OBJECTIVE_SET = new Set(OBJECTIVES.map((o) => o.id));
 const COLLECTIBLE_SET = new Set(COLLECTIBLES.map((c) => c.id));
+const CODEX_SET = new Set(CODEX.map((p) => p.id));
+const SCENE_SET = new Set(SCENES.map((s) => s.id));
+const ITEM_MAP = new Map(ITEMS.map((i) => [i.id, i]));
+
+const record = (v: unknown): Record<string, unknown> => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 const isChapter = (v: unknown): v is ChapterId => typeof v === 'string' && CHAPTER_SET.has(v);
 
@@ -242,6 +299,17 @@ export function sanitizeProgress(raw: unknown): Progress | null {
       ? r.sealedResults.map(parseResult).filter((x): x is SealedResult => x !== null)
       : [],
     playTimeMs: playTime,
+    // Saves from before Phase 6 have none of these, and start with an empty satchel.
+    inventory: Object.fromEntries(
+      Object.entries(record(r.inventory)).flatMap(([id, n]) => {
+        const item = ITEM_MAP.get(id);
+        if (!item || typeof n !== 'number' || !Number.isFinite(n) || n < 1) return [];
+        return [[id, item.stackable ? Math.min(999, Math.floor(n)) : 1]];
+      }),
+    ),
+    flags: Object.fromEntries(Object.entries(record(r.flags)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
+    codexPages: ids(r.codexPages, (v): v is string => typeof v === 'string' && CODEX_SET.has(v)),
+    seenScenes: ids(r.seenScenes, (v): v is string => typeof v === 'string' && SCENE_SET.has(v)),
     lastPlayed: typeof r.lastPlayed === 'string' ? r.lastPlayed : base.lastPlayed,
   };
 }

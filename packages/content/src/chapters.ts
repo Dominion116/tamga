@@ -19,7 +19,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['hask-and-daughter'],
     objectives: ['prologue-deliver-slate', 'prologue-first-seal', 'prologue-add-three', 'prologue-escape'],
     collectibles: [],
-    scenes: [],
+    scenes: ['prologue-last-slate', 'prologue-sealing', 'prologue-arrest'],
     sealedGames: [],
     unlockCondition: { type: 'start' },
   },
@@ -37,7 +37,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['market-row', 'ossery-dice-stall', 'lantern-square', 'lower-ring-moon-well'],
     objectives: ['ch1-meet-ossery', 'ch1-lantern-night', 'ch1-seal-wick', 'ch1-long-wick', 'ch1-kettle', 'ch1-cups-and-pea'],
     collectibles: ['ch1-wick-stub-1', 'ch1-wick-stub-2', 'ch1-wick-stub-3', 'ch1-wick-stub-4', 'ch1-wick-stub-5', 'ch1-wick-stub-6'],
-    scenes: [],
+    scenes: ['ch1-arrival', 'ch1-lantern-night', 'ch1-ossery', 'ch1-moon-well', 'ch1-challenge', 'ch1-first-seal'],
     sealedGames: ['longWick'],
     letterSeal: {
       index: 1,

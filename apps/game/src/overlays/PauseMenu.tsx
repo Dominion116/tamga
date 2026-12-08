@@ -103,7 +103,7 @@ export function PauseMenu({ onClose }: OverlayProps) {
             <PixelButton variant="candle" size="sm" onClick={onClose}>
               Resume
             </PixelButton>
-            <PixelButton variant="parchment" size="sm" disabled title="Arrives in Phase 6">
+            <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('inventory')}>
               Inventory
             </PixelButton>
             <PixelButton
@@ -116,7 +116,7 @@ export function PauseMenu({ onClose }: OverlayProps) {
             >
               World Map
             </PixelButton>
-            <PixelButton variant="parchment" size="sm" disabled title="Arrives in Phase 6">
+            <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('codex')}>
               Codex
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('settings')}>
@@ -131,7 +131,6 @@ export function PauseMenu({ onClose }: OverlayProps) {
             <PixelButton variant="parchment" size="sm" onClick={askLeave}>
               Main Menu
             </PixelButton>
-            <p className={styles.note}>Inventory and the Codex open in Phase 6.</p>
           </div>
         ) : (
           <div className={styles.slots}>

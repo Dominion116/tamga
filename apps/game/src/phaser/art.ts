@@ -8,11 +8,11 @@ import { between, rng } from '../art/rng';
  * also get a candle-outline twin, shown when she is in range. Nothing here imports Phaser.
  */
 
-const INK = { 950: '#07060a', 800: '#1a1822', 700: '#2c2936', 500: '#5b5666', 200: '#d8ccb2' };
-const GLASS = { 950: '#0a1320', 900: '#0e1a2b', 800: '#16283f', 700: '#22395a', 600: '#345577', 500: '#4f7a9e', 400: '#78a3c2', 300: '#a6c9de', 200: '#cfe4ef', 100: '#eaf5fa' };
-const CANDLE = { 800: '#4a1712', 700: '#7a2418', 600: '#a8401f', 500: '#d0662a', 400: '#e8913a', 300: '#f2b950', 200: '#f8d98a', 100: '#fcefc4', 50: '#fff8e6' };
+export const INK = { 950: '#07060a', 800: '#1a1822', 700: '#2c2936', 500: '#5b5666', 200: '#d8ccb2' };
+export const GLASS = { 950: '#0a1320', 900: '#0e1a2b', 800: '#16283f', 700: '#22395a', 600: '#345577', 500: '#4f7a9e', 400: '#78a3c2', 300: '#a6c9de', 200: '#cfe4ef', 100: '#eaf5fa' };
+export const CANDLE = { 800: '#4a1712', 700: '#7a2418', 600: '#a8401f', 500: '#d0662a', 400: '#e8913a', 300: '#f2b950', 200: '#f8d98a', 100: '#fcefc4', 50: '#fff8e6' };
 
-type Ctx = CanvasRenderingContext2D;
+export type Ctx = CanvasRenderingContext2D;
 
 export function canvas(w: number, h: number): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const c = document.createElement('canvas');
@@ -24,7 +24,7 @@ export function canvas(w: number, h: number): { canvas: HTMLCanvasElement; ctx: 
   return { canvas: c, ctx };
 }
 
-function rect(ctx: Ctx, x: number, y: number, w: number, h: number, fill: string) {
+export function rect(ctx: Ctx, x: number, y: number, w: number, h: number, fill: string) {
   ctx.fillStyle = fill;
   ctx.fillRect(x, y, w, h);
 }
@@ -289,8 +289,8 @@ export function tilesetArt(ward: WardId): HTMLCanvasElement {
   return c;
 }
 
-const VIEW_W = 320;
-const VIEW_H = 180;
+export const VIEW_W = 320;
+export const VIEW_H = 180;
 
 /** Three looping 320×180 parallax layers for a ward: sky and far skyline, mid town, near fronts. */
 export function backdropArt(ward: WardId, seed: number): HTMLCanvasElement[] {
