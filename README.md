@@ -4,8 +4,9 @@ A five-chapter pixel-art story game set in a city made of glass, where everythin
 except what a courier seals. Every hidden thing in the game (NPC secrets, hidden choices, sealed
 bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the developers can peek.
 
-> Status: early development. Phases 1–4 of 12 are done: the pixel design system, the app shell and
-> menus, Chapter Select with progression, and the World Map.
+> Status: early development. Phases 1–5 of 12 are done: the pixel design system, the app shell and
+> menus, Chapter Select with progression, the World Map, and the gameplay viewport with its HUD and
+> pause menu.
 > The full plan is in [`PRD.md`](PRD.md).
 
 ## Stack

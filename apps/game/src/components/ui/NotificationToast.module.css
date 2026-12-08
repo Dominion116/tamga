@@ -1,12 +1,14 @@
+/* Toasts stack top-centre (PRD §5.6), clear of the HUD's corners. */
 .viewport {
   position: fixed;
   top: var(--s-4);
-  right: var(--s-4);
+  left: 50%;
   z-index: 200;
   display: grid;
   gap: var(--s-3);
   width: min(calc(150 * var(--px)), calc(100vw - 8 * var(--px)));
   pointer-events: none;
+  transform: translateX(-50%);
 }
 
 .toast {

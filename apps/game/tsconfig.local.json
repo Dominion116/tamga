@@ -20,6 +20,9 @@
       ],
       "react-dom/*": [
         "../../../balota/node_modules/@types/react-dom/*"
+      ],
+      "phaser": [
+        "./local-types/phaser.d.ts"
       ]
     }
   }

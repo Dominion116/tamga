@@ -1,6 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
 import styles from './Stage.module.css';
+
+const ScaleContext = createContext(1);
+
+/** The stage's whole-number scale, for things that size themselves in screen pixels (the Phaser canvas). */
+export function useStageScale(): number {
+  return useContext(ScaleContext);
+}
 
 interface StageProps {
   /** The integer scale from useIntegerScale(). */
@@ -19,7 +27,7 @@ export function Stage({ scale, backdrop, children }: StageProps) {
   return (
     <div className={styles.letterbox} style={backdrop ? { background: backdrop } : undefined}>
       <div className={styles.stage} style={frame}>
-        {children}
+        <ScaleContext.Provider value={scale}>{children}</ScaleContext.Provider>
       </div>
     </div>
   );

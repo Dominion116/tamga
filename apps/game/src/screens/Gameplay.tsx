@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useInputDevice, setInputDevice } from '../app/inputDevice';
+import { useReducedMotion } from '../app/motion';
+import { useEscapeKey } from '../app/useEscapeKey';
+import { GameViewport } from '../components/game/GameViewport';
+import { RotateCard, usePortraitPhone } from '../components/game/RotateCard';
+import { GameHUD } from '../components/hud/GameHUD';
+import { TouchControls } from '../components/hud/TouchControls';
+import { toast } from '../components/ui';
+import type { Zone } from '../phaser/bridge';
+import { fromPhaser, toPhaser } from '../phaser/bridge';
+import { sceneFor } from '../phaser/sceneData';
+import { goTo, openOverlay, pickUp, recordPlayTime, rest, setOil } from '../state/actions';
+import { MAX_OIL } from '../state/player';
+import { setWrenX } from '../state/position';
+import { newProgress } from '../state/progress';
+import { getState, useStore } from '../state/store';
+import styles from './Gameplay.module.css';
+
+/** Play time is banked this often, and when the screen is left. */
+const BANK_MS = 15_000;
+/** Lamp oil per second: spent running, recovered otherwise (PRD §5.6). */
+const OIL_SPEND = 25;
+const OIL_REFILL = 10;
+/** Once dry, Wren can run again when the lamp has this much back. */
+const OIL_RECOVERED = 30;
+const TOAST_MS = 3000;
+
+/** Placeholder replies until dialogue, inspection and the sealed boards arrive. */
+function answer(zone: Zone): void {
+  switch (zone.kind) {
+    case 'talk':
+      toPhaser.emit('npc:emote', { id: zone.id, emote: 'talk' });
+      toast.show({ title: zone.name, body: 'Conversations open with dialogue in Phase 6.', duration: TOAST_MS });
+      break;
+    case 'inspect':
+      toast.show({ title: zone.name, body: 'The wick inside is cased in glass. Close inspection arrives in Phase 6.', duration: TOAST_MS });
+      break;
+    case 'table':
+      toast.show({ title: zone.name, body: 'The sealed table opens in Phase 7.', duration: TOAST_MS });
+      break;
+    case 'rest':
+      rest();
+      toast.show({ tone: 'success', title: 'Wren rests', body: 'Nerve and lamp oil restored.', duration: TOAST_MS });
+      break;
+  }
+}
+
+/**
+ * The gameplay screen (PRD §5.6): the Phaser viewport, the HUD over it, touch controls when
+ * playing by touch, and the rotate card on upright phones. It is the React side of the bridge:
+ * it describes each scene, answers what Phaser reports, freezes Phaser under any overlay, runs the
+ * Lamp oil, and banks play time.
+ */
+export function Gameplay() {
+  const saved = useStore((s) => s.progress.current);
+  const progress = useMemo(() => saved ?? newProgress(), [saved]);
+  const player = useStore((s) => s.player);
+  const spawn = useStore((s) => s.session.spawn);
+  const overlayOpen = useStore((s) => s.session.overlays.length > 0);
+  const reduced = useReducedMotion();
+  const device = useInputDevice();
+  const portrait = usePortraitPhone();
+  const [zone, setZone] = useState<Zone | null>(null);
+
+  // The scene reloads when Wren changes place, when something asks for a respawn, or when the
+  // motion setting changes. Picking up a collectible changes progress but not the scene.
+  const sceneKey = `${progress.currentLocation}:${spawn.token}:${reduced ? 'still' : 'moving'}`;
+  const scene = useMemo(
+    () => sceneFor(getState().progress.current ?? newProgress(), getState().session.spawn.x, reduced),
+    [sceneKey, reduced],
+  );
+  useEffect(() => {
+    setZone(null);
+    setWrenX(scene.spawnX);
+  }, [scene]);
+
+  // Any overlay, or an upright phone, freezes Wren (PRD §6.1); re-sent when a scene starts.
+  const frozen = overlayOpen || portrait;
+  const frozenRef = useRef(frozen);
+  frozenRef.current = frozen;
+  useEffect(() => {
+    toPhaser.emit(frozen ? 'player:freeze' : 'player:unfreeze');
+  }, [frozen]);
+
+  // What Phaser reports.
+  const running = useRef(false);
+  useEffect(() => {
+    const offs = [
+      fromPhaser.on('scene:ready', () => toPhaser.emit(frozenRef.current ? 'player:freeze' : 'player:unfreeze')),
+      fromPhaser.on('zone:enter', (z) => setZone(z)),
+      fromPhaser.on('zone:exit', ({ id }) => setZone((z) => (z?.id === id ? null : z))),
+      fromPhaser.on('interact', answer),
+      fromPhaser.on('collectible:pickup', ({ id }) => {
+        const found = pickUp(id);
+        if (found) {
+          toast.show({ tone: 'success', title: `${found.name} found`, body: `${found.done} of ${found.total} this chapter.`, duration: TOAST_MS });
+        }
+      }),
+      fromPhaser.on('player:running', ({ running: r }) => {
+        running.current = r;
+      }),
+      fromPhaser.on('player:moved', ({ x }) => setWrenX(x)),
+      fromPhaser.on('input:device', ({ device: d }) => setInputDevice(d)),
+      fromPhaser.on('command', ({ name }) => shortcut(name)),
+    ];
+    return () => offs.forEach((off) => off());
+  }, []);
+
+  // Lamp oil: spent while running, recovered otherwise; a dry lamp stops the running.
+  useEffect(() => {
+    let canRun = true;
+    const STEP_MS = 100;
+    const timer = setInterval(() => {
+      if (frozenRef.current) return;
+      const { oil } = getState().player;
+      const next = running.current ? oil - (OIL_SPEND * STEP_MS) / 1000 : oil + (OIL_REFILL * STEP_MS) / 1000;
+      setOil(Math.min(MAX_OIL, next));
+      if (canRun && next <= 0) {
+        canRun = false;
+        toPhaser.emit('player:stamina', { canRun: false });
+      } else if (!canRun && next >= OIL_RECOVERED) {
+        canRun = true;
+        toPhaser.emit('player:stamina', { canRun: true });
+      }
+    }, STEP_MS);
+    toPhaser.emit('player:stamina', { canRun: true });
+    return () => clearInterval(timer);
+  }, []);
+
+  // Escape pauses; I and M are the shortcuts (PRD §5.6).
+  useEscapeKey(() => openOverlay('pause'));
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (getState().session.overlays.length > 0 || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'i') shortcut('inventory');
+      else if (key === 'm') shortcut('map');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // Play time, banked while the page is visible (moved here from the Phase 3 stub).
+  const chapter = progress.currentChapter;
+  useEffect(() => {
+    let since: number | null = document.visibilityState === 'visible' ? performance.now() : null;
+    const bank = () => {
+      const now = performance.now();
+      if (since !== null) recordPlayTime(chapter, now - since);
+      since = document.visibilityState === 'visible' ? now : null;
+    };
+    const timer = setInterval(bank, BANK_MS);
+    document.addEventListener('visibilitychange', bank);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', bank);
+      bank();
+    };
+  }, [chapter]);
+
+  return (
+    <div className={styles.screen}>
+      <GameViewport scene={scene} sceneKey={sceneKey} />
+      <GameHUD progress={progress} player={player} device={device} zone={zone} onShortcut={shortcut} />
+      {device === 'touch' && !portrait && <TouchControls />}
+      {portrait && <RotateCard />}
+    </div>
+  );
+}
+
+function shortcut(action: 'inventory' | 'map' | 'pause'): void {
+  if (getState().session.overlays.length > 0) return;
+  if (action === 'pause') openOverlay('pause');
+  else if (action === 'map') goTo('worldMap');
+  else toast.show({ title: 'The bag', body: 'The inventory opens in Phase 6.', duration: TOAST_MS });
+}

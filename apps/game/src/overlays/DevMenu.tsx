@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { chapterFor, chapterNumeral } from '@tamga/content';
 import type { OverlayProps } from '../app/OverlayStack';
 import { ConfirmDialog, Modal, PixelButton, toast } from '../components/ui';
-import { closeOverlay, devCollectNext, devCompleteCurrentChapter, devCompleteNextObjective, devResetProgress } from '../state/actions';
+import { closeOverlay, devCollectNext, devLoseNerve, devCompleteCurrentChapter, devCompleteNextObjective, devResetProgress } from '../state/actions';
 import { chapterStatus } from '../state/progress';
 import { useStore } from '../state/store';
 import styles from './DevMenu.module.css';
@@ -51,6 +51,20 @@ export function DevMenu({ onClose }: OverlayProps) {
           </PixelButton>
           <PixelButton variant="glass" size="sm" onClick={collectible}>
             Find next collectible
+          </PixelButton>
+          <PixelButton
+            variant="glass"
+            size="sm"
+            onClick={() => {
+              const restarted = devLoseNerve();
+              toast.show(
+                restarted
+                  ? { tone: 'warning', title: 'Out of Nerve', body: 'Wren steadies herself at the start of the street.' }
+                  : { tone: 'info', title: 'Lost a point of Nerve' },
+              );
+            }}
+          >
+            Lose a Nerve
           </PixelButton>
           <PixelButton variant="glass" size="sm" onClick={() => setConfirmReset(true)}>
             Reset progress

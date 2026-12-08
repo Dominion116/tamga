@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { ChapterId } from '@tamga/content';
 import { readJson, writeJsonDebounced } from './persist';
+import type { PlayerState } from './player';
+import { RESTED } from './player';
 import type { Progress } from './progress';
 import { readAutosave, writeAutosave } from './saves';
 import type { Settings } from './settings';
@@ -10,7 +12,7 @@ import { sanitizeSettings } from './settings';
  * The single app store (PRD §6.2): plain state, plain-function actions (see actions.ts), and
  * `useStore(selector)` built on useSyncExternalStore. No state library.
  *
- * Slices still to come: player (Phase 5), inventory and flags (Phase 6), sealed (Phase 7). The
+ * Slices still to come: inventory and flags (Phase 6), sealed (Phase 7). The
  * progress rules themselves are pure functions in progress.ts.
  */
 
@@ -18,13 +20,18 @@ import { sanitizeSettings } from './settings';
 export type ScreenId = 'boot' | 'menu' | 'chapterSelect' | 'worldMap' | 'gameplay' | 'chapterComplete' | 'credits';
 
 /** Overlays stack over the screen; Escape closes the top one. More kinds arrive with their phases. */
-export type OverlayId = 'settings' | 'judgeIntro' | 'devMenu';
+export type OverlayId = 'settings' | 'judgeIntro' | 'devMenu' | 'pause';
 
 export interface SessionState {
   screen: ScreenId;
   overlays: readonly OverlayId[];
   /** The chapter the Chapter Complete screen celebrates. */
   completedChapter: ChapterId | null;
+  /**
+   * Where gameplay should (re)start Wren: x in the current location, or null for its entrance.
+   * Bumping `token` asks the viewport to reload the scene (loading a save, running out of Nerve).
+   */
+  spawn: { x: number | null; token: number };
 }
 
 export type AccountMode = 'unset' | 'guest' | 'account';
@@ -45,6 +52,7 @@ export interface AppState {
   settings: Settings;
   account: AccountState;
   progress: ProgressState;
+  player: PlayerState;
 }
 
 function sanitizeAccount(raw: unknown): AccountState {
@@ -55,10 +63,11 @@ function sanitizeAccount(raw: unknown): AccountState {
 }
 
 let state: AppState = {
-  session: { screen: 'boot', overlays: [], completedChapter: null },
+  session: { screen: 'boot', overlays: [], completedChapter: null, spawn: { x: null, token: 0 } },
   settings: sanitizeSettings(readJson('settings')),
   account: sanitizeAccount(readJson('account')),
   progress: { current: readAutosave() },
+  player: RESTED,
 };
 
 const listeners = new Set<() => void>();

@@ -677,12 +677,12 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the player can move from Chapter Select to the map and travel between discovered locations, and locked or undiscovered places behave correctly.
 
 ### Phase 5: Gameplay viewport, HUD and pause (~5 h)
-- [ ] The Phaser host `GameViewport` with `pixelArt` config and one side-scrolling scene template (parallax, tile layer, bounds, camera follow).
-- [ ] Wren's sprite with movement, run and animations; an NPC and an interactable with outlines; interaction zones.
-- [ ] The typed event bus (§5.6). Phaser freezes when an overlay opens.
-- [ ] `GameHUD`: Nerve, Lamp oil, `ObjectiveTracker`, shortcuts and `InteractPrompt`; toasts wired.
-- [ ] Keyboard, gamepad and `TouchControls`; the rotate card on phone portrait.
-- [ ] `PauseMenu` with the unsaved-progress confirm and save slots.
+- [x] The Phaser host `GameViewport` with `pixelArt` config and one side-scrolling scene template (parallax, tile layer, bounds, camera follow).
+- [x] Wren's sprite with movement, run and animations; an NPC and an interactable with outlines; interaction zones.
+- [x] The typed event bus (§5.6). Phaser freezes when an overlay opens.
+- [x] `GameHUD`: Nerve, Lamp oil, `ObjectiveTracker`, shortcuts and `InteractPrompt`; toasts wired.
+- [x] Keyboard, gamepad and `TouchControls`; the rotate card on phone portrait.
+- [x] `PauseMenu` with the unsaved-progress confirm and save slots.
 - **Exit:** Wren walks through one placeholder location on keyboard, gamepad and touch; the HUD updates; pause, save and load work.
 
 ### Phase 6: Dialogue, inventory, codex and the Prologue (~5 h)
