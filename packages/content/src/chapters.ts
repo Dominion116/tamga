@@ -85,7 +85,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['mill-green', 'glass-granary', 'hesper-farmhouse', 'meeting-barn', 'millreach-moon-well'],
     objectives: ['ch3-hide-press', 'ch3-granary-nights', 'ch3-petition', 'ch3-lantern-vote'],
     collectibles: ['ch3-grain-tally-1', 'ch3-grain-tally-2', 'ch3-grain-tally-3', 'ch3-grain-tally-4', 'ch3-grain-tally-5'],
-    scenes: [],
+    scenes: ['ch3-arrival', 'ch3-hesper', 'ch3-granary', 'ch3-granary-dawn', 'ch3-petition', 'ch3-vote', 'ch3-count'],
     sealedGames: ['granary', 'lanternVote'],
     letterSeal: {
       index: 3,
@@ -111,7 +111,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['spire-moon-well', 'lobby-of-clarity', 'archive-floors', 'prison-gallery', 'clear-room'],
     objectives: ['ch4-enter-spire', 'ch4-lanternfall', 'ch4-free-prisoners', 'ch4-appraisal', 'ch4-prison-pacts'],
     collectibles: ['ch4-archive-folio-1', 'ch4-archive-folio-2', 'ch4-archive-folio-3', 'ch4-archive-folio-4', 'ch4-archive-folio-5', 'ch4-archive-folio-6'],
-    scenes: [],
+    scenes: ['ch4-dry-well', 'ch4-lobby', 'ch4-archive', 'ch4-pell-passes', 'ch4-prisoners', 'ch4-clear-room', 'ch4-archive-opens'],
     sealedGames: ['lanternfall', 'appraisal'],
     letterSeal: {
       index: 4,
@@ -135,7 +135,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['spire-lobby', 'lit-market', 'busy-harbour', 'millreach-bonfire', 'spire-door', 'midwinter-square'],
     objectives: ['ch5-gift-ring', 'ch5-deliveries', 'ch5-last-seal', 'ch5-midwinter-morning', 'ch5-festivals'],
     collectibles: [],
-    scenes: [],
+    scenes: ['ch5-longest-night', 'ch5-the-ring', 'ch5-market', 'ch5-harbour', 'ch5-bonfire', 'ch5-last-seal', 'ch5-morning', 'ch5-curtains'],
     sealedGames: ['giftRing'],
     // The fifth seal is addressed to Orrin Vale and opens for no one else. Its text is never shown.
     letterSeal: { index: 5, grantedBy: 'orrin', fragment: null },

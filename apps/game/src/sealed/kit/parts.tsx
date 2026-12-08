@@ -39,7 +39,7 @@ const KIND_WORDS = { player: 'You', npc: 'NPC', friend: 'Friend' } as const;
 export function TableSeat({ seat, active, children }: { seat: Seat; active: boolean; children?: ReactNode }) {
   return (
     <div className={styles.seat} data-active={active || undefined} aria-current={active || undefined}>
-      <CharacterPortrait npc={seat.npc} size={24} />
+      {seat.npc ? <CharacterPortrait npc={seat.npc} size={24} /> : <TamgaToken size="sm" state="sealed" label={seat.name} />}
       <span className={styles.seatText}>
         <span className={styles.seatName}>{seat.name}</span>
         <span className={styles.seatKind}>{KIND_WORDS[seat.kind]}</span>

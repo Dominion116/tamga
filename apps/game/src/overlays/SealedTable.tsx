@@ -2,10 +2,27 @@ import { useState } from 'react';
 import { GAME_NAMES } from '@tamga/content';
 import type { OverlayProps } from '../app/OverlayStack';
 import { ConfirmDialog, Modal } from '../components/ui';
+import type { GameId } from '@tamga/content';
+import { AppraisalBoard } from '../sealed/boards/AppraisalBoard';
+import { GiftRingBoard } from '../sealed/boards/GiftRingBoard';
+import { GranaryBoard } from '../sealed/boards/GranaryBoard';
+import { LanternfallBoard } from '../sealed/boards/LanternfallBoard';
+import { LanternVoteBoard } from '../sealed/boards/LanternVoteBoard';
+import type { FinishTable } from '../sealed/boards/LongWickBoard';
 import { LongWickBoard } from '../sealed/boards/LongWickBoard';
 import { TidegateBoard } from '../sealed/boards/TidegateBoard';
 import { useStore } from '../state/store';
 import { finishTable, leaveTable } from '../state/storyActions';
+
+const BOARDS: Record<GameId, (props: { onFinish: FinishTable }) => React.JSX.Element> = {
+  longWick: LongWickBoard,
+  tidegate: TidegateBoard,
+  granary: GranaryBoard,
+  lanternVote: LanternVoteBoard,
+  lanternfall: LanternfallBoard,
+  appraisal: AppraisalBoard,
+  giftRing: GiftRingBoard,
+};
 
 /**
  * A sealed table, over the scene (PRD §5.11): the game's board in a brass frame that fills the
@@ -15,17 +32,12 @@ export function SealedTable(_: OverlayProps) {
   const sealed = useStore((s) => s.session.sealed);
   const [asking, setAsking] = useState(false);
   if (!sealed) return null;
+  const Board = BOARDS[sealed.game];
 
   return (
     <>
       <Modal open onClose={() => setAsking(true)} title={GAME_NAMES[sealed.game]} variant="brass" width={316} height={176}>
-        {sealed.game === 'longWick' ? (
-          <LongWickBoard onFinish={finishTable} />
-        ) : sealed.game === 'tidegate' ? (
-          <TidegateBoard onFinish={finishTable} />
-        ) : (
-          <p>This table opens in Phase 8.</p>
-        )}
+        <Board onFinish={finishTable} />
       </Modal>
       <ConfirmDialog
         open={asking}

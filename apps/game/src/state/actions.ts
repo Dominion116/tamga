@@ -1,5 +1,5 @@
 import type { ChapterId, GameId, LocationId } from '@tamga/content';
-import { chapterFor, collectiblesFor, objectivesFor } from '@tamga/content';
+import { CHAPTERS, chapterFor, collectiblesFor, objectivesFor } from '@tamga/content';
 import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
 import * as map from './map';
@@ -215,6 +215,15 @@ export function finishChapter(id: ChapterId, results: readonly SealedResult[] = 
   if (!verdict.ok) return verdict.reason;
   updateProgress((p) => rules.completeChapter(p, id, results));
   setState((s) => ({ ...s, session: { ...s.session, completedChapter: id } }));
+  if (id === CHAPTERS.at(-1)?.id) {
+    // The last chapter: Midwinter. A player who never tried the fifth seal has Never Peeked.
+    updateProgress((p) => {
+      const next = rules.grantAchievement(p, 'curtains-up');
+      return p.flags['peeked'] ? next : rules.grantAchievement(next, 'never-peeked');
+    });
+    goTo('ending');
+    return null;
+  }
   goTo('chapterComplete');
   return null;
 }

@@ -1,8 +1,8 @@
 import type { DialogueNode, GameId, NpcId, Scene, SceneId } from '@tamga/content';
-import { locationsFor, NPC_IDLE, objectiveFor, sceneFor } from '@tamga/content';
+import { LOCATIONS, NPC_IDLE, objectiveFor, sceneFor } from '@tamga/content';
 import { toast } from '../components/ui/toast';
 import { toPhaser } from '../phaser/bridge';
-import { closeOverlay, finishChapter, openOverlay } from './actions';
+import { closeOverlay, finishChapter, openOverlay, patchSettings } from './actions';
 import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
 import type { DialogueState, LogLine } from './store';
@@ -177,11 +177,13 @@ export function finishTable(won: boolean, result: Omit<SealedResult, 'chapter' |
   const open = closeTable();
   if (!open || !won) return;
   const progress = progressNow();
-  const table = locationsFor(progress.currentChapter).find((l) => l.sealedGame === open.game);
-  const objective = table?.objectives.find((id) => objectiveFor(id)?.required);
+  // The game's own table, whichever chapter Wren is in (the Judge's Path sits down from the menu).
+  const table = LOCATIONS.find((l) => l.sealedGame === open.game);
+  // The first required objective there still to do: the Gift Ring's table holds two sittings.
+  const objective = table?.objectives.find((id) => objectiveFor(id)?.required && !progress.completedObjectives.includes(id));
   setState((s) => {
     if (!s.progress.current) return s;
-    let next = rules.recordResult(s.progress.current, { ...result, chapter: s.progress.current.currentChapter, at: new Date().toISOString() });
+    let next = rules.recordResult(s.progress.current, { ...result, chapter: table?.chapter ?? s.progress.current.currentChapter, at: new Date().toISOString() });
     if (objective) next = rules.completeObjective(next, objective);
     return { ...s, progress: { current: next } };
   });
@@ -205,4 +207,25 @@ export function inspect(target: string): void {
 export function closeInspect(): void {
   closeOverlay('inspect');
   setState((s) => ({ ...s, session: { ...s.session, inspect: null } }));
+}
+
+/** Wren tried to open the fifth seal herself: it refused, and she will not earn Never Peeked. */
+export function notePeeked(): void {
+  setState((s) => (s.progress.current ? { ...s, progress: { current: rules.setFlag(s.progress.current, 'peeked', true) } } : s));
+}
+
+/** A purse a judge can play with: enough for a few sparks. */
+const GUEST_PURSE = 5;
+
+/**
+ * The Judge's Path (PRD §5.3): straight to Chapter I's sealed table, with a guest purse and Under
+ * the Hood on. A game in progress keeps its place; with none, a new one is begun quietly.
+ */
+export function judgesPath(): void {
+  patchSettings('advanced', { underTheHood: true });
+  setState((s) => {
+    const progress = s.progress.current ?? rules.newProgress();
+    return { ...s, progress: { current: progress.wax < GUEST_PURSE ? rules.addWax(progress, GUEST_PURSE - progress.wax) : progress } };
+  });
+  openTable('longWick');
 }

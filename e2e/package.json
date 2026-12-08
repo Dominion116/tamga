@@ -1,0 +1,13 @@
+{
+  "name": "@tamga/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Playwright smoke test (PRD §12). Not a workspace, so Vercel's build never installs it.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

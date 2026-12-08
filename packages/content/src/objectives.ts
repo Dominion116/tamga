@@ -34,7 +34,7 @@ export const OBJECTIVES: readonly Objective[] = [
   { id: 'ch4-appraisal', chapter: 'ch4', title: 'Face Silas in the Appraisal', required: true },
   { id: 'ch4-prison-pacts', chapter: 'ch4', title: 'Broker a pact in the Prison Gallery', required: false },
 
-  { id: 'ch5-gift-ring', chapter: 'ch5', title: 'Form the Gift Ring at the Moon Well', required: true },
+  { id: 'ch5-gift-ring', chapter: 'ch5', title: 'Form the Gift Ring at the Midwinter tree', required: true },
   { id: 'ch5-deliveries', chapter: 'ch5', title: 'Deliver every sealed gift', required: true },
   { id: 'ch5-last-seal', chapter: 'ch5', title: 'Deliver the letter to Orrin', required: true },
   { id: 'ch5-midwinter-morning', chapter: 'ch5', title: 'Unseal the Gift Ring in the Square', required: true },

@@ -144,7 +144,7 @@ export const ITEM_CATEGORIES = ['key', 'letter', 'tool', 'collectible', 'wax'] a
 export type ItemCategory = (typeof ITEM_CATEGORIES)[number];
 
 /** Icons the game knows how to draw (16×16). */
-export const ITEM_ICONS = ['ring', 'letter', 'slates', 'chips', 'wick', 'chestnuts', 'stub', 'purse', 'scrap', 'tally', 'folio', 'crate', 'coin'] as const;
+export const ITEM_ICONS = ['ring', 'letter', 'slates', 'chips', 'wick', 'chestnuts', 'stub', 'purse', 'scrap', 'tally', 'folio', 'crate', 'coin', 'lantern', 'keys', 'gift', 'die'] as const;
 export type ItemIcon = (typeof ITEM_ICONS)[number];
 
 export interface Item {

@@ -60,6 +60,8 @@ export interface Progress {
   codexPages: readonly CodexId[];
   /** Dialogue scenes that have played to the end; each plays once. */
   seenScenes: readonly SceneId[];
+  /** Achievements earned (PRD §7.2), hidden ones included. */
+  achievements: readonly AchievementId[];
   /** ISO time of the last change. */
   lastPlayed: string;
 }
@@ -91,6 +93,7 @@ export function newProgress(): Progress {
     flags: {},
     codexPages: [],
     seenScenes: [],
+    achievements: [],
     lastPlayed: '',
   });
 }
@@ -191,6 +194,19 @@ export function setFlag(progress: Progress, flag: string, value: boolean): Progr
 export function notePage(progress: Progress, id: CodexId): Progress {
   if (!CODEX.some((p) => p.id === id) || progress.codexPages.includes(id)) return progress;
   return touched({ ...progress, codexPages: [...progress.codexPages, id] });
+}
+
+/** The achievements there are. Never Peeked is hidden until earned (PRD §5.11, Board 5). */
+export const ACHIEVEMENTS = {
+  'never-peeked': { title: 'Never Peeked', body: 'You carried the last seal to the door without once trying to open it.', hidden: true },
+  'curtains-up': { title: 'Curtains Up', body: 'Midwinter came back to Vitrea.', hidden: false },
+} as const;
+export type AchievementId = keyof typeof ACHIEVEMENTS;
+const isAchievement = (v: unknown): v is AchievementId => typeof v === 'string' && v in ACHIEVEMENTS;
+
+export function grantAchievement(progress: Progress, id: AchievementId): Progress {
+  if (progress.achievements.includes(id)) return progress;
+  return touched({ ...progress, achievements: [...progress.achievements, id] });
 }
 
 export function markSeen(progress: Progress, id: SceneId): Progress {
@@ -328,6 +344,7 @@ export function sanitizeProgress(raw: unknown): Progress | null {
     flags: Object.fromEntries(Object.entries(record(r.flags)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
     codexPages: ids(r.codexPages, (v): v is string => typeof v === 'string' && CODEX_SET.has(v)),
     seenScenes: ids(r.seenScenes, (v): v is string => typeof v === 'string' && SCENE_SET.has(v)),
+    achievements: ids(r.achievements, isAchievement),
     lastPlayed: typeof r.lastPlayed === 'string' ? r.lastPlayed : base.lastPlayed,
   };
 }

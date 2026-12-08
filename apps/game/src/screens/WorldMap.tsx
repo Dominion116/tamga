@@ -7,7 +7,7 @@ import { useEscapeKey } from '../app/useEscapeKey';
 import { VitreaMap } from '../art/VitreaMap';
 import type { CourierPhase } from '../components/map/CourierWipe';
 import { CourierWipe } from '../components/map/CourierWipe';
-import { CourierRoute } from '../components/map/CourierRoute';
+import { CourierRoute, routeReached } from '../components/map/CourierRoute';
 import { LocationPanel } from '../components/map/LocationPanel';
 import { MapLocation } from '../components/map/MapLocation';
 import { NightCounter } from '../components/map/NightCounter';
@@ -314,7 +314,7 @@ export function WorldMap() {
             transform: `translate(calc(${-Math.round(cam.x)} * var(--px)), calc(${-Math.round(cam.y)} * var(--px)))`,
           }}
         >
-          <VitreaMap warmth={warmth}>{lit && <CourierRoute />}</VitreaMap>
+          <VitreaMap warmth={warmth}>{lit && <CourierRoute reached={routeReached(progress.flags, progress.completedObjectives)} />}</VitreaMap>
           {WARD_LABELS.map((w) => (
             <span
               key={w.text}

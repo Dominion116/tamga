@@ -1,10 +1,11 @@
 import type { OverlayProps } from '../app/OverlayStack';
-import { Modal, PixelButton, Tooltip } from '../components/ui';
+import { Modal, PixelButton } from '../components/ui';
+import { judgesPath } from '../state/storyActions';
 import styles from './JudgeIntro.module.css';
 
 /**
- * The Judge's Path explainer card (PRD §5.3). A stub: the path itself opens Chapter I's sealed
- * game directly, with a guest purse and Under the hood on, once that table exists (Phase 7).
+ * The Judge's Path explainer card (PRD §5.3): Take a seat opens Chapter I's sealed game directly,
+ * with a guest purse and Under the hood on.
  */
 export function JudgeIntro({ onClose }: OverlayProps) {
   return (
@@ -19,11 +20,17 @@ export function JudgeIntro({ onClose }: OverlayProps) {
           <PixelButton variant="glass" size="sm" onClick={onClose}>
             Not now
           </PixelButton>
-          <Tooltip content="The first sealed table opens in phase 7.">
-            <PixelButton variant="candle" size="sm" disabled>
-              Take a seat
-            </PixelButton>
-          </Tooltip>
+          <PixelButton
+            variant="candle"
+            size="sm"
+            autoFocus
+            onClick={() => {
+              onClose();
+              judgesPath();
+            }}
+          >
+            Take a seat
+          </PixelButton>
         </>
       }
     >

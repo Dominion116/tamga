@@ -52,6 +52,12 @@ function mockHash(): `0x${string}` {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** Waits as long as a stage lasts at the current pace, for calls outside a table. */
+export function pause(stage: Exclude<Stage, 'ready'>): Promise<void> {
+  const [lo, hi] = PACES[pace][stage];
+  return wait(lo + Math.floor(Math.random() * (hi - lo)));
+}
+
 /** One live mock table: public state, its listeners, and the helpers rules use. */
 export class MockTable<S extends TableCommon> {
   private listeners = new Set<(s: S) => void>();

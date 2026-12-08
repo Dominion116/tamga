@@ -4,6 +4,7 @@ import { BootLoader } from '../screens/BootLoader';
 import { ChapterComplete } from '../screens/ChapterComplete';
 import { ChapterSelect } from '../screens/ChapterSelect';
 import { Credits } from '../screens/Credits';
+import { Ending } from '../screens/Ending';
 import { Gameplay } from '../screens/Gameplay';
 import { MainMenu } from '../screens/MainMenu';
 import { WorldMap } from '../screens/WorldMap';
@@ -21,6 +22,7 @@ const SCREENS: Record<ScreenId, ComponentType> = {
   worldMap: WorldMap,
   gameplay: Gameplay,
   chapterComplete: ChapterComplete,
+  ending: Ending,
   credits: Credits,
 };
 

@@ -243,3 +243,13 @@
   color: var(--ink-500);
   font-style: italic;
 }
+
+/* The fifth seal's answer: a polite and permanent no. */
+.refused {
+  display: grid;
+  gap: var(--px);
+  margin: 0;
+  color: var(--candle-700);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
