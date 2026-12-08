@@ -1,9 +1,9 @@
 import type { DialogueNode, GameId, NpcId, Scene, SceneId } from '@tamga/content';
-import { GAME_NAMES, locationsFor, NPC_IDLE, objectiveFor, sceneFor } from '@tamga/content';
+import { locationsFor, NPC_IDLE, objectiveFor, sceneFor } from '@tamga/content';
 import { toast } from '../components/ui/toast';
 import { toPhaser } from '../phaser/bridge';
 import { closeOverlay, finishChapter, openOverlay } from './actions';
-import type { Progress } from './progress';
+import type { Progress, SealedResult } from './progress';
 import * as rules from './progress';
 import type { DialogueState, LogLine } from './store';
 import { getState, setState } from './store';
@@ -143,7 +143,7 @@ function runWorldEffect(effect: WorldEffect): void {
       playScene(effect.scene);
       break;
     case 'startSealedGame':
-      playSealedGameStandIn(effect.game);
+      openTable(effect.game, effect.then ?? null);
       break;
     case 'completeChapter': {
       const refused = finishChapter(effect.chapter);
@@ -153,22 +153,45 @@ function runWorldEffect(effect: WorldEffect): void {
   }
 }
 
+// ── Sealed tables (PRD §5.11) ────────────────────────────────────────────────
+
+/** Opens a sealed game's board over the scene. The scene in `then` plays after a first win. */
+export function openTable(game: GameId, then: SceneId | null = null): void {
+  setState((s) => ({ ...s, session: { ...s.session, sealed: { game, then } } }));
+  openOverlay('sealed');
+}
+
+function closeTable(): { game: GameId; then: SceneId | null } | null {
+  const open = getState().session.sealed;
+  setState((s) => ({ ...s, session: { ...s.session, sealed: null } }));
+  closeOverlay('sealed');
+  return open;
+}
+
 /**
- * Until the sealed boards arrive (Phase 7), the table plays itself: the game's objective is marked
- * done so the story can go on, and a toast says so.
+ * Ends a game that was played through. A win marks the game's objective, adds the result to the
+ * chapter's Proof Card, and plays the scene that follows (the first time). A loss just closes the
+ * board: the table is still there to try again.
  */
-function playSealedGameStandIn(game: GameId): void {
+export function finishTable(won: boolean, result: Omit<SealedResult, 'chapter' | 'at'>): void {
+  const open = closeTable();
+  if (!open || !won) return;
   const progress = progressNow();
-  const table = locationsFor(progress.currentChapter).find((l) => l.sealedGame === game);
+  const table = locationsFor(progress.currentChapter).find((l) => l.sealedGame === open.game);
   const objective = table?.objectives.find((id) => objectiveFor(id)?.required);
-  setState((s) =>
-    s.progress.current && objective ? { ...s, progress: { current: rules.completeObjective(s.progress.current, objective) } } : s,
-  );
-  toast.show({
-    title: GAME_NAMES[game],
-    body: 'The sealed table opens in Phase 7. For now the Square plays it through, and the wick burns out fair.',
-    duration: 5000,
+  setState((s) => {
+    if (!s.progress.current) return s;
+    let next = rules.recordResult(s.progress.current, { ...result, chapter: s.progress.current.currentChapter, at: new Date().toISOString() });
+    if (objective) next = rules.completeObjective(next, objective);
+    return { ...s, progress: { current: next } };
   });
+  if (objective) toast.show({ tone: 'success', title: 'Objective complete', body: objectiveFor(objective)?.title ?? '', duration: TOAST_MS });
+  if (open.then && !progressNow().seenScenes.includes(open.then)) playScene(open.then);
+}
+
+/** Gets up from the table without finishing. */
+export function leaveTable(): void {
+  closeTable();
 }
 
 // ── Inventory, inspection, the letter and the Codex (PRD §5.8) ─────────────────

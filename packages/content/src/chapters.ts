@@ -37,7 +37,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['market-row', 'ossery-dice-stall', 'lantern-square', 'lower-ring-moon-well'],
     objectives: ['ch1-meet-ossery', 'ch1-lantern-night', 'ch1-seal-wick', 'ch1-long-wick', 'ch1-kettle', 'ch1-cups-and-pea'],
     collectibles: ['ch1-wick-stub-1', 'ch1-wick-stub-2', 'ch1-wick-stub-3', 'ch1-wick-stub-4', 'ch1-wick-stub-5', 'ch1-wick-stub-6'],
-    scenes: ['ch1-arrival', 'ch1-lantern-night', 'ch1-ossery', 'ch1-moon-well', 'ch1-challenge', 'ch1-first-seal'],
+    scenes: ['ch1-arrival', 'ch1-lantern-night', 'ch1-ossery', 'ch1-moon-well', 'ch1-challenge', 'ch1-verdict', 'ch1-first-seal'],
     sealedGames: ['longWick'],
     letterSeal: {
       index: 1,
@@ -61,7 +61,7 @@ export const CHAPTERS: readonly Chapter[] = [
     locations: ['quayside', 'the-marrow', 'fish-market', 'customs-house', 'harbour-moon-well'],
     objectives: ['ch2-find-press', 'ch2-tidegate-rules', 'ch2-tidegate', 'ch2-grell', 'ch2-haggle'],
     collectibles: ['ch2-manifest-scrap-1', 'ch2-manifest-scrap-2', 'ch2-manifest-scrap-3', 'ch2-manifest-scrap-4', 'ch2-manifest-scrap-5'],
-    scenes: [],
+    scenes: ['ch2-arrival', 'ch2-the-window', 'ch2-silas-offer', 'ch2-wrong-coin', 'ch2-gates', 'ch2-final-gate', 'ch2-second-seal'],
     sealedGames: ['tidegate'],
     letterSeal: {
       index: 2,

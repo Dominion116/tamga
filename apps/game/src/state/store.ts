@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { ChapterId, NodeId, NpcId, SceneId } from '@tamga/content';
+import type { ChapterId, GameId, NodeId, NpcId, SceneId } from '@tamga/content';
 import { readJson, writeJsonDebounced } from './persist';
 import type { PlayerState } from './player';
 import { RESTED } from './player';
@@ -13,8 +13,8 @@ import { sanitizeSettings } from './settings';
  * The single app store (PRD §6.2): plain state, plain-function actions (see actions.ts), and
  * `useStore(selector)` built on useSyncExternalStore. No state library.
  *
- * Slices still to come: sealed (Phase 7). The progress and story rules themselves are pure
- * functions in progress.ts and story.ts.
+ * Sealed tables keep their own state in their engine (src/sealed); the session only says which is
+ * open. The progress and story rules themselves are pure functions in progress.ts and story.ts.
  */
 
 /** One active screen at a time (PRD §6.1). */
@@ -31,7 +31,8 @@ export type OverlayId =
   | 'inventory'
   | 'codex'
   | 'inspect'
-  | 'letter';
+  | 'letter'
+  | 'sealed';
 
 /** The conversation on screen (PRD §5.7). */
 export interface DialogueState {
@@ -65,6 +66,8 @@ export interface SessionState {
   log: readonly LogLine[];
   /** What the inspect overlay shows: an item id, or a prop such as 'prop:lantern'. */
   inspect: string | null;
+  /** The sealed table that is open, and the scene to play once it is won (PRD §5.11). */
+  sealed: { game: GameId; then: SceneId | null } | null;
 }
 
 export type AccountMode = 'unset' | 'guest' | 'account';
@@ -104,6 +107,7 @@ let state: AppState = {
     dialogue: null,
     log: [],
     inspect: null,
+    sealed: null,
   },
   settings: sanitizeSettings(readJson('settings')),
   account: sanitizeAccount(readJson('account')),

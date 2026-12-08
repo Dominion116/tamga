@@ -44,4 +44,27 @@ export const CODEX: readonly CodexPage[] = [
     body: 'When a seal must be opened for everyone, a bell rings and the wax breaks in public, and a witness checks that what came out is what went in. I am that witness. Verified. Noted. And verified.',
     footnote: 'Unsealing in the Square is public decryption: the result is decrypted by the network’s key holders together, and the contract checks their signatures (FHE.checkSignatures) before it accepts the plaintext.',
   },
+
+  // Chapter II
+  {
+    id: 'noted-the-window',
+    chapter: 'ch2',
+    title: 'On the window',
+    body: 'A manifest posted on glass at dawn is read first by whoever stands nearest the glass. By the time the captain docks, his buyers have been bought. I have the times of every purchase. They are always an hour early. Always the same hand.',
+    footnote: 'The window is front-running: when pending orders are public (an open mempool, a public order book), whoever sees them first can trade ahead of them. Encrypted inputs leave nothing to read.',
+  },
+  {
+    id: 'noted-sealed-purse',
+    chapter: 'ch2',
+    title: 'On a sealed purse',
+    body: 'Your Wax is sealed too. The market can see that you paid; it cannot see how much you hold. You can count it by your own lamp. Nobody else can count it at all, which is more than can be said for the coin in your other pocket.',
+    footnote: 'Wax is a confidential token (ERC-7984 style): balances and transfer amounts are encrypted handles, and only the holder can decrypt their own balance.',
+  },
+  {
+    id: 'noted-honesty-bit',
+    chapter: 'ch2',
+    title: 'On one honest bit',
+    body: 'An inspector may ask a sealed crate one question: does it match what was declared? The seal answers yes or no, and nothing else. He learns whether you lied. He never learns what is inside. Grell has been told this four times. He keeps checking.',
+    footnote: 'The honesty bit is a comparison on ciphertexts (FHE.eq on goods and count, combined with FHE.and), and only that single boolean is publicly decrypted, on inspection.',
+  },
 ];

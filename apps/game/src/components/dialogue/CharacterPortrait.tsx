@@ -187,7 +187,8 @@ function paintOwl(ctx: Ctx, expression: Expression) {
   px(ctx, 23, 27, 2, 2, CANDLE[600]);
 }
 
-export function CharacterPortrait({ npc, expression = 'neutral' }: { npc: NpcId; expression?: Expression }) {
+/** `size` is in art pixels; the painting is always 48×48 and scales by whole steps where it can. */
+export function CharacterPortrait({ npc, expression = 'neutral', size = 48 }: { npc: NpcId; expression?: Expression; size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = ref.current?.getContext('2d');
@@ -203,6 +204,7 @@ export function CharacterPortrait({ npc, expression = 'neutral' }: { npc: NpcId;
       width={48}
       height={48}
       className={styles.portrait}
+      style={size === 48 ? undefined : { width: `calc(${size} * var(--px))`, height: `calc(${size} * var(--px))` }}
       role="img"
       aria-label={`${NPC_NAMES[npc]}, ${expression === 'neutral' ? 'calm' : expression}`}
     />

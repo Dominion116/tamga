@@ -54,6 +54,8 @@ export interface Progress {
   inventory: Readonly<Record<ItemId, number>>;
   /** Story switches set by dialogue (PRD §5.7). */
   flags: Readonly<Record<string, boolean>>;
+  /** Sealed Wax in Wren's purse (PRD §5.8): a local balance until the chain holds it (Phase 12). */
+  wax: number;
   /** Ledger's Noted pages found so far, in the order they were noted. */
   codexPages: readonly CodexId[];
   /** Dialogue scenes that have played to the end; each plays once. */
@@ -61,6 +63,9 @@ export interface Progress {
   /** ISO time of the last change. */
   lastPlayed: string;
 }
+
+/** A courier's wage: enough for a few sparks before anyone gives her more. */
+export const STARTING_WAX = 3;
 
 const add = <T>(list: readonly T[], item: T): readonly T[] => (list.includes(item) ? list : [...list, item]);
 
@@ -82,6 +87,7 @@ export function newProgress(): Progress {
     sealedResults: [],
     playTimeMs: {},
     inventory: {},
+    wax: STARTING_WAX,
     flags: {},
     codexPages: [],
     seenScenes: [],
@@ -171,6 +177,12 @@ export function takeItem(progress: Progress, id: ItemId, qty = Infinity): Progre
   return touched({ ...progress, inventory });
 }
 
+/** Adds Wax (or takes it, with a negative amount); the purse never goes below zero. */
+export function addWax(progress: Progress, amount: number): Progress {
+  const wax = Math.max(0, progress.wax + Math.round(amount));
+  return wax === progress.wax ? progress : touched({ ...progress, wax });
+}
+
 export function setFlag(progress: Progress, flag: string, value: boolean): Progress {
   if ((progress.flags[flag] ?? false) === value) return progress;
   return touched({ ...progress, flags: { ...progress.flags, [flag]: value } });
@@ -223,6 +235,11 @@ export function completeChapter(progress: Progress, id: ChapterId, results: read
       : progress.letterSealsOpened,
     sealedResults: [...progress.sealedResults, ...results],
   });
+}
+
+/** Records a sealed game's result for the chapter's Proof Card. Replays add more. */
+export function recordResult(progress: Progress, result: SealedResult): Progress {
+  return touched({ ...progress, sealedResults: [...progress.sealedResults, result] });
 }
 
 export function resultsFor(progress: Progress, id: ChapterId): SealedResult[] {
@@ -307,6 +324,7 @@ export function sanitizeProgress(raw: unknown): Progress | null {
         return [[id, item.stackable ? Math.min(999, Math.floor(n)) : 1]];
       }),
     ),
+    wax: typeof r.wax === 'number' && Number.isFinite(r.wax) && r.wax >= 0 ? Math.min(99_999, Math.floor(r.wax)) : STARTING_WAX,
     flags: Object.fromEntries(Object.entries(record(r.flags)).filter((e): e is [string, boolean] => typeof e[1] === 'boolean')),
     codexPages: ids(r.codexPages, (v): v is string => typeof v === 'string' && CODEX_SET.has(v)),
     seenScenes: ids(r.seenScenes, (v): v is string => typeof v === 'string' && SCENE_SET.has(v)),

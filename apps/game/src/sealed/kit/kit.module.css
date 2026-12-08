@@ -1,0 +1,310 @@
+.note {
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+/* TamgaToken: oxblood wax, a brass mark, a slow pulse. */
+.token {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(16 * var(--px));
+  height: calc(16 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+  border-radius: 50%;
+  background: var(--candle-800);
+  color: var(--candle-300);
+  box-shadow: inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--candle-900), inset var(--px) var(--px) 0 var(--candle-700);
+  animation: pulse 1600ms steps(2, end) infinite;
+}
+
+.token[data-size='sm'] {
+  width: calc(12 * var(--px));
+  height: calc(12 * var(--px));
+}
+
+.token[data-size='lg'] {
+  width: calc(28 * var(--px));
+  height: calc(28 * var(--px));
+}
+
+.token[data-state='reading'] {
+  background: var(--candle-600);
+  box-shadow: 0 0 0 var(--px) var(--candle-300);
+}
+
+.token[data-state='revealed'] {
+  border-radius: 0;
+  background: var(--ink-100);
+  color: var(--ink-900);
+  animation: none;
+}
+
+.tokenValue {
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+@keyframes pulse {
+  50% {
+    color: var(--candle-200);
+  }
+}
+
+/* LampReading */
+.lamp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+.lampGlow {
+  padding: var(--px) var(--s-3);
+  border: var(--edge) solid var(--candle-300);
+  background: var(--candle-200);
+  color: var(--ink-900);
+  box-shadow: 0 0 0 var(--px) var(--candle-500);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+
+/* UnsealCeremony */
+.ceremony {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: var(--edge) solid var(--candle-300);
+  background: var(--candle-900);
+  color: var(--candle-100);
+  text-align: center;
+}
+
+.ceremonyLabel {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.ceremonyStage {
+  display: grid;
+  place-items: center;
+  min-height: calc(20 * var(--px));
+}
+
+.bell {
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-style: italic;
+  animation: ring 140ms steps(2, end) 4;
+}
+
+@keyframes ring {
+  50% {
+    transform: translateX(var(--px));
+  }
+}
+
+/* Six frames of the wax cracking, drawn as a growing split through a seal. */
+.crackWax {
+  width: calc(20 * var(--px));
+  height: calc(20 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--candle-900), var(--candle-900)) center / var(--px) 0 no-repeat,
+    var(--candle-800);
+  animation: crack 600ms steps(6, end) forwards;
+}
+
+@keyframes crack {
+  to {
+    background-size: calc(2 * var(--px)) 100%, auto;
+    transform: scale(1.1);
+  }
+}
+
+.ceremonyValue {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  color: var(--candle-50);
+  letter-spacing: var(--px);
+}
+
+.stampRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+.stamp {
+  padding: var(--px) var(--s-3);
+  border: var(--edge) solid var(--state-verified);
+  color: var(--state-verified);
+  background: var(--ink-100);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  transform: rotate(-4deg);
+}
+
+.tx {
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+/* MoonWellDraw */
+.well {
+  margin: 0;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+/* SealedHand */
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.handItem {
+  display: grid;
+  justify-items: center;
+  gap: var(--px);
+  max-width: calc(48 * var(--px));
+  text-align: center;
+}
+
+.handLabel {
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1.3;
+}
+
+/* TableSeat */
+.seat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border: var(--edge) solid var(--candle-800);
+  background: var(--candle-900);
+}
+
+.seat[data-active] {
+  border-color: var(--candle-300);
+  box-shadow: 0 0 0 var(--px) var(--candle-500);
+}
+
+.seatText {
+  display: grid;
+  min-width: 0;
+}
+
+.seatName {
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  color: var(--candle-100);
+}
+
+.seatKind {
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+.turnMark {
+  position: absolute;
+  top: calc(-3 * var(--px));
+  left: 50%;
+  width: calc(4 * var(--px));
+  height: calc(3 * var(--px));
+  background: var(--candle-300);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* TurnBanner */
+.banner {
+  margin: 0;
+  padding: var(--px) var(--s-3);
+  border: var(--edge) solid var(--candle-700);
+  background: var(--candle-800);
+  color: var(--candle-100);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.banner[data-waiting] {
+  border-style: dashed;
+  color: var(--candle-200);
+}
+
+.dots::after {
+  content: '';
+  animation: dots 900ms steps(4, end) infinite;
+}
+
+@keyframes dots {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+/* UnderTheHood */
+.hood {
+  color: var(--glass-200);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1.4;
+}
+
+.hood summary {
+  cursor: pointer;
+  color: var(--glass-300);
+}
+
+.hood p {
+  margin: var(--px) 0;
+}
+
+.hoodTxs {
+  margin: 0;
+  padding-left: var(--s-6);
+}
+
+:root[data-motion='reduced'] .token,
+:root[data-motion='reduced'] .bell,
+:root[data-motion='reduced'] .crackWax,
+:root[data-motion='reduced'] .dots::after {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .token,
+  :root:not([data-motion='full']) .bell,
+  :root:not([data-motion='full']) .crackWax,
+  :root:not([data-motion='full']) .dots::after {
+    animation: none;
+  }
+}

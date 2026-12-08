@@ -174,8 +174,14 @@ export function validateScenes(scenes: readonly Scene[]): string[] {
       started.add(e.scene);
     }
     if (e.type === 'completeChapter' && e.chapter !== scene.chapter) problems.push(`${where}: completes another chapter`);
-    if (e.type === 'startSealedGame' && locations.get(scene.location)?.sealedGame !== e.game) {
-      problems.push(`${where}: ${e.game} is not played at ${scene.location}`);
+    if (e.type === 'startSealedGame') {
+      if (locations.get(scene.location)?.sealedGame !== e.game) problems.push(`${where}: ${e.game} is not played at ${scene.location}`);
+      if (e.then) {
+        const after = byId.get(e.then);
+        if (!after) problems.push(`${where}: plays unknown scene "${e.then}" after the game`);
+        else if (after.trigger.type !== 'follow') problems.push(`${where}: "${e.then}" after the game is not a follow scene`);
+        started.add(e.then);
+      }
     }
   };
 

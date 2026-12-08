@@ -30,6 +30,8 @@ export interface ModalProps {
   initialFocusRef?: RefObject<HTMLElement | null>;
   /** Widest the modal may get, in art pixels. */
   width?: number;
+  /** A fixed height in art pixels (the sealed boards fill the stage); the body scrolls inside it. */
+  height?: number;
 }
 
 /**
@@ -46,6 +48,7 @@ export function Modal({
   dismissible = true,
   initialFocusRef,
   width = 200,
+  height,
 }: ModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -111,13 +114,20 @@ export function Modal({
         tabIndex={-1}
         className={styles.dialog}
         data-variant={variant}
-        style={{ width: `min(calc(${width} * var(--px)), calc(100vw - 8 * var(--px)))` }}
+        style={{
+          width: `min(calc(${width} * var(--px)), calc(100vw - 8 * var(--px)))`,
+          ...(height === undefined
+            ? {}
+            : { height: `min(calc(${height} * var(--px)), calc(100dvh - 4 * var(--px)))`, gridTemplateRows: 'auto minmax(0, 1fr) auto' }),
+        }}
         onKeyDown={onKeyDown}
       >
         <header className={styles.title} id={titleId}>
           {title}
         </header>
-        <div className={styles.body}>{children}</div>
+        <div className={styles.body} style={height === undefined ? undefined : { overflow: 'auto' }}>
+          {children}
+        </div>
         {footer && <footer className={styles.footer}>{footer}</footer>}
       </div>
     </div>,

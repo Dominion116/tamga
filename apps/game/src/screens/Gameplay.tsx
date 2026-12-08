@@ -15,7 +15,8 @@ import { MAX_OIL } from '../state/player';
 import { setWrenX } from '../state/position';
 import { newProgress } from '../state/progress';
 import { getState, useStore } from '../state/store';
-import { arriveAt, inspect, talkTo } from '../state/storyActions';
+import { tableAt } from '../state/story';
+import { arriveAt, inspect, openTable, talkTo } from '../state/storyActions';
 import styles from './Gameplay.module.css';
 
 /** Play time is banked this often, and when the screen is left. */
@@ -27,7 +28,7 @@ const OIL_REFILL = 10;
 const OIL_RECOVERED = 30;
 const TOAST_MS = 3000;
 
-/** What Wren's interact does in each kind of zone. The sealed boards arrive in Phase 7. */
+/** What Wren's interact does in each kind of zone. */
 function answer(zone: Zone): void {
   switch (zone.kind) {
     case 'talk': {
@@ -40,9 +41,13 @@ function answer(zone: Zone): void {
     case 'inspect':
       inspect(`prop:${zone.id}`);
       break;
-    case 'table':
-      toast.show({ title: zone.name, body: 'The sealed table opens in Phase 7.', duration: TOAST_MS });
+    case 'table': {
+      const progress = getState().progress.current;
+      const table = progress ? tableAt(progress, progress.currentLocation) : null;
+      if (table) openTable(table.game, table.then);
+      else toast.show({ title: zone.name, body: 'The table is quiet. Nobody has set a game here yet.', duration: TOAST_MS });
       break;
+    }
     case 'rest':
       rest();
       toast.show({ tone: 'success', title: 'Wren rests', body: 'Nerve and lamp oil restored.', duration: TOAST_MS });

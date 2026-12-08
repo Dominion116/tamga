@@ -43,8 +43,8 @@ export const ITEMS: readonly Item[] = [
     id: 'market-chips',
     chapter: 'ch1',
     name: 'Market chips',
-    description: 'Wooden chips from the Night Market. One buys a spark at the great lantern.',
-    note: 'Legal tender at exactly one lantern. Noted.',
+    description: 'Wooden chips from the Night Market, from before the Decree. Tuck swears they will be worth something again.',
+    note: 'Legal tender at no lanterns whatsoever. Yet. Noted.',
     icon: 'chips',
     category: 'tool',
     stackable: true,
@@ -68,5 +68,27 @@ export const ITEMS: readonly Item[] = [
     icon: 'chestnuts',
     category: 'tool',
     stackable: true,
+  },
+
+  // Chapter II
+  {
+    id: 'press-crate',
+    chapter: 'ch2',
+    name: 'Tamsin’s press',
+    description: 'Tamsin’s tamga press, taken apart into pieces small enough to hide in a crate of anything.',
+    note: 'Evidence, says the Bureau. A workshop, says the courier. Weight: considerable. Noted.',
+    icon: 'crate',
+    category: 'key',
+    stackable: false,
+  },
+  {
+    id: 'wrong-coin',
+    chapter: 'ch2',
+    name: 'The wrong coin',
+    description: 'Wren’s pay at the Fish Market. It looks like a crown and rings like a spoon.',
+    note: 'Counterfeit. Struck at least twenty-five winters ago, by a very good hand. Noted, for later.',
+    icon: 'coin',
+    category: 'tool',
+    stackable: false,
   },
 ];

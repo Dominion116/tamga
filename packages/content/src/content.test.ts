@@ -27,9 +27,10 @@ describe('content', () => {
     expect(hubFor('ch4').id).toBe('spire-moon-well');
   });
 
-  it('tells the Prologue in three scenes and Chapter I in six', () => {
+  it('tells the Prologue in three scenes, Chapter I in seven and Chapter II in seven', () => {
     expect(SCENES.filter((s) => s.chapter === 'prologue').map((s) => s.id)).toEqual(chapterFor('prologue').scenes);
-    expect(SCENES.filter((s) => s.chapter === 'ch1')).toHaveLength(6);
+    expect(SCENES.filter((s) => s.chapter === 'ch1')).toHaveLength(7);
+    expect(SCENES.filter((s) => s.chapter === 'ch2')).toHaveLength(7);
   });
 
   it('catches a broken dialogue graph', () => {
