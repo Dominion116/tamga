@@ -158,14 +158,19 @@ export function paginate(text: string, perPage = 120): string[] {
 export function tableAt(progress: Progress, location: LocationId): { game: GameId; then: SceneId | null } | null {
   const game = locationFor(location)?.sealedGame;
   if (!game) return null;
+  // The latest scene that sat Wren down here; a follow scene not yet played wins (the Gift Ring's
+  // morning sitting comes after its evening one).
+  let found: { game: GameId; then: SceneId | null } | null = null;
   for (const scene of SCENES) {
     if (!progress.seenScenes.includes(scene.id)) continue;
     for (const node of Object.values(scene.nodes)) {
       const start = node.effects?.find((e) => e.type === 'startSealedGame' && e.game === game);
-      if (start?.type === 'startSealedGame') return { game, then: start.then ?? null };
+      if (start?.type !== 'startSealedGame') continue;
+      const then = start.then ?? null;
+      if (!found || !found.then || progress.seenScenes.includes(found.then) || (then && !progress.seenScenes.includes(then))) found = { game, then };
     }
   }
-  return null;
+  return found;
 }
 
 /** A node ends its scene when it leads nowhere. */

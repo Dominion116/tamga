@@ -1,0 +1,172 @@
+/* The ending: Vitrea with every window curtained, the motto, and Ledger's last line. */
+
+.ending {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--glass-950);
+}
+
+/* Two curtains drawn in from the sides over the night, warm cloth with candlelight behind. */
+.curtains {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--candle-800) 0 50%, transparent 50%) left / 0% 100% no-repeat,
+    linear-gradient(270deg, var(--candle-800) 0 50%, transparent 50%) right / 0% 100% no-repeat;
+  opacity: 0.55;
+  transition: background-size 1800ms steps(12, end);
+  pointer-events: none;
+}
+
+.curtains[data-drawn] {
+  background-size:
+    28% 100%,
+    28% 100%;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: var(--s-8);
+  overflow-y: auto;
+  text-align: center;
+}
+
+.line {
+  margin: 0;
+  color: var(--candle-100);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  text-shadow: 0 var(--px) 0 var(--ink-950);
+}
+
+.motto {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: var(--edge) solid var(--candle-500);
+  background: var(--ink-900);
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-title);
+  letter-spacing: var(--px);
+}
+
+.last {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  color: var(--candle-50);
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+}
+
+.achievements {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievement {
+  display: grid;
+  gap: var(--px);
+  max-width: calc(140 * var(--px));
+  padding: var(--s-2) var(--s-3);
+  border: var(--edge) solid var(--state-verified);
+  background: var(--ink-900);
+  color: var(--candle-100);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+
+.badge {
+  color: var(--state-verified);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+.roll {
+  display: grid;
+  gap: var(--s-2);
+  max-height: calc(70 * var(--px));
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 20%, black 80%, transparent);
+}
+
+.roll > * {
+  animation: roll 18s linear infinite;
+}
+
+@keyframes roll {
+  from {
+    transform: translateY(calc(70 * var(--px)));
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.heading {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.credit {
+  margin: 0;
+  color: var(--candle-100);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+.skip {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-4);
+}
+
+:root[data-motion='reduced'] .roll > * {
+  animation: none;
+}
+
+:root[data-motion='reduced'] .roll {
+  max-height: none;
+  mask-image: none;
+}
+
+:root[data-motion='reduced'] .curtains {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .roll > * {
+    animation: none;
+  }
+
+  :root:not([data-motion='full']) .roll {
+    max-height: none;
+    mask-image: none;
+  }
+
+  :root:not([data-motion='full']) .curtains {
+    transition: none;
+  }
+}

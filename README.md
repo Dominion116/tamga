@@ -4,10 +4,11 @@ A five-chapter pixel-art story game set in a city made of glass, where everythin
 except what a courier seals. Every hidden thing in the game (NPC secrets, hidden choices, sealed
 bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the developers can peek.
 
-> Status: early development. Phases 1–7 of 12 are done: the pixel design system, the app shell and
+> Status: early development. Phases 1–8 of 12 are done: the pixel design system, the app shell and
 > menus, Chapter Select with progression, the World Map, the gameplay viewport with its HUD and
-> pause menu, dialogue, the satchel and the Codex, and the first two sealed games (the Long Wick
-> and the Tidegate) on a mock engine, with the Prologue and Chapters I–II playable end to end.
+> pause menu, dialogue, the satchel and the Codex, and all seven sealed games on a mock engine,
+> with the whole story playable from New Game to the Midwinter ending. A Playwright smoke test
+> lives in `e2e/` (`npm install` and `npm test` there).
 > The full plan is in [`PRD.md`](PRD.md).
 
 ## Stack

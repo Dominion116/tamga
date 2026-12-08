@@ -700,10 +700,10 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** Chapters I and II can be played end to end on the MockEngine, and each reveal shows the full ceremony.
 
 ### Phase 8: Chapter III–V boards on the MockEngine (~6 h)
-- [ ] `GranaryBoard` and `LanternVoteBoard`, plus Chapter III's scenes.
-- [ ] `LanternfallBoard` (top-down grid), `AppraisalBoard` (the mirror table), plus Chapter IV's scenes and the archive cutscene.
-- [ ] `GiftRingBoard`, the courier-route delivery loop, Chapter V's scenes, the "Open the last seal" refusal (mocked), the ending and the Never Peeked achievement.
-- [ ] Playwright smoke test (§12) and the responsive pass at every form factor (§5.15).
+- [x] `GranaryBoard` and `LanternVoteBoard`, plus Chapter III's scenes.
+- [x] `LanternfallBoard` (top-down grid), `AppraisalBoard` (the mirror table), plus Chapter IV's scenes and the archive cutscene.
+- [x] `GiftRingBoard`, the courier-route delivery loop, Chapter V's scenes, the "Open the last seal" refusal (mocked), the ending and the Never Peeked achievement.
+- [ ] Playwright smoke test (§12) and the responsive pass at every form factor (§5.15). *The test is written (`e2e/`), and not yet run; the responsive pass needs the visual check on a real device.*
 - **Exit:** the whole game can be played on the MockEngine from New Game to the curtains ending, on desktop and phone landscape. **UI complete.**
 
 ### Phase 9: API and MongoDB Atlas (~4 h)

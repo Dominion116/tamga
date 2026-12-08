@@ -229,3 +229,262 @@
     animation: none;
   }
 }
+
+.seatLabel {
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+/* Granary Nights: the glass granary, opaque once sealed; its light is the morning's band. */
+
+.granary {
+  flex: none;
+  width: calc(36 * var(--px));
+  height: calc(44 * var(--px));
+  border: calc(2 * var(--px)) solid var(--ink-800);
+  border-top-width: calc(8 * var(--px));
+  background: linear-gradient(0deg, var(--candle-500) 0 70%, var(--ink-900) 70%);
+  box-shadow: var(--drop);
+}
+
+.granary[data-band='low'] {
+  background: linear-gradient(0deg, var(--candle-700) 0 40%, var(--ink-900) 40%);
+}
+
+.granary[data-band='critical'] {
+  background: linear-gradient(0deg, var(--state-danger) 0 15%, var(--ink-900) 15%);
+}
+
+.bells {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bell {
+  min-width: calc(22 * var(--px));
+  padding: var(--px) var(--s-1);
+  border: var(--edge) solid var(--candle-700);
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  text-align: center;
+}
+
+.bell[data-band='plenty'] {
+  border-color: var(--candle-300);
+}
+
+.bell[data-band='critical'],
+.bell[data-starved] {
+  border-color: var(--state-danger);
+}
+
+/* The Lantern Vote: the count, as tally marks on the barn door. */
+
+.barnDoor {
+  display: grid;
+  place-items: center;
+  min-height: calc(28 * var(--px));
+  border: calc(2 * var(--px)) solid var(--ink-800);
+  background: repeating-linear-gradient(90deg, var(--candle-900) 0 calc(11 * var(--px)), var(--ink-800) calc(11 * var(--px)) calc(12 * var(--px)));
+}
+
+.tally {
+  display: flex;
+  gap: var(--s-4);
+  color: var(--candle-100);
+  font-family: var(--font-label);
+  font-size: calc(14 * var(--px));
+  letter-spacing: calc(2 * var(--px));
+}
+
+/* The fifth mark strikes through the other four. */
+.tallyGroup[data-five] {
+  text-decoration: line-through;
+  text-decoration-thickness: calc(2 * var(--px));
+}
+
+/* Lanternfall: the one top-down board. */
+
+.fall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  align-items: flex-start;
+}
+
+.floor {
+  display: grid;
+  grid-template-columns: repeat(12, calc(8 * var(--px)));
+  grid-template-rows: repeat(12, calc(8 * var(--px)));
+  gap: var(--px);
+  padding: var(--px);
+  border: var(--edge) solid var(--glass-300);
+  background: var(--glass-800);
+}
+
+.tile {
+  background: var(--glass-900);
+}
+
+.tile[data-route] {
+  background: var(--glass-700);
+}
+
+.tile[data-sighted] {
+  box-shadow: inset 0 0 0 var(--px) var(--state-danger);
+}
+
+.tile[data-stairs] {
+  background: var(--candle-700);
+}
+
+.tile[data-warden] {
+  background: var(--glass-100);
+}
+
+.tile[data-warden='pell'] {
+  background: var(--glass-300);
+}
+
+.tile[data-reading='warm'] {
+  background: var(--state-danger);
+}
+
+.tile[data-reading='cold'] {
+  background: var(--glass-400);
+}
+
+/* Her own place, by her own lamp: a coal in the glass. */
+.tile[data-wren] {
+  background: var(--candle-300);
+  box-shadow: 0 0 calc(4 * var(--px)) var(--candle-400);
+}
+
+.fallSide {
+  display: grid;
+  flex: 1;
+  gap: var(--s-2);
+  min-width: calc(110 * var(--px));
+}
+
+.dpad {
+  display: grid;
+  grid-template-areas: '. up .' 'left down right';
+  justify-content: start;
+  gap: var(--px);
+}
+
+.dpad > [data-dir='up'] {
+  grid-area: up;
+}
+
+.dpad > [data-dir='left'] {
+  grid-area: left;
+}
+
+.dpad > [data-dir='down'] {
+  grid-area: down;
+}
+
+.dpad > [data-dir='right'] {
+  grid-area: right;
+}
+
+.readings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--glass-100);
+  font-family: var(--font-body);
+  font-size: calc(6 * var(--px));
+  line-height: 1.4;
+}
+
+/* The Appraisal: a mirror table. */
+
+.mirror {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.mirrorSide {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+}
+
+.mirrorGlass {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border: var(--edge) solid var(--glass-200);
+  background: linear-gradient(135deg, var(--glass-500), var(--glass-800));
+}
+
+/* Reflections of a seal are drawn blank: mirrors reflect everything glass, never wax. */
+.reflection {
+  width: calc(12 * var(--px));
+  height: calc(12 * var(--px));
+  border: var(--px) dashed var(--glass-200);
+}
+
+/* The Gift Ring: eight seats round the Midwinter tree. */
+
+.ring {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2);
+  border: var(--edge) solid var(--candle-600);
+  background: radial-gradient(circle, var(--candle-800), var(--ink-900));
+  list-style: none;
+}
+
+.ringSeat {
+  display: grid;
+  justify-items: center;
+  gap: var(--px);
+  text-align: center;
+}
+
+.ringSeat[data-open] .seatLabel {
+  color: var(--candle-100);
+}
+
+/* Lanternfall's tiles never rely on colour alone (PRD §5.16): each state has a mark too. */
+.tile {
+  display: grid;
+  place-items: center;
+  color: var(--ink-950);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1;
+}
+
+.tile[data-stairs]::after {
+  content: '^';
+}
+
+.tile[data-warden]::after {
+  content: 'W';
+}
+
+.tile[data-warden='pell']::after {
+  content: 'P';
+}
+
+.tile[data-warden][data-reading='warm']::after {
+  content: '!';
+}
+
+.tile[data-wren]::after {
+  content: '*';
+}

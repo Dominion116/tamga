@@ -194,8 +194,8 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
             Next Chapter
           </PixelButton>
         ) : !next ? (
-          <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('credits')}>
-            Credits
+          <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('ending')}>
+            Midwinter morning
           </PixelButton>
         ) : null}
       </footer>

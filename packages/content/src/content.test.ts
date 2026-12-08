@@ -31,6 +31,9 @@ describe('content', () => {
     expect(SCENES.filter((s) => s.chapter === 'prologue').map((s) => s.id)).toEqual(chapterFor('prologue').scenes);
     expect(SCENES.filter((s) => s.chapter === 'ch1')).toHaveLength(7);
     expect(SCENES.filter((s) => s.chapter === 'ch2')).toHaveLength(7);
+    expect(SCENES.filter((s) => s.chapter === 'ch3')).toHaveLength(7);
+    expect(SCENES.filter((s) => s.chapter === 'ch4')).toHaveLength(7);
+    expect(SCENES.filter((s) => s.chapter === 'ch5')).toHaveLength(8);
   });
 
   it('catches a broken dialogue graph', () => {

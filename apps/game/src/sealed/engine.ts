@@ -25,8 +25,8 @@ export type SeatKind = 'player' | 'npc' | 'friend';
 export interface Seat {
   name: string;
   kind: SeatKind;
-  /** Whose portrait sits in the seat. */
-  npc: NpcId;
+  /** Whose portrait sits in the seat; a household without a face shows its wax mark. */
+  npc?: NpcId;
 }
 
 /** One transaction, for the Proof Card and Under the Hood. */
@@ -106,12 +106,176 @@ export type TidegateAction =
   /** The inspection: the crate answers one question, honest or not. */
   | { type: 'ask' };
 
+// ── Granary Nights (Chapter III) ─────────────────────────────────────────────
+
+export type StockBand = 'plenty' | 'low' | 'critical';
+
+export interface GranaryMorning {
+  survived: boolean;
+  band: StockBand;
+}
+
+export interface GranaryState extends TableCommon {
+  night: number;
+  nights: number;
+  phase: 'take' | 'night' | 'done';
+  /** Seats that have sealed tonight's take. */
+  sealedTonight: readonly number[];
+  /** Each morning's bell: the one bit and the rough band, nothing more. */
+  mornings: readonly GranaryMorning[];
+  /** Wren's own household: fed on every night so far (she knows what she took). */
+  hungryNights: number;
+  result: 'won' | 'starved' | 'hungry' | null;
+  drawBlock: number;
+}
+
+export type GranaryAction =
+  | { type: 'take'; sacks: number }
+  /** The households' turn: each NPC seals its take. */
+  | { type: 'households' }
+  /** Dawn: the bell. */
+  | { type: 'morning' };
+
+/** What talking households round changed: each is a public flag set in dialogue (PRD §8). */
+export interface GranaryInfluence {
+  tollers: boolean;
+  fenn: boolean;
+  ames: boolean;
+}
+
+// ── The Lantern Vote (Chapter III) ───────────────────────────────────────────
+
+export interface LanternVoteState extends TableCommon {
+  phase: 'ballot' | 'casting' | 'counting' | 'done';
+  /** Seats that have cast; what they cast is never shown. */
+  cast: readonly number[];
+  /** Unsealed at the end: the count only. */
+  yes: number | null;
+  needed: number;
+  result: 'passed' | 'failed' | null;
+}
+
+export type LanternVoteAction = { type: 'ballot'; yes: boolean } | { type: 'villager'; seat: number } | { type: 'count' };
+
+// ── Lanternfall (Chapter IV) ─────────────────────────────────────────────────
+
+export const GRID = 12;
+export type Dir = 'up' | 'down' | 'left' | 'right';
+export type Tile = { x: number; y: number };
+
+export interface Warden {
+  name: string;
+  /** Where the warden stands now: patrols are public. */
+  at: Tile;
+  /** The warden's route, a loop of tiles. */
+  route: readonly Tile[];
+  step: number;
+  /** Lit this turn: the lantern answers warm or cold. */
+  lit: boolean;
+  reading: 'warm' | 'cold' | null;
+  /** Inspector Pell, who on the third floor lowers his lantern. */
+  pell: boolean;
+}
+
+export interface LanternfallState extends TableCommon {
+  floor: number;
+  floors: number;
+  turn: number;
+  wardens: readonly Warden[];
+  start: Tile;
+  stairs: Tile;
+  /** The lens's last sighting: which quarter she was in (0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right). */
+  sighting: { turn: number; quadrant: number } | null;
+  /** A public bit each turn: caught or not. */
+  caught: boolean;
+  captures: number;
+  /** Set once the Pell on the third floor has let her by. */
+  pellPassed: boolean;
+  phase: 'move' | 'done';
+  result: 'won' | null;
+}
+
+export type LanternfallAction = { type: 'move'; dir: Dir };
+
+// ── The Appraisal (Chapter IV) ───────────────────────────────────────────────
+
+export type AppraisalMove = 'trade' | 'refuse' | 'blind';
+export type SilasMove = 'offer' | 'hold' | 'blind';
+
+export interface AppraisalState extends TableCommon {
+  round: number;
+  rounds: number;
+  phase: 'silas' | 'wren' | 'reveal' | 'done';
+  /** Silas's action each round: one public bit of his sealed policy. */
+  silas: readonly SilasMove[];
+  wren: readonly AppraisalMove[];
+  /** Whether the cards changed hands each round. */
+  swapped: readonly boolean[];
+  /** Unsealed together at the end. */
+  cards: { wren: number; silas: number } | null;
+  result: 'won' | 'lost' | 'tied' | null;
+  drawBlock: number;
+}
+
+export type AppraisalAction = { type: 'silas' } | { type: 'wren'; move: AppraisalMove } | { type: 'unseal' };
+
+// ── The Gift Ring (Chapter V) ────────────────────────────────────────────────
+
+export interface GiftRingLink {
+  giver: number;
+  receiver: number;
+}
+
+export interface GiftRingState extends TableCommon {
+  phase: 'forming' | 'gifts' | 'night' | 'guess' | 'unsealing' | 'done';
+  /** The ring forms over a few transactions: how many are done. */
+  batches: number;
+  batchesNeeded: number;
+  /** Seats whose gift is sealed. */
+  gifted: readonly number[];
+  /** Seats whose guess is sealed. */
+  guessed: readonly number[];
+  /** Unsealed in the morning, link by link around the tree. */
+  links: readonly GiftRingLink[];
+  /** Unsealed with the links: who each seat guessed. */
+  guesses: readonly (number | null)[];
+  scores: readonly number[] | null;
+}
+
+export type GiftRingAction =
+  | { type: 'form' }
+  | { type: 'gift'; amount: number }
+  /** The other seats' gifts, drawn and sealed. */
+  | { type: 'others' }
+  | { type: 'morning' }
+  | { type: 'guess'; seat: number }
+  | { type: 'unsealLink' }
+  | { type: 'score' };
+
 // ── The engine ───────────────────────────────────────────────────────────────
 
-/** Each game's open parameters, actions, private reads and public state. Phase 8 adds the rest. */
+/** Each game's open parameters, actions, private reads and public state. */
 export interface GameSpecs {
   longWick: { open: { seats: readonly Seat[] }; action: LongWickAction; own: 'wickBand'; state: LongWickState };
   tidegate: { open: { seats: readonly Seat[] }; action: TidegateAction; own: 'crate'; state: TidegateState };
+  granary: { open: { seats: readonly Seat[]; influence: GranaryInfluence }; action: GranaryAction; own: 'pantry'; state: GranaryState };
+  /** trust: the chapter's public trust score, 0–16 (PRD §8). */
+  lanternVote: { open: { seats: readonly Seat[]; trust: number }; action: LanternVoteAction; own: 'ballot'; state: LanternVoteState };
+  lanternfall: { open: { seats: readonly Seat[] }; action: LanternfallAction; own: 'position'; state: LanternfallState };
+  /** Wren is granted Silas's card; her own is never granted to her, and asking is refused. */
+  appraisal: { open: { seats: readonly Seat[] }; action: AppraisalAction; own: 'theirCard' | 'ownCard'; state: AppraisalState };
+  giftRing: { open: { seats: readonly Seat[] }; action: GiftRingAction; own: 'receiver' | 'gift'; state: GiftRingState };
+}
+
+/**
+ * A read the seal was never addressed to: the relayer refuses, because nobody granted it
+ * (PRD §5.11, the fifth seal and the Appraisal's own card).
+ */
+export class NotGranted extends Error {
+  constructor() {
+    super('This seal is not addressed to you.');
+    this.name = 'NotGranted';
+  }
 }
 
 export type EngineGame = keyof GameSpecs & GameId;

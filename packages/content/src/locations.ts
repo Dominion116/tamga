@@ -252,7 +252,7 @@ export const LOCATIONS: readonly Location[] = [
     blurb: 'Full of townsfolk. The Gift Ring forms at the Moon Well.',
     mapPos: { x: 338, y: 204 },
     discoveredBy: { type: 'chapterStarted' },
-    objectives: ['ch5-gift-ring'],
+    objectives: [],
     collectibles: [],
   },
   {
@@ -306,8 +306,9 @@ export const LOCATIONS: readonly Location[] = [
     name: 'Midwinter Square',
     blurb: 'Midwinter morning. The Ring is unsealed, one link at a time.',
     mapPos: { x: 262, y: 236 },
-    discoveredBy: { type: 'objective', objective: 'ch5-last-seal' },
-    objectives: ['ch5-midwinter-morning'],
+    // The ring forms here on the evening, and unseals here in the morning (two sittings).
+    discoveredBy: { type: 'chapterStarted' },
+    objectives: ['ch5-gift-ring', 'ch5-midwinter-morning'],
     collectibles: [],
     sealedGame: 'giftRing',
   },

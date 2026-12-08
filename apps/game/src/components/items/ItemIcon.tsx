@@ -21,7 +21,7 @@ const COLORS: Record<string, string> = {
   P: 'var(--ink-200)',
 };
 
-export type IconId = IconName | 'lantern';
+export type IconId = IconName;
 
 const MAPS: Record<IconId, readonly string[]> = {
   ring: [
@@ -196,6 +196,38 @@ const MAPS: Record<IconId, readonly string[]> = {
     '..kgGgggk..',
     '..kkkkkkk..',
     '...kkkkk...',
+  ],
+  keys: [
+    '..kkk.......',
+    '.kbBbk......',
+    '.kb.bk......',
+    '.kbBbk......',
+    '..kbkkkkkkk.',
+    '...kbbbbbbbk',
+    '....kkkkbkbk',
+    '........k.k.',
+  ],
+  gift: [
+    '....kk.kk...',
+    '...kbbkbbk..',
+    '..kkkkkkkkk.',
+    '..kCcCbCcCk.',
+    '..kkkkbkkkk.',
+    '..kcCcbcCck.',
+    '..kCcCbCcCk.',
+    '..kcCcbcCck.',
+    '..kkkkkkkkk.',
+  ],
+  die: [
+    '.kkkkkkkk.',
+    'kpPpppppPk',
+    'kpkppppkpk',
+    'kpppppppPk',
+    'kppppkpppk',
+    'kpppppppPk',
+    'kpkppppkpk',
+    'kPPPPPPPPk',
+    '.kkkkkkkk.',
   ],
 };
 

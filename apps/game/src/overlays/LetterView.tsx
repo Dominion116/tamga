@@ -1,13 +1,17 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { CHAPTERS } from '@tamga/content';
 import type { OverlayProps } from '../app/OverlayStack';
 import { WaxSeal } from '../components/chapters/WaxSeal';
 import { Modal, PixelButton } from '../components/ui';
+import { NotGranted, STAGE_WORDS } from '../sealed/engine';
+import { askLastSeal } from '../sealed/letter';
 import { useStore } from '../state/store';
+import { notePeeked } from '../state/storyActions';
 import styles from './Satchel.module.css';
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V'] as const;
 const NONE: readonly number[] = [];
+const NO_OBJECTIVES: readonly string[] = [];
 
 /**
  * Tamsin's letter (PRD §5.8, story bible §6): five seals of oxblood wax. A seal opened for Wren
@@ -17,6 +21,22 @@ const NONE: readonly number[] = [];
 export function LetterView({ onClose }: OverlayProps) {
   const opened = useStore((s) => s.progress.current?.letterSealsOpened ?? NONE);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const chapter = useStore((s) => s.progress.current?.currentChapter);
+  const done = useStore((s) => s.progress.current?.completedObjectives ?? NO_OBJECTIVES);
+  const [asking, setAsking] = useState<'idle' | 'asking' | 'refused'>('idle');
+  // Chapter V, four seals open, the letter not yet delivered: the game offers the choice.
+  const canTry = chapter === 'ch5' && [1, 2, 3, 4].every((n) => opened.includes(n)) && !done.includes('ch5-last-seal');
+
+  const tryLast = async () => {
+    setAsking('asking');
+    notePeeked();
+    try {
+      await askLastSeal();
+    } catch (error) {
+      if (!(error instanceof NotGranted)) throw error;
+    }
+    setAsking('refused');
+  };
   const seals = CHAPTERS.flatMap((c) => (c.letterSeal ? [{ ...c.letterSeal, chapter: c.title }] : [])).sort((a, b) => a.index - b.index);
 
   return (
@@ -46,7 +66,21 @@ export function LetterView({ onClose }: OverlayProps) {
                   {open ? (
                     <blockquote className={styles.fragment}>{seal.fragment}</blockquote>
                   ) : seal.fragment === null ? (
-                    <p className={styles.shut}>Not yours to open. It is for him.</p>
+                    <>
+                      <p className={styles.shut}>Not yours to open. It is for him.</p>
+                      {asking === 'asking' && <p className={styles.shut}>{STAGE_WORDS.unsealing}</p>}
+                      {asking === 'refused' && (
+                        <p className={styles.refused} role="status">
+                          This seal is not addressed to you.
+                          <span className={styles.who}>Ledger: “It never was. You knew that.”</span>
+                        </p>
+                      )}
+                      {canTry && asking === 'idle' && (
+                        <PixelButton variant="glass" size="sm" onClick={() => void tryLast()}>
+                          Open the last seal
+                        </PixelButton>
+                      )}
+                    </>
                   ) : (
                     <p className={styles.shut}>Sealed.</p>
                   )}
