@@ -7,8 +7,8 @@ import type { Address } from '../store/types.js';
 
 /*
  * POST /faucet/drip, "Top up your purse" (PRD §10.4): Sepolia ETH for gas, to an address the user
- * signed in with. At most once a day per user and per address, under a global daily cap. The Wax
- * mint is stubbed until the Wax contract exists (Phase 11).
+ * signed in with. At most once a day per user and per address, under a global daily cap. With a Wax
+ * contract configured, it also mints the day's 5 sealed Wax (the contract keeps its own daily limit).
  */
 
 export const DAY_MS = 24 * 3600_000;
@@ -66,12 +66,22 @@ export const faucetRoutes =
           throw new HttpError(502, 'faucet_send_failed', 'The faucet could not reach Sepolia. Try again in a minute.');
         }
         await store.settleDrip(claim.id, txHash);
+        // The ETH has gone: a Wax mint that fails is reported, never undone or retried here.
+        let wax: { minted: boolean; txHash?: string; note?: string } = { minted: false, note: 'Wax is not minted by this faucet.' };
+        if (faucet.mintWax) {
+          try {
+            wax = { minted: true, txHash: await faucet.mintWax(to) };
+          } catch (error) {
+            request.log.error(error);
+            wax = { minted: false, note: 'The Wax could not be minted this time.' };
+          }
+        }
         return {
           address: to,
           amountWei: amount.toString(),
           txHash,
           nextAt: new Date(at.getTime() + DAY_MS).toISOString(),
-          wax: { minted: false, note: 'Wax arrives with the Wax contract (Phase 11).' },
+          wax,
         };
       } finally {
         keys.forEach((k) => inFlight.delete(k));

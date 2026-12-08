@@ -40,6 +40,12 @@ const schema = z.object({
     .string()
     .regex(/^0x[0-9a-fA-F]{64}$/, 'must be a 0x-prefixed 32-byte hex key')
     .optional(),
+  /** The Wax contract (Phase 11). With the faucet on, each drip also mints 5 sealed Wax; the faucet's
+   *  address must be the contract's minter (WAX_MINTER at deploy, or Wax.setMinter). */
+  WAX_ADDRESS: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{40}$/, 'must be a 0x-prefixed 20-byte address')
+    .optional(),
   /** Privy (PRD §11.1). Without both, /auth/privy and /auth/upgrade answer 503 and guests still play. */
   PRIVY_APP_ID: z.string().min(1).optional(),
   PRIVY_APP_SECRET: z.string().min(1).optional(),

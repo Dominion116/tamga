@@ -16,7 +16,7 @@ bids and votes) is encrypted with **Zama FHEVM** on Sepolia, so not even the dev
 
 - **Game client** — Vite, React 19 and TypeScript; Phaser for gameplay (from Phase 5); viem, Privy
   (`@privy-io/react-auth`, loaded only on sign-in) and the Zama SDK (`@zama-fhe/sdk`, loaded on the first seal).
-- **Contracts** — Solidity on Zama FHEVM, Hardhat (Phase 11).
+- **Contracts** — Solidity 0.8.27 on Zama FHEVM (`@fhevm/solidity` 0.11), OpenZeppelin's confidential ERC-7984, Hardhat.
 - **API** — Node.js, Fastify and MongoDB Atlas (Phase 9).
 - **Hosting** — Vercel.
 
@@ -27,8 +27,8 @@ apps/game          the game client (Vite + React)
 apps/api           backend API (Phase 9)
 packages/shared    shared TypeScript types, ABIs, addresses
 packages/content   story data: chapters, scenes, dialogue, items
-packages/contracts Solidity contracts (Phase 11)
-docs/              asset licences and, later, architecture notes
+packages/contracts Solidity contracts: Wax and the six sealed games
+docs/              contracts, HCU measurements, transactions, asset licences
 ```
 
 ## Running it
@@ -42,6 +42,19 @@ npm test                       # content checks (schemas and cross-references)
 
 Requires Node `^20.19.0 || >=22.12.0`. Open `/#dev` for the design-system page, which shows every UI
 primitive in every state at 2×–6× scale.
+
+## Contracts
+
+`packages/contracts` is its own package (outside the npm workspaces). See [docs/contracts.md](docs/contracts.md).
+
+```sh
+cd packages/contracts
+npm install
+npx hardhat test        # every game on the FHEVM mock; writes docs/contracts-hcu.md
+npm run coverage
+```
+
+Tests: 32 passing on the FHEVM mock. Coverage (`npm run coverage`, 2026-12-08): **98.6% statements, 92.1% branches, 96.1% functions, 99.1% lines**. Under coverage the Gift Ring invariant runs 20 seeds instead of 200, and the scripted-rounds dry run is skipped (instrumentation makes FHE transactions about 4× slower).
 
 ## Deployment (Vercel)
 

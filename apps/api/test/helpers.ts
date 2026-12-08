@@ -27,7 +27,9 @@ export interface TestApi {
   store: MemoryStore;
   sent: { to: Address; amountWei: bigint }[];
   clock: { now: Date; advance(ms: number): void };
-  faucet: { balance: bigint; failNext: boolean };
+  faucet: { balance: bigint; failNext: boolean; failWax: boolean };
+  /** Addresses the fake Wax contract minted to (only with `options.wax`). */
+  waxMinted: Address[];
   config: Config;
 }
 
@@ -35,7 +37,7 @@ export const fakePrivy: Privy = {
   verify: async (accessToken) => (accessToken.startsWith('privy:') ? accessToken.slice('privy:'.length) : null),
 };
 
-export async function testApi(env: Record<string, string> = {}, options: { faucet?: boolean; privy?: boolean } = {}): Promise<TestApi> {
+export async function testApi(env: Record<string, string> = {}, options: { faucet?: boolean; privy?: boolean; wax?: boolean } = {}): Promise<TestApi> {
   const config = loadConfig({
     NODE_ENV: 'test',
     MONGODB_URI: 'mongodb://localhost:27017',
@@ -45,7 +47,8 @@ export async function testApi(env: Record<string, string> = {}, options: { fauce
   });
   const store = new MemoryStore();
   const sent: TestApi['sent'] = [];
-  const faucetState = { balance: 10n ** 18n, failNext: false };
+  const faucetState = { balance: 10n ** 18n, failNext: false, failWax: false };
+  const waxMinted: Address[] = [];
   const chain: Chain = {
     verifySignature,
     faucet:
@@ -63,6 +66,15 @@ export async function testApi(env: Record<string, string> = {}, options: { fauce
               sent.push({ to, amountWei });
               return `0x${sent.length.toString(16).padStart(64, '0')}`;
             },
+            ...(options.wax
+              ? {
+                  mintWax: async (to: Address) => {
+                    if (faucetState.failWax) throw new Error('Wax reverted');
+                    waxMinted.push(to);
+                    return `0x${'a'.repeat(64)}` as const;
+                  },
+                }
+              : {}),
           },
   };
   const clock = {
@@ -74,7 +86,7 @@ export async function testApi(env: Record<string, string> = {}, options: { fauce
   const privy = options.privy === false ? null : fakePrivy;
   const app = await buildApp({ config, store, chain, privy, now: () => clock.now });
   await app.ready();
-  return { app, store, sent, clock, faucet: faucetState, config };
+  return { app, store, sent, clock, faucet: faucetState, config, waxMinted };
 }
 
 /** Signs in a guest with a test key the way the game will: nonce, sign, verify. */

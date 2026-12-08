@@ -260,6 +260,22 @@ describe('faucet', () => {
     expect(api.sent).toHaveLength(0);
   });
 
+  it('mints the day’s Wax with the ETH, and keeps the drip if the mint fails', async () => {
+    api = await testApi({}, { wax: true });
+    const alice = await signIn(api, KEYS.alice);
+    const first = await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(alice.token), payload: {} });
+    expect(first.statusCode).toBe(200);
+    expect(first.json()).toMatchObject({ wax: { minted: true, txHash: `0x${'a'.repeat(64)}` } });
+    expect(api.waxMinted).toEqual([alice.address]);
+
+    api.faucet.failWax = true;
+    const bob = await signIn(api, KEYS.bob);
+    const second = await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(bob.token), payload: {} });
+    expect(second.statusCode).toBe(200);
+    expect(second.json()).toMatchObject({ wax: { minted: false } });
+    expect(api.sent).toHaveLength(2);
+  });
+
   it('stops at the global daily cap', async () => {
     api = await testApi({ FAUCET_DAILY_CAP_WEI: (10n ** 16n).toString() });
     const alice = await signIn(api, KEYS.alice);

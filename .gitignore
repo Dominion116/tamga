@@ -17,6 +17,8 @@ packages/contracts/artifacts/
 packages/contracts/cache/
 packages/contracts/typechain-types/
 packages/contracts/fhevmTemp/
+packages/contracts/coverage.json
+packages/contracts/deployments/
 
 # Tests (Vitest, Playwright)
 coverage/
