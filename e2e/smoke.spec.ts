@@ -29,9 +29,11 @@ async function devMenu(page: Page, action: string): Promise<void> {
 test('New Game to Chapter II, through the first sealed table', async ({ page }) => {
   await page.goto('/');
 
-  // First visit: play as a guest.
+  // First visit: play as a guest. Wait for whichever comes first, the choice or the menu
+  // (isVisible does not wait, so on a page still loading it would miss the choice).
   const guest = page.getByRole('button', { name: 'Play as guest' });
-  if (await guest.isVisible({ timeout: 15_000 }).catch(() => false)) await guest.click();
+  await expect(guest.or(page.getByRole('button', { name: 'New Game' }))).toBeVisible({ timeout: 30_000 });
+  if (await guest.isVisible()) await guest.click();
 
   // New Game opens the Prologue.
   await page.getByRole('button', { name: 'New Game' }).click();
@@ -54,7 +56,8 @@ test('New Game to Chapter II, through the first sealed table', async ({ page }) 
   const spark = page.getByRole('button', { name: /Buy a spark/ });
   const unseal = page.getByRole('button', { name: 'Unseal the burn log' });
   for (let i = 0; i < 200 && !(await unseal.isVisible().catch(() => false)); i += 1) {
-    if (await spark.isEnabled().catch(() => false)) await spark.click();
+    // isEnabled waits for the button to exist, and it is gone once the wick bursts: ask briefly.
+    if (await spark.isEnabled({ timeout: 500 }).catch(() => false)) await spark.click();
     await page.waitForTimeout(500);
   }
   await unseal.click({ timeout: 60_000 });

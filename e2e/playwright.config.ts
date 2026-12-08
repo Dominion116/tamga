@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
  * when TAMGA_URL is set.
  */
 const url = process.env.TAMGA_URL;
+/** Its own port, so another project's dev server on Vite's default 5173 is never tested by mistake. */
+const port = Number(process.env.TAMGA_PORT ?? 5199);
 
 export default defineConfig({
   testDir: '.',
@@ -13,12 +15,12 @@ export default defineConfig({
   expect: { timeout: 20_000 },
   fullyParallel: false,
   retries: 0,
-  use: { baseURL: url ?? 'http://localhost:5173', trace: 'retain-on-failure' },
+  use: { baseURL: url ?? `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 } } },
     { name: 'phone-landscape', use: { ...devices['Pixel 7 landscape'] } },
   ],
   webServer: url
     ? undefined
-    : { command: 'npm run dev -w @tamga/game -- --port 5173 --strictPort', cwd: '..', url: 'http://localhost:5173', reuseExistingServer: true, timeout: 120_000 },
+    : { command: `npm run dev -w @tamga/game -- --port ${port} --strictPort`, cwd: '..', url: `http://localhost:${port}`, reuseExistingServer: false, timeout: 120_000 },
 });

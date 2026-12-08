@@ -171,7 +171,7 @@ export const CH4_SCENES: readonly Scene[] = [
         text: 'Touching. Now. There are wardens on every stair, and four of us. We hold the doors together, or not at all.',
         choices: [
           {
-            label: 'Seal a pact: each holds a door, and only a mutual pact is shown.',
+            label: 'Seal a pact: each holds a door, shown if mutual.',
             next: 'pact',
             effects: [{ type: 'objective', objective: 'ch4-prison-pacts' }],
           },

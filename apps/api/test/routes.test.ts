@@ -247,8 +247,10 @@ describe('faucet', () => {
     expect(second.statusCode).toBe(429);
     expect(second.json()).toMatchObject({ error: 'drip_cooldown', retryAt: '2026-12-09T12:00:00.000Z' });
 
+    // A day later the 24 h token has expired too, so the player signs in again, as they would.
     api.clock.advance(24 * 3600_000 + 1);
-    expect((await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(token), payload: {} })).statusCode).toBe(200);
+    const again = await signIn(api, KEYS.alice);
+    expect((await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(again.token), payload: {} })).statusCode).toBe(200);
   });
 
   it('never pays an address the user did not sign in with', async () => {
