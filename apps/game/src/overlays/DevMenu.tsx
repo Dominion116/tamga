@@ -3,6 +3,7 @@ import { chapterFor, chapterNumeral } from '@tamga/content';
 import type { OverlayProps } from '../app/OverlayStack';
 import { ConfirmDialog, Modal, PixelButton, toast } from '../components/ui';
 import { closeOverlay, devCollectNext, devLoseNerve, devCompleteCurrentChapter, devCompleteNextObjective, devResetProgress } from '../state/actions';
+import { getMockPace, setMockPace } from '../sealed/mock/core';
 import { chapterStatus } from '../state/progress';
 import { useStore } from '../state/store';
 import styles from './DevMenu.module.css';
@@ -14,6 +15,7 @@ import styles from './DevMenu.module.css';
 export function DevMenu({ onClose }: OverlayProps) {
   const progress = useStore((s) => s.progress.current);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pace, setPace] = useState(getMockPace());
   const chapter = chapterFor(progress?.currentChapter ?? 'prologue');
   const numeral = chapterNumeral(chapter);
   const label = numeral ? `Chapter ${numeral}: ${chapter.title}` : `Prologue: ${chapter.title}`;
@@ -65,6 +67,17 @@ export function DevMenu({ onClose }: OverlayProps) {
             }}
           >
             Lose a Nerve
+          </PixelButton>
+          <PixelButton
+            variant="glass"
+            size="sm"
+            onClick={() => {
+              const next = pace === 'brisk' ? 'sepolia' : 'brisk';
+              setMockPace(next);
+              setPace(next);
+            }}
+          >
+            Sealed tables: {pace === 'brisk' ? 'brisk waits' : 'Sepolia waits'}
           </PixelButton>
           <PixelButton variant="glass" size="sm" onClick={() => setConfirmReset(true)}>
             Reset progress

@@ -8,6 +8,7 @@ import { ItemInspect } from '../overlays/ItemInspect';
 import { JudgeIntro } from '../overlays/JudgeIntro';
 import { LetterView } from '../overlays/LetterView';
 import { PauseMenu } from '../overlays/PauseMenu';
+import { SealedTable } from '../overlays/SealedTable';
 import { SettingsPanel } from '../overlays/SettingsPanel';
 import { closeOverlay } from '../state/actions';
 import type { OverlayId } from '../state/store';
@@ -28,6 +29,7 @@ const OVERLAYS: Record<OverlayId, ComponentType<OverlayProps>> = {
   codex: Codex,
   inspect: ItemInspect,
   letter: LetterView,
+  sealed: SealedTable,
 };
 
 /**

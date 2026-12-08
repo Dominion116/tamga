@@ -1,0 +1,270 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Glyph, PixelButton, PixelChoice, PixelSlider, PixelToggle, toast } from '../../components/ui';
+import { changeWax } from '../../state/actions';
+import { useStore } from '../../state/store';
+import type { GateOutcome, Goods, RevealResult, Seat, TableRef, TidegateState } from '../engine';
+import { GOODS } from '../engine';
+import { engines } from '../engines';
+import { COMPENSATION, FINE, GATES, TOLL } from '../mock/tidegate';
+import { SealedHand, TableSeat, TurnBanner, UnderTheHood, UnsealCeremony } from '../kit';
+import type { FinishTable } from './LongWickBoard';
+import styles from './boards.module.css';
+
+const engine = engines.tidegate;
+
+const SEATS: readonly Seat[] = [
+  { name: 'Wren', kind: 'player', npc: 'wren' },
+  { name: 'Grell', kind: 'npc', npc: 'grell' },
+];
+
+/** A beat before the inspector moves, so his turn can be seen. */
+const NPC_DELAY = 900;
+
+const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Waved on', tolled: 'Toll paid', honest: 'Honest', lied: 'Lied' };
+
+/**
+ * The Tidegate (PRD §5.11 Board 2, story bible Chapter 2): three gates, a crate packed in secret
+ * at each, a public slate, and Grell's call. Two press pieces must get through. Losing starts the
+ * gates again, with the pieces back in Wren's hands.
+ */
+export function TidegateBoard({ onFinish }: { onFinish: FinishTable }) {
+  const [attempt, setAttempt] = useState(0);
+  return <TidegateTable key={attempt} onFinish={onFinish} onRetry={() => setAttempt((n) => n + 1)} />;
+}
+
+function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () => void }) {
+  const [ref, setRef] = useState<TableRef<'tidegate'> | null>(null);
+  const [table, setTable] = useState<TidegateState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [goods, setGoods] = useState<Goods>('apples');
+  const [count, setCount] = useState(4);
+  const [piece, setPiece] = useState(true);
+  /** What Wren packed: her own crates, known to her (she packed them before sealing). */
+  const [packed, setPacked] = useState<boolean[]>([]);
+  const [call, setCall] = useState<string | null>(null);
+  const [ceremony, setCeremony] = useState<RevealResult | null>(null);
+  const [final, setFinal] = useState<RevealResult | null>(null);
+  const [invite, setInvite] = useState(false);
+  const wax = useStore((s) => s.progress.current?.wax ?? 0);
+
+  useEffect(() => {
+    let alive = true;
+    let opened: TableRef<'tidegate'> | null = null;
+    let off: (() => void) | null = null;
+    void engine.open({ seats: SEATS }).then((r) => {
+      opened = r;
+      if (!alive) {
+        engine.close(r);
+        return;
+      }
+      setRef(r);
+      off = engine.subscribe(r, setTable);
+    });
+    return () => {
+      alive = false;
+      off?.();
+      if (opened) engine.close(opened);
+    };
+  }, []);
+
+  // Fines, compensation and tolls move sealed Wax in and out of Wren's purse.
+  const money = useRef({ fines: 0, compensation: 0, tolls: 0 });
+  useEffect(() => {
+    if (!table) return;
+    const was = money.current;
+    const delta = table.compensation - was.compensation - (table.fines - was.fines) - (table.tolls - was.tolls);
+    money.current = { fines: table.fines, compensation: table.compensation, tolls: table.tolls };
+    if (delta !== 0) changeWax(delta);
+  }, [table]);
+
+  const act = async (action: Parameters<typeof engine.act>[1]) => {
+    if (!ref) return undefined;
+    setBusy(true);
+    try {
+      return await engine.act(ref, action);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Grell's turns: his call, then (if he inspects) the question to the crate.
+  useEffect(() => {
+    if (!table || table.stage !== 'ready' || busy || ceremony) return;
+    if (table.phase !== 'inspector' && table.phase !== 'inspect') return;
+    const timer = setTimeout(() => {
+      if (table.phase === 'inspector') {
+        void act({ type: 'inspector' }).then((r) => setCall(r?.reveal ? `Grell ${r.reveal.value.toLowerCase()}.` : null));
+      } else {
+        void act({ type: 'ask' }).then((r) => {
+          if (r?.reveal) setCeremony(r.reveal);
+        });
+      }
+    }, NPC_DELAY);
+    return () => clearTimeout(timer);
+  });
+
+  // When the run is over (and any ceremony seen), the gates are settled in the Square.
+  useEffect(() => {
+    if (!ref || !table || table.phase !== 'done' || ceremony || final || busy) return;
+    setBusy(true);
+    void engine
+      .reveal(ref)
+      .then(setFinal)
+      .finally(() => setBusy(false));
+  });
+
+  const code = useMemo(() => Math.random().toString(36).slice(2, 8).toUpperCase(), []);
+
+  if (!table) return <TurnBanner text="" stage="sealing" />;
+
+  const seal = async () => {
+    setPacked((p) => [...p, piece]);
+    setCall(null);
+    await act({ type: 'pack', goods, count, piece });
+  };
+
+  const turnText =
+    table.phase === 'pack'
+      ? `Gate ${table.gate + 1}: pack your crate and write the slate.`
+      : table.phase === 'toll'
+        ? `Grell asks a toll of ${TOLL} Wax.`
+        : table.phase === 'done'
+          ? 'The gates are done.'
+          : 'Grell’s turn.';
+
+  const finish = () => {
+    const txs = [...table.txs].filter((tx) => /honest|lied|call is unsealed|settled/.test(tx.label)).slice(-4);
+    onFinish(table.result === 'won', {
+      game: 'tidegate',
+      table: table.id,
+      outcome: `${table.piecesThrough} of ${table.piecesNeeded} press pieces through · fines ${table.fines} · compensation ${table.compensation}`,
+      reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
+      mock: txs.some((tx) => tx.mock) || undefined,
+    });
+  };
+
+  return (
+    <div className={styles.board}>
+      <div className={styles.topRow}>
+        <TurnBanner text={turnText} stage={table.stage} />
+        <span className={styles.stat}>
+          Pieces · {table.piecesThrough}/{table.piecesNeeded}
+        </span>
+        <span className={styles.stat}>Purse · {wax} Wax</span>
+      </div>
+
+      <ol className={styles.gates} aria-label="The three gates">
+        {Array.from({ length: GATES }, (_, i) => {
+          const outcome = table.outcomes[i];
+          const declared = table.declarations[i];
+          return (
+            <li key={i} className={styles.gate} data-current={i === table.gate && table.phase !== 'done' ? true : undefined} data-outcome={outcome}>
+              <span className={styles.gateName}>Gate {i + 1}</span>
+              <span className={styles.slate}>{declared ? `${declared.count} ${declared.goods}` : '—'}</span>
+              {outcome && (
+                <span className={styles.gateOutcome}>
+                  <Glyph name={outcome === 'lied' ? 'cross' : 'check'} /> {OUTCOME_WORDS[outcome]}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {final ? (
+        <div className={styles.scroll}>
+          <p className={styles.kicker}>{table.result === 'won' ? 'The press is through.' : 'The press did not get through.'}</p>
+          <p className={styles.text}>{final.value}.</p>
+          <div className={styles.actions}>
+            {table.result === 'won' ? (
+              <PixelButton variant="candle" size="sm" autoFocus onClick={finish}>
+                Take the press upriver
+              </PixelButton>
+            ) : (
+              <>
+                <PixelButton variant="candle" size="sm" autoFocus onClick={onRetry}>
+                  Try the gates again
+                </PixelButton>
+                <PixelButton variant="glass" size="sm" onClick={finish}>
+                  Leave for now
+                </PixelButton>
+              </>
+            )}
+          </div>
+        </div>
+      ) : ceremony ? (
+        <UnsealCeremony reveal={ceremony} onDone={() => setCeremony(null)} />
+      ) : table.phase === 'pack' ? (
+        <div className={styles.pack}>
+          {call && <p className={styles.flash}>Last gate: {call}</p>}
+          <PixelChoice label="Goods" options={GOODS.map((g) => ({ value: g, label: g }))} value={goods} onChange={setGoods} />
+          <PixelSlider label="How many" value={count} min={1} max={6} onChange={setCount} />
+          <PixelToggle label="Hide a press piece in it" checked={piece} onChange={setPiece} />
+          <p className={styles.text}>
+            The slate reads: <strong>{count} {goods}</strong>. {piece ? 'Anything else in the crate is a lie.' : 'Every word of it true.'}
+          </p>
+          <PixelButton variant="candle" size="sm" disabled={busy || table.stage !== 'ready'} onClick={() => void seal()}>
+            Seal and declare
+          </PixelButton>
+        </div>
+      ) : table.phase === 'toll' ? (
+        <div className={styles.actions}>
+          <PixelButton variant="candle" size="sm" disabled={busy || wax < TOLL} onClick={() => void act({ type: 'pay' })}>
+            Pay {TOLL} Wax
+          </PixelButton>
+          <PixelButton variant="glass" size="sm" disabled={busy} onClick={() => void act({ type: 'refuse' })}>
+            Refuse: let him ask the crate
+          </PixelButton>
+        </div>
+      ) : (
+        <p className={styles.flash}>{call ?? 'Grell looks the crate over.'}</p>
+      )}
+
+      <div className={styles.seats}>
+        <TableSeat seat={table.seats[0] ?? SEATS[0]!} active={table.phase === 'pack' || table.phase === 'toll'}>
+          <SealedHand
+            label="Your crates"
+            items={table.declarations.map((_, i) => ({
+              label: `Gate ${i + 1}`,
+              state: 'sealed' as const,
+              note: packed[i] ? 'piece inside' : 'honest',
+            }))}
+          />
+        </TableSeat>
+        <TableSeat seat={table.seats[1] ?? SEATS[1]!} active={table.phase === 'inspector' || table.phase === 'inspect'}>
+          {table.phase === 'pack' && (
+            <span className={styles.tell} data-twitch={table.twitch || undefined}>
+              {table.twitch ? 'His ear twitches.' : 'His ear is still.'}
+            </span>
+          )}
+          {call && table.phase !== 'pack' && <span className={styles.tell}>{call}</span>}
+        </TableSeat>
+        <PixelButton variant="glass" size="sm" onClick={() => setInvite((v) => !v)} aria-expanded={invite}>
+          Invite a friend to inspect
+        </PixelButton>
+      </div>
+      {invite && (
+        <div className={styles.invite}>
+          <p className={styles.text}>
+            Table code <strong>{code}</strong> · link <code>{`${location.origin}/#table=${code}`}</code>
+          </p>
+          <PixelButton
+            variant="glass"
+            size="sm"
+            onClick={() => {
+              void navigator.clipboard?.writeText(`${location.origin}/#table=${code}`);
+              toast.show({ title: 'Link copied', body: 'Friend seats open with accounts (Phase 10). Grell keeps the seat until then.' });
+            }}
+          >
+            Copy link
+          </PixelButton>
+          <p className={styles.note}>A friend in Grell’s seat sees the slate and makes the call, and can no more see inside a crate than he can.</p>
+        </div>
+      )}
+      <p className={styles.note}>
+        Caught lying: the crate is lost and a {FINE} Wax fine. An honest crate asked: Grell pays {COMPENSATION} Wax.
+      </p>
+      <UnderTheHood contract={table.contract} functions={['packCrate(goods, count, piece, inputProof)', 'inspectorMove()', 'payToll()', 'inspect()', 'finalize(revealId, cleartexts, proof)', 'settle()']} handles={table.handles} txs={table.txs} />
+    </div>
+  );
+}

@@ -1,0 +1,231 @@
+/* The sealed boards sit in a brass frame (PRD §5.1): candle on dark wax. */
+
+.board {
+  display: grid;
+  gap: var(--s-3);
+  color: var(--candle-100);
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.topRow > p {
+  flex: 1;
+}
+
+.stat {
+  padding: var(--px) var(--s-2);
+  border: var(--edge) solid var(--candle-700);
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.text,
+.flash {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  line-height: 1.35;
+}
+
+.flash {
+  color: var(--candle-200);
+  font-style: italic;
+}
+
+.note {
+  margin: 0;
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.scroll {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-100);
+  color: var(--ink-900);
+}
+
+.scroll .kicker {
+  color: var(--candle-700);
+}
+
+.logList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+
+/* Long Wick */
+
+.glassWick {
+  height: calc(6 * var(--px));
+  border: var(--edge) solid var(--glass-300);
+  background: var(--glass-900);
+}
+
+.glassFill {
+  display: block;
+  height: 100%;
+  background: var(--glass-300);
+  transition: width var(--step-wipe) steps(6, end);
+}
+
+.glassLog {
+  display: grid;
+  gap: var(--px);
+  margin: 0;
+  padding-left: var(--s-6);
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  line-height: 1.35;
+}
+
+.lantern {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+}
+
+/* The great iron lantern: a dark cage with the sealed coil inside. */
+.ironLantern {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(40 * var(--px));
+  height: calc(44 * var(--px));
+  border: calc(2 * var(--px)) solid var(--ink-800);
+  border-top-width: calc(6 * var(--px));
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(9 * var(--px)), var(--ink-800) calc(9 * var(--px)) calc(10 * var(--px))),
+    var(--candle-900);
+  box-shadow: var(--drop);
+}
+
+.lanternText {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* Tidegate */
+
+.gates {
+  display: flex;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gate {
+  display: grid;
+  flex: 1;
+  gap: var(--px);
+  padding: var(--s-1) var(--s-2);
+  border: var(--edge) solid var(--glass-500);
+  background: var(--glass-900);
+  color: var(--glass-100);
+}
+
+.gate[data-current] {
+  border-color: var(--candle-300);
+  box-shadow: 0 0 0 var(--px) var(--candle-500);
+}
+
+.gate[data-outcome='lied'] {
+  border-color: var(--state-danger);
+}
+
+.gateName {
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+/* The public slate: what was declared, in chalk. */
+.slate {
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+}
+
+.gateOutcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--px);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+}
+
+.pack {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.tell {
+  color: var(--candle-200);
+  font-family: var(--font-body);
+  font-size: calc(6 * var(--px));
+}
+
+.tell[data-twitch] {
+  animation: twitch 700ms steps(2, end) infinite;
+}
+
+@keyframes twitch {
+  50% {
+    transform: translateY(calc(-1 * var(--px)));
+  }
+}
+
+.invite {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: var(--edge) dashed var(--candle-600);
+}
+
+:root[data-motion='reduced'] .tell[data-twitch] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .tell[data-twitch] {
+    animation: none;
+  }
+}

@@ -144,7 +144,7 @@ export const ITEM_CATEGORIES = ['key', 'letter', 'tool', 'collectible', 'wax'] a
 export type ItemCategory = (typeof ITEM_CATEGORIES)[number];
 
 /** Icons the game knows how to draw (16×16). */
-export const ITEM_ICONS = ['ring', 'letter', 'slates', 'chips', 'wick', 'chestnuts', 'stub', 'purse', 'scrap', 'tally', 'folio'] as const;
+export const ITEM_ICONS = ['ring', 'letter', 'slates', 'chips', 'wick', 'chestnuts', 'stub', 'purse', 'scrap', 'tally', 'folio', 'crate', 'coin'] as const;
 export type ItemIcon = (typeof ITEM_ICONS)[number];
 
 export interface Item {
@@ -188,7 +188,10 @@ export type Effect =
   | { type: 'flag'; flag: string; value: boolean }
   | { type: 'objective'; objective: ObjectiveId }
   | { type: 'codex'; page: CodexId }
-  | { type: 'startSealedGame'; game: GameId }
+  /** Opens the game's board; `then` (a follow scene) plays once the game is won. */
+  | { type: 'startSealedGame'; game: GameId; then?: SceneId }
+  /** Sealed Wax into Wren's purse (PRD §5.8). */
+  | { type: 'wax'; amount: number }
   | { type: 'camera'; cue: 'shake' | 'flash' }
   | { type: 'startScene'; scene: SceneId }
   | { type: 'completeChapter'; chapter: ChapterId };

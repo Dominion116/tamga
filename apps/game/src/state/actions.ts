@@ -143,6 +143,11 @@ export function rest(): void {
   setState((s) => (s.player.nerve === MAX_NERVE && s.player.oil === MAX_OIL ? s : { ...s, player: RESTED }));
 }
 
+/** Spends or adds sealed Wax (a spark, a toll, a fine, a pot won). */
+export function changeWax(amount: number): void {
+  updateProgress((p) => rules.addWax(p, amount));
+}
+
 export function setOil(oil: number): void {
   const next = Math.min(MAX_OIL, Math.max(0, oil));
   setState((s) => (s.player.oil === next ? s : { ...s, player: { ...s.player, oil: next } }));

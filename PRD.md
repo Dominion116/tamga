@@ -693,10 +693,10 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the Prologue plays from start to finish (talk, receive the Ring and Letter, codex pages unlock), ending at Chapter I on the map.
 
 ### Phase 7: Sealed-table kit and the Chapter I–II boards on the MockEngine (~5 h)
-- [ ] `SealedGameEngine` interface and `MockEngine` (§6.4) with realistic waiting stages.
-- [ ] The kit: `TamgaToken`, `LampReading`, `UnsealCeremony`, `MoonWellDraw`, `SealedHand`, `TableSeat`, `TurnBanner`, `UnderTheHood`.
-- [ ] `LongWickBoard` (with the mock crowd) and `TidegateBoard` (with the friend-seat UI, using a local stub for the invite).
-- [ ] Chapter I can be completed (scenes and sealed game), and Chapter II's scenes are written.
+- [x] `SealedGameEngine` interface and `MockEngine` (§6.4) with realistic waiting stages.
+- [x] The kit: `TamgaToken`, `LampReading`, `UnsealCeremony`, `MoonWellDraw`, `SealedHand`, `TableSeat`, `TurnBanner`, `UnderTheHood`.
+- [x] `LongWickBoard` (with the mock crowd) and `TidegateBoard` (with the friend-seat UI, using a local stub for the invite).
+- [x] Chapter I can be completed (scenes and sealed game), and Chapter II's scenes are written.
 - **Exit:** Chapters I and II can be played end to end on the MockEngine, and each reveal shows the full ceremony.
 
 ### Phase 8: Chapter III–V boards on the MockEngine (~6 h)

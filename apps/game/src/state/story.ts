@@ -1,5 +1,5 @@
-import type { Condition, DialogueChoice, DialogueNode, Effect, LocationId, NpcId, Scene } from '@tamga/content';
-import { chapterFor, itemFor, locationFor, objectiveFor, scenesAt } from '@tamga/content';
+import type { Condition, DialogueChoice, DialogueNode, Effect, GameId, LocationId, NpcId, Scene, SceneId } from '@tamga/content';
+import { chapterFor, itemFor, locationFor, objectiveFor, SCENES, scenesAt } from '@tamga/content';
 import type { Progress } from './progress';
 import * as rules from './progress';
 
@@ -52,13 +52,16 @@ export function talkScene(progress: Progress, location: LocationId, npc: NpcId):
 
 /**
  * Who stands at a location: everyone in its scenes (other than follow-on scenes, whose people
- * burst in), minus whoever has left. A place without scenes has the chapter's seal-giver as host.
+ * burst in), minus whoever has left.
  */
 export function npcsAt(progress: Progress, location: LocationId): NpcId[] {
   const scenes = scenesAt(location);
   if (scenes.length === 0) {
+    // A chapter whose story is written keeps its people where its scenes put them; one not yet
+    // written has its seal-giver waiting at every place.
     const place = locationFor(location);
-    return [place ? (chapterFor(place.chapter).letterSeal?.grantedBy ?? 'tamsin') : 'tamsin'];
+    if (!place || SCENES.some((s) => s.chapter === place.chapter)) return [];
+    return [chapterFor(place.chapter).letterSeal?.grantedBy ?? 'tamsin'];
   }
   const gone = new Set(scenes.filter((s) => progress.seenScenes.includes(s.id)).flatMap((s) => s.leaves ?? []));
   const here = scenes
@@ -121,6 +124,10 @@ export function applyEffects(progress: Progress, effects: readonly Effect[] = []
       case 'camera':
         out.cues.push(effect);
         break;
+      case 'wax':
+        out.progress = rules.addWax(out.progress, effect.amount);
+        out.notices.push({ title: 'Into the purse', body: `${effect.amount} sealed Wax` });
+        break;
       default:
         out.world.push(effect);
     }
@@ -142,6 +149,23 @@ export function paginate(text: string, perPage = 120): string[] {
   }
   if (page) pages.push(page);
   return pages;
+}
+
+/**
+ * A sealed table can be sat at once the scene that sets it up has played, and then again for a
+ * replay. Returns the game and the scene to play after a first win, if any.
+ */
+export function tableAt(progress: Progress, location: LocationId): { game: GameId; then: SceneId | null } | null {
+  const game = locationFor(location)?.sealedGame;
+  if (!game) return null;
+  for (const scene of SCENES) {
+    if (!progress.seenScenes.includes(scene.id)) continue;
+    for (const node of Object.values(scene.nodes)) {
+      const start = node.effects?.find((e) => e.type === 'startSealedGame' && e.game === game);
+      if (start?.type === 'startSealedGame') return { game, then: start.then ?? null };
+    }
+  }
+  return null;
 }
 
 /** A node ends its scene when it leads nowhere. */
