@@ -125,6 +125,10 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
       const result = await engine.act(ref, { type: 'spark', seat });
       if (result.reveal?.value === 'BURST') setBurst(result.reveal);
       else if (result.reveal) setFlash(`${result.reveal.label}: still burning…`);
+    } catch (error) {
+      // Shown on the table's frame; the spark can be tried again.
+      if (seat === 0) changeWax(SPARK_COST);
+      console.warn(error);
     } finally {
       setBusy(false);
     }
@@ -133,7 +137,7 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
   const hold = async () => {
     if (!ref) return;
     setFlash('Wren holds. Her chip stays in her pocket.');
-    await engine.act(ref, { type: 'hold', seat: 0 });
+    await engine.act(ref, { type: 'hold', seat: 0 }).catch((error: unknown) => console.warn(error));
   };
 
   // The crowd's turns: scripted NPC sparks (PRD §8), sent by the board like any other action.
@@ -153,6 +157,8 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
     setBusy(true);
     try {
       setLog(await engine.reveal(ref));
+    } catch (error) {
+      console.warn(error);
     } finally {
       setBusy(false);
     }

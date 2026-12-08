@@ -1,0 +1,91 @@
+import type { Hex } from 'viem';
+import type { LongWickState } from '../engine';
+import type { ChainRules } from './ChainEngine';
+
+/*
+ * The Long Wick on Sepolia (LongWick.sol). The wick's length and every burn stay sealed; each
+ * spark unseals one bit (burst or not), finalized on-chain before the next spark is taken.
+ * Seats after the first are the crowd: the player's client sends their sparks, which are drawn
+ * on-chain, so sending them reveals nothing.
+ */
+
+interface WickLocal {
+  /** Who sparked, in order: the log's burns are matched to them. */
+  sparkSeats: number[];
+  /** The burn log's finalize, and the wick's length it unsealed. */
+  proof: LongWickState['txs'][number] | null;
+  length: number;
+}
+
+export const longWickChain: ChainRules<'longWick', WickLocal> = {
+  game: 'longWick',
+
+  initial: ({ seats }, id) => ({
+    id,
+    stage: 'ready',
+    seats,
+    contract: 'LongWick',
+    handles: 0,
+    txs: [],
+    turn: 0,
+    pot: 0,
+    sparks: 0,
+    burning: true,
+    last: null,
+    winner: null,
+    drawBlock: 0,
+    log: null,
+  }),
+
+  async create(table, { seats }) {
+    const { receipt, tx } = await table.send('The Moon Well draws the wick', 'createTable', [seats.length], 3);
+    table.tableIdFrom(receipt);
+    table.set({ drawBlock: tx.block });
+    return { sparkSeats: [], proof: null, length: 0 };
+  },
+
+  async act(table, local, action) {
+    const s = table.state;
+    if (!s.burning || action.seat !== s.turn) throw new Error('Not this seat’s turn');
+    const next = (s.turn + 1) % s.seats.length;
+    const name = s.seats[action.seat]?.name ?? 'Someone';
+    if (action.type === 'hold') {
+      const { tx } = await table.send(`${name} holds`, 'hold', [table.tableId, action.seat]);
+      table.set({ turn: next });
+      return { tx };
+    }
+
+    const { tx } = await table.send(`${name} buys a spark`, 'spark', [table.tableId, action.seat], 2);
+    local.sparkSeats.push(action.seat);
+    const opened = await table.mustFinalize(`${name}’s spark is unsealed`);
+    const burst = opened.values[0] === 1n;
+    table.set({
+      sparks: s.sparks + 1,
+      pot: s.pot + 1,
+      last: { seat: action.seat, burst },
+      burning: !burst,
+      winner: burst ? action.seat : null,
+      turn: burst ? s.turn : next,
+    });
+    return { tx, reveal: { label: `${name}’s spark`, value: burst ? 'BURST' : 'Still burning', tx: opened.tx } };
+  },
+
+  async readOwn(table) {
+    const handle = await table.read<Hex>('bandOf', [table.tableId]);
+    const band = await table.own(handle);
+    return typeof band === 'bigint' ? band : 0n;
+  },
+
+  async reveal(table, local) {
+    if (table.state.burning) throw new Error('The wick is still burning');
+    if (!local.proof) {
+      await table.send('The burn log is asked for', 'revealLog', [table.tableId]);
+      const opened = await table.mustFinalize('The burn log is unsealed');
+      const [length = 0n, ...burns] = opened.values;
+      local.proof = opened.tx;
+      local.length = Number(length);
+      table.set({ log: burns.map((burn, i) => ({ seat: local.sparkSeats[i] ?? 0, burn: Number(burn) })) });
+    }
+    return { label: 'The wick', value: `${local.length} long, burned out in ${table.state.log?.length ?? 0} sparks`, tx: local.proof };
+  },
+};

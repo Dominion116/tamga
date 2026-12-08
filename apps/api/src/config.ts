@@ -49,7 +49,8 @@ const schema = z.object({
   /** Privy (PRD §11.1). Without both, /auth/privy and /auth/upgrade answer 503 and guests still play. */
   PRIVY_APP_ID: z.string().min(1).optional(),
   PRIVY_APP_SECRET: z.string().min(1).optional(),
-  FAUCET_DRIP_WEI: wei(ETH / 100n),
+  /** 0.05 ETH: a whole table of any game but Lanternfall at 1–2 gwei (docs/contracts-gas.md). */
+  FAUCET_DRIP_WEI: wei(ETH / 20n),
   FAUCET_DAILY_CAP_WEI: wei(ETH),
   FAUCET_LOW_WEI: wei(ETH / 5n),
 });

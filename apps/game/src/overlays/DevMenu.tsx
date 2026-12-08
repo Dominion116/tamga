@@ -4,6 +4,7 @@ import type { OverlayProps } from '../app/OverlayStack';
 import { ConfirmDialog, Modal, PixelButton, toast } from '../components/ui';
 import { closeOverlay, devCollectNext, devLoseNerve, devCompleteCurrentChapter, devCompleteNextObjective, devResetProgress } from '../state/actions';
 import { getMockPace, setMockPace } from '../sealed/mock/core';
+import { getForceStandIn, setForceStandIn } from '../sealed/engines';
 import { smokeTest } from '../fhe';
 import type { SealError } from '../fhe';
 import { chapterStatus } from '../state/progress';
@@ -18,6 +19,7 @@ export function DevMenu({ onClose }: OverlayProps) {
   const progress = useStore((s) => s.progress.current);
   const [confirmReset, setConfirmReset] = useState(false);
   const [pace, setPace] = useState(getMockPace());
+  const [standIn, setStandIn] = useState(getForceStandIn());
   const [sealing, setSealing] = useState(false);
 
   // The Phase 10 smoke test: one live encrypt against the Sepolia relayer (PRD §11.3).
@@ -96,6 +98,16 @@ export function DevMenu({ onClose }: OverlayProps) {
             }}
           >
             Sealed tables: {pace === 'brisk' ? 'brisk waits' : 'Sepolia waits'}
+          </PixelButton>
+          <PixelButton
+            variant="glass"
+            size="sm"
+            onClick={() => {
+              setForceStandIn(!standIn);
+              setStandIn(!standIn);
+            }}
+          >
+            Next tables: {standIn ? 'stand-in only' : 'Sepolia when it can'}
           </PixelButton>
           <PixelButton variant="glass" size="sm" disabled={sealing} onClick={seal}>
             {sealing ? 'Sealing on Sepolia…' : 'Seal one value on Sepolia'}

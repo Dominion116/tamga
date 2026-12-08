@@ -308,3 +308,30 @@
     animation: none;
   }
 }
+
+/* The table's frame (sealed/trouble.ts): where it is played, and what went wrong. */
+.frame {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--px));
+  margin-top: calc(2 * var(--px));
+}
+
+.frameMode {
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: calc(5 * var(--px));
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.trouble {
+  flex: 1;
+  color: var(--ink-950);
+  background: var(--candle-200);
+  border: var(--edge) solid var(--ink-950);
+  font-family: var(--font-label);
+  font-size: calc(6 * var(--px));
+  line-height: 1.4;
+  padding: calc(1 * var(--px)) calc(3 * var(--px));
+}

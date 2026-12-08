@@ -1,22 +1,157 @@
+import { contractsDeployed } from '@tamga/shared';
+import { apiEnabled } from '../net/config';
+import { topUp } from '../wallet/account';
+import { balanceOf, publicClient } from '../wallet/chain';
+import { getSigner } from '../wallet/signer';
+import type { Action, ActResult, EngineGame, OpenParams, OwnValue, RevealResult, SealedGameEngine, TableRef, TableState } from './engine';
 import { appraisalRules } from './mock/appraisal';
 import { giftRingRules } from './mock/giftRing';
 import { granaryRules } from './mock/granary';
 import { lanternfallRules } from './mock/lanternfall';
 import { lanternVoteRules } from './mock/lanternVote';
 import { longWickRules } from './mock/longWick';
+import type { MockRules } from './mock/core';
 import { MockEngine } from './mock/MockEngine';
 import { tidegateRules } from './mock/tidegate';
+import type { TableMode } from './trouble';
+import { reportTrouble, setTableMode } from './trouble';
+
+/*
+ * The engines the boards use (PRD §6.4). Each table chooses when it opens: on Sepolia through the
+ * ChainEngine when this build has the contracts, a seal is in hand, the chain answers and the
+ * purse has gas; otherwise on the MockEngine, the stand-in, and the table's frame says so. The
+ * boards never know which.
+ */
+
+/** The dev menu's switch: play every table on the stand-in. */
+let forceStandIn = false;
+export const getForceStandIn = (): boolean => forceStandIn;
+export function setForceStandIn(on: boolean): void {
+  forceStandIn = on;
+}
+
+type Engine<G extends EngineGame> = SealedGameEngine<G> & { close(ref: TableRef<G>): void };
 
 /**
- * The engines the boards use. Phase 12 replaces these with ChainEngines behind the same
- * interface; the boards do not change.
+ * The gas one table of each game takes, from the scripted rounds on the mock (docs/contracts-gas.md),
+ * rounded up. A table goes to Sepolia only when the purse covers it at today's gas price, with
+ * half again to spare, so a table never runs dry halfway through a round.
  */
+export const ROUND_GAS: Record<EngineGame, bigint> = {
+  longWick: 7_500_000n,
+  tidegate: 1_700_000n,
+  granary: 8_000_000n,
+  lanternVote: 2_000_000n,
+  lanternfall: 88_000_000n,
+  appraisal: 2_200_000n,
+  giftRing: 8_500_000n,
+};
+
+/** The wei a table of this game needs in the purse, at the current gas price. */
+async function purseNeed(game: EngineGame): Promise<bigint> {
+  const price = await publicClient().getGasPrice().catch(() => 1_000_000_000n);
+  return (ROUND_GAS[game] * price * 3n) / 2n;
+}
+
+/** Why a table plays on the stand-in, or null to play on the chain. */
+async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words: string | null } | null> {
+  if (forceStandIn) return { mode: 'standIn', words: null };
+  if (!contractsDeployed) return { mode: 'standIn', words: null };
+  const signer = getSigner();
+  if (!signer) return { mode: 'standIn', words: 'Nobody holds a seal yet, so this table is played on the stand-in. Choose how you play to play on Sepolia.' };
+  const { chainReachable } = await import('./chain');
+  if (!(await chainReachable())) return { mode: 'offline', words: 'The roads to the Square are closed, so this table is played on the stand-in. Nothing here is on Sepolia.' };
+  const need = await purseNeed(game);
+  const short = (wei: bigint | null) => wei === null || wei < need;
+  let wei = await balanceOf(signer.address).catch(() => null);
+  if (short(wei) && apiEnabled) {
+    // A fresh guest (the Judge's Path), or a purse run low: the faucet's drip may still be on the
+    // road. Ask once, quietly, and wait for it rather than falling back at once. (The faucet gives
+    // once a day, so a refused ask just ends the wait sooner.)
+    reportTrouble({ words: 'A courier brings coin for the road…', detail: 'waiting for the faucet' });
+    let refused = false;
+    void topUp({ quiet: true }).then(
+      (sent) => (refused = !sent),
+      () => (refused = true),
+    );
+    for (let i = 0; i < 9 && short(wei) && !refused; i += 1) {
+      await new Promise((r) => setTimeout(r, 5_000));
+      wei = await balanceOf(signer.address).catch(() => null);
+    }
+  }
+  if (wei === 0n || wei === null) {
+    return { mode: 'offline', words: 'Your purse is empty, so this table is played on the stand-in. Top up to play on Sepolia.' };
+  }
+  if (wei < need) {
+    return { mode: 'offline', words: 'Your purse is too light for a whole table of this game, so it is played on the stand-in. Top up to play it on Sepolia.' };
+  }
+  return null;
+}
+
+class SwitchEngine<G extends EngineGame> implements Engine<G> {
+  /** Which engine each open table lives on. */
+  private readonly by = new Map<string, Engine<G>>();
+
+  constructor(
+    private readonly game: G,
+    private readonly mock: MockEngine<G, unknown>,
+  ) {}
+
+  private of(ref: TableRef<G>): Engine<G> {
+    return this.by.get(ref.id) ?? this.mock;
+  }
+
+  async open(params: OpenParams<G>): Promise<TableRef<G>> {
+    const reason = await standInReason(this.game);
+    let engine: Engine<G> = this.mock;
+    if (!reason) {
+      const { chainEngine } = await import('./chain');
+      engine = (chainEngine(this.game) as Engine<G> | null) ?? this.mock;
+    }
+    setTableMode(engine === this.mock ? (reason?.mode ?? 'standIn') : 'chain');
+    if (reason?.words) reportTrouble({ words: reason.words, detail: reason.mode });
+    const ref = await engine.open(params);
+    this.by.set(ref.id, engine);
+    return ref;
+  }
+
+  act(ref: TableRef<G>, action: Action<G>): Promise<ActResult> {
+    return this.of(ref).act(ref, action);
+  }
+
+  readOwn(ref: TableRef<G>, what: OwnValue<G>): Promise<bigint | boolean> {
+    return this.of(ref).readOwn(ref, what);
+  }
+
+  reveal(ref: TableRef<G>): Promise<RevealResult> {
+    return this.of(ref).reveal(ref);
+  }
+
+  subscribe(ref: TableRef<G>, cb: (state: TableState<G>) => void): () => void {
+    return this.of(ref).subscribe(ref, cb);
+  }
+
+  /** Where the table sits on Sepolia (for a friend's invite), or null on the stand-in. */
+  async chainSeat(ref: TableRef<G>): Promise<{ contract: string; tableId: bigint } | null> {
+    const engine = this.of(ref) as Engine<G> & { chainSeat?: (r: TableRef<G>) => Promise<{ contract: string; tableId: bigint }> };
+    return engine.chainSeat ? engine.chainSeat(ref) : null;
+  }
+
+  close(ref: TableRef<G>): void {
+    this.of(ref).close(ref);
+    this.by.delete(ref.id);
+  }
+}
+
+const switched = <G extends EngineGame>(game: G, rules: MockRules<G, never>) =>
+  new SwitchEngine(game, new MockEngine(rules) as unknown as MockEngine<G, unknown>);
+
 export const engines = {
-  longWick: new MockEngine(longWickRules),
-  tidegate: new MockEngine(tidegateRules),
-  granary: new MockEngine(granaryRules),
-  lanternVote: new MockEngine(lanternVoteRules),
-  lanternfall: new MockEngine(lanternfallRules),
-  appraisal: new MockEngine(appraisalRules),
-  giftRing: new MockEngine(giftRingRules),
+  longWick: switched('longWick', longWickRules as MockRules<'longWick', never>),
+  tidegate: switched('tidegate', tidegateRules as MockRules<'tidegate', never>),
+  granary: switched('granary', granaryRules as MockRules<'granary', never>),
+  lanternVote: switched('lanternVote', lanternVoteRules as MockRules<'lanternVote', never>),
+  lanternfall: switched('lanternfall', lanternfallRules as MockRules<'lanternfall', never>),
+  appraisal: switched('appraisal', appraisalRules as MockRules<'appraisal', never>),
+  giftRing: switched('giftRing', giftRingRules as MockRules<'giftRing', never>),
 };

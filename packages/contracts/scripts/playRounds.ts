@@ -23,12 +23,18 @@ const explorer = (hash: string) => (network.name === "sepolia" ? `[\`${hash.slic
 const log = (...args: unknown[]) => live && console.log(...args);
 const sections: string[] = [];
 let rows: string[] = [];
+let gas = 0n;
+let txCount = 0;
+/** Gas used by each game's round (title → gas, transactions), for docs/contracts-gas.md. */
+export const gasByGame = new Map<string, { gas: bigint; txs: number }>();
 
 async function send(label: string, sent: Promise<ContractTransactionResponse>) {
   const tx = await sent;
   const receipt = await tx.wait();
   if (!receipt || receipt.status !== 1) throw new Error(`${label} failed: ${tx.hash}`);
   rows.push(`| ${rows.length + 1} | ${label} | ${explorer(tx.hash)} |`);
+  gas += receipt.gasUsed;
+  txCount += 1;
   log(`  ${label.padEnd(28)} ${tx.hash}`);
   return receipt;
 }
@@ -60,13 +66,19 @@ async function created(c: Revealing, label: string, sent: Promise<ContractTransa
 
 function section(title: string, address: string, outcome: string) {
   sections.push(`## ${title}\n\nContract \`${address}\`. ${outcome}\n\n| # | Step | Transaction |\n|---:|---|---|\n${rows.join("\n")}\n`);
+  gasByGame.set(title, { gas, txs: txCount });
+  gas = 0n;
+  txCount = 0;
   rows = [];
 }
 
 /** Plays the picked games against `addresses` (contract name → address); returns one section each. */
 export async function playRounds(addresses: Record<string, string>, pick: string[] = ALL): Promise<string[]> {
   sections.length = 0;
+  gasByGame.clear();
   rows = [];
+  gas = 0n;
+  txCount = 0;
   const [player] = await ethers.getSigners();
   const user = player.address;
 

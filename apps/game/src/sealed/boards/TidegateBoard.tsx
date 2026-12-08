@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Glyph, PixelButton, PixelChoice, PixelSlider, PixelToggle, toast } from '../../components/ui';
+import type { TableInvite } from '../../net/api';
+import { api } from '../../net/api';
+import { getSession } from '../../net/session';
 import { changeWax } from '../../state/actions';
 import { useStore } from '../../state/store';
 import type { GateOutcome, Goods, RevealResult, Seat, TableRef, TidegateState } from '../engine';
@@ -29,10 +32,35 @@ const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Waved on', tolled: 
  */
 export function TidegateBoard({ onFinish }: { onFinish: FinishTable }) {
   const [attempt, setAttempt] = useState(0);
-  return <TidegateTable key={attempt} onFinish={onFinish} onRetry={() => setAttempt((n) => n + 1)} />;
+  /** A friend in the inspector's seat (an invite over the API, on Sepolia), instead of Grell. */
+  const [withFriend, setWithFriend] = useState(false);
+  const restart = (friend: boolean) => {
+    setWithFriend(friend);
+    setAttempt((n) => n + 1);
+  };
+  return (
+    <TidegateTable
+      key={attempt}
+      withFriend={withFriend}
+      onFinish={onFinish}
+      onRetry={() => restart(withFriend)}
+      onInvite={() => restart(true)}
+      onGrell={() => restart(false)}
+    />
+  );
 }
 
-function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () => void }) {
+const FRIEND_SEATS: readonly Seat[] = [SEATS[0]!, { name: 'Your friend', kind: 'friend' }];
+
+interface TableProps {
+  withFriend: boolean;
+  onFinish: FinishTable;
+  onRetry: () => void;
+  onInvite: () => void;
+  onGrell: () => void;
+}
+
+function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: TableProps) {
   const [ref, setRef] = useState<TableRef<'tidegate'> | null>(null);
   const [table, setTable] = useState<TidegateState | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,14 +72,14 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
   const [call, setCall] = useState<string | null>(null);
   const [ceremony, setCeremony] = useState<RevealResult | null>(null);
   const [final, setFinal] = useState<RevealResult | null>(null);
-  const [invite, setInvite] = useState(false);
+  const [invite, setInvite] = useState<TableInvite | 'opening' | null>(withFriend ? 'opening' : null);
   const wax = useStore((s) => s.progress.current?.wax ?? 0);
 
   useEffect(() => {
     let alive = true;
     let opened: TableRef<'tidegate'> | null = null;
     let off: (() => void) | null = null;
-    void engine.open({ seats: SEATS }).then((r) => {
+    void engine.open({ seats: withFriend ? FRIEND_SEATS : SEATS }).then((r) => {
       opened = r;
       if (!alive) {
         engine.close(r);
@@ -59,6 +87,7 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
       }
       setRef(r);
       off = engine.subscribe(r, setTable);
+      if (withFriend) void openInvite(r);
     });
     return () => {
       alive = false;
@@ -66,6 +95,23 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
       if (opened) engine.close(opened);
     };
   }, []);
+
+  /** Registers the friend's seat with the API once the table is on Sepolia; on the stand-in, Grell sits back down. */
+  async function openInvite(r: TableRef<'tidegate'>) {
+    const back = (body: string) => {
+      toast.show({ tone: 'warning', title: 'Grell keeps the seat', body });
+      onGrell();
+    };
+    try {
+      const seat = await engine.chainSeat(r);
+      if (!seat) return back('A friend can only sit at a table on Sepolia, and this one is a stand-in.');
+      const session = getSession();
+      if (!session) return back('Invites go through the Square: connect first (Settings → Account).');
+      setInvite(await api.createInvite(session.token, seat.contract, seat.tableId));
+    } catch (error) {
+      back(error instanceof Error ? error.message : 'The invite could not be written.');
+    }
+  }
 
   // Fines, compensation and tolls move sealed Wax in and out of Wren's purse.
   const money = useRef({ fines: 0, compensation: 0, tolls: 0 });
@@ -82,6 +128,10 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
     setBusy(true);
     try {
       return await engine.act(ref, action);
+    } catch (error) {
+      // Shown on the table's frame; the board stays where it was.
+      console.warn(error);
+      return undefined;
     } finally {
       setBusy(false);
     }
@@ -93,7 +143,7 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
     if (table.phase !== 'inspector' && table.phase !== 'inspect') return;
     const timer = setTimeout(() => {
       if (table.phase === 'inspector') {
-        void act({ type: 'inspector' }).then((r) => setCall(r?.reveal ? `Grell ${r.reveal.value.toLowerCase()}.` : null));
+        void act({ type: 'inspector' }).then((r) => setCall(r?.reveal ? `${inspector} ${r.reveal.value.toLowerCase()}.` : null));
       } else {
         void act({ type: 'ask' }).then((r) => {
           if (r?.reveal) setCeremony(r.reveal);
@@ -110,12 +160,13 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
     void engine
       .reveal(ref)
       .then(setFinal)
+      .catch((error: unknown) => console.warn(error))
       .finally(() => setBusy(false));
   });
 
-  const code = useMemo(() => Math.random().toString(36).slice(2, 8).toUpperCase(), []);
-
   if (!table) return <TurnBanner text="" stage="sealing" />;
+
+  const inspector = table.seats[1]?.name ?? 'The inspector';
 
   const seal = async () => {
     setPacked((p) => [...p, piece]);
@@ -127,10 +178,12 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
     table.phase === 'pack'
       ? `Gate ${table.gate + 1}: pack your crate and write the slate.`
       : table.phase === 'toll'
-        ? `Grell asks a toll of ${TOLL} Wax.`
+        ? `${inspector} asks a toll of ${TOLL} Wax.`
         : table.phase === 'done'
           ? 'The gates are done.'
-          : 'Grell’s turn.';
+          : withFriend
+            ? `${inspector} is deciding…`
+            : 'Grell’s turn.';
 
   const finish = () => {
     const txs = [...table.txs].filter((tx) => /honest|lied|call is unsealed|settled/.test(tx.label)).slice(-4);
@@ -217,7 +270,7 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
           </PixelButton>
         </div>
       ) : (
-        <p className={styles.flash}>{call ?? 'Grell looks the crate over.'}</p>
+        <p className={styles.flash}>{call ?? `${inspector} looks the crate over.`}</p>
       )}
 
       <div className={styles.seats}>
@@ -232,37 +285,48 @@ function TidegateTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: 
           />
         </TableSeat>
         <TableSeat seat={table.seats[1] ?? SEATS[1]!} active={table.phase === 'inspector' || table.phase === 'inspect'}>
-          {table.phase === 'pack' && (
+          {table.phase === 'pack' && !withFriend && (
             <span className={styles.tell} data-twitch={table.twitch || undefined}>
               {table.twitch ? 'His ear twitches.' : 'His ear is still.'}
             </span>
           )}
           {call && table.phase !== 'pack' && <span className={styles.tell}>{call}</span>}
         </TableSeat>
-        <PixelButton variant="glass" size="sm" onClick={() => setInvite((v) => !v)} aria-expanded={invite}>
-          Invite a friend to inspect
-        </PixelButton>
+        {!withFriend && table.gate === 0 && table.phase === 'pack' && table.declarations.length === 0 && (
+          <PixelButton variant="glass" size="sm" disabled={busy || table.stage !== 'ready'} onClick={onInvite}>
+            Invite a friend to inspect
+          </PixelButton>
+        )}
       </div>
       {invite && (
         <div className={styles.invite}>
-          <p className={styles.text}>
-            Table code <strong>{code}</strong> · link <code>{`${location.origin}/#table=${code}`}</code>
-          </p>
-          <PixelButton
-            variant="glass"
-            size="sm"
-            onClick={() => {
-              void navigator.clipboard?.writeText(`${location.origin}/#table=${code}`);
-              toast.show({ title: 'Link copied', body: 'Friend seats open with accounts (Phase 10). Grell keeps the seat until then.' });
-            }}
-          >
-            Copy link
-          </PixelButton>
-          <p className={styles.note}>A friend in Grell’s seat sees the slate and makes the call, and can no more see inside a crate than he can.</p>
+          {invite === 'opening' ? (
+            <p className={styles.text}>The table is being set on Sepolia for your friend…</p>
+          ) : (
+            <>
+              <p className={styles.text}>
+                Table code <strong>{invite.code}</strong> · link <code>{invite.link}</code>
+              </p>
+              <PixelButton
+                variant="glass"
+                size="sm"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(invite.link);
+                  toast.show({ title: 'Link copied', body: 'Your friend opens it, plays as a guest, and takes the inspector’s seat.' });
+                }}
+              >
+                Copy link
+              </PixelButton>
+              <PixelButton variant="glass" size="sm" disabled={busy} onClick={onGrell}>
+                Play against Grell instead
+              </PixelButton>
+            </>
+          )}
+          <p className={styles.note}>Your friend sees the slate and makes the call, and can no more see inside a crate than Grell can.</p>
         </div>
       )}
       <p className={styles.note}>
-        Caught lying: the crate is lost and a {FINE} Wax fine. An honest crate asked: Grell pays {COMPENSATION} Wax.
+        Caught lying: the crate is lost and a {FINE} Wax fine. An honest crate asked: the gate pays {COMPENSATION} Wax.
       </p>
       <UnderTheHood contract={table.contract} functions={['packCrate(goods, count, piece, inputProof)', 'inspectorMove()', 'payToll()', 'inspect()', 'finalize(revealId, cleartexts, proof)', 'settle()']} handles={table.handles} txs={table.txs} />
     </div>

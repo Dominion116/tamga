@@ -22,9 +22,15 @@ export const CREDITS: readonly CreditSection[] = [
   {
     title: 'Built with',
     entries: [
-      { role: 'Seals', name: 'Zama', url: 'https://www.zama.ai' },
+      { role: 'Seals', name: 'Zama FHEVM', url: 'https://www.zama.ai' },
+      { role: 'Sealed Wax', name: 'OpenZeppelin Confidential Contracts', url: 'https://github.com/OpenZeppelin/openzeppelin-confidential-contracts' },
+      { role: 'The city', name: 'Phaser', url: 'https://phaser.io' },
       { role: 'Interface', name: 'React', url: 'https://react.dev' },
       { role: 'Build', name: 'Vite', url: 'https://vite.dev' },
+      { role: 'The road to Sepolia', name: 'viem', url: 'https://viem.sh' },
+      { role: 'Accounts', name: 'Privy', url: 'https://www.privy.io' },
+      { role: 'Contracts toolkit', name: 'Hardhat', url: 'https://hardhat.org' },
+      { role: 'The courier office', name: 'Fastify and MongoDB Atlas', url: 'https://fastify.dev' },
     ],
   },
 ];

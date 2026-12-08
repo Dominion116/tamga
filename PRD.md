@@ -571,7 +571,7 @@ Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas 
 | GET | `/health` | Liveness and Atlas ping |
 
 ### 10.4 Faucet rules
-- The faucet sends **0.01 Sepolia ETH** per drip, at most once every 24 h per user *and* per address, under a global daily cap. ⏳ TUNE the amount after measuring the gas cost of one full chapter in Phase 12.
+- The faucet sends **0.05 Sepolia ETH** per drip, at most once every 24 h per user *and* per address, under a global daily cap (1 ETH, so 20 players a day). Tuned in Phase 12 from the measured gas of each game (`docs/contracts-gas.md`): enough for a whole table of every game but Lanternfall at 1–2 gwei. A table opens on Sepolia only when the purse covers its gas.
 - The faucet key lives only in the API's environment. The balance is monitored, and `/health` reports "faucet low".
 - In-game the faucet is "Top up your purse". The Judge's Path drips automatically.
 
@@ -734,12 +734,12 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** `npx hardhat test` green, all seven contracts deployed and verified on Sepolia, and one scripted full round per game recorded in `docs/tx-hashes.md`.
 
 ### Phase 12: Chain integration, end-to-end on Sepolia, and the submission (~6 h)
-- [ ] `ChainEngine` (§6.4) for every board. The MockEngine stays as an offline fallback when the chain is unreachable, clearly labelled.
-- [ ] Real reveals inside `UnsealCeremony` (tx links, VERIFIED backed by `finalize`). The last-seal refusal uses a real decryption denial.
-- [ ] The Tidegate friend seat over the API invite and a second guest wallet.
-- [ ] A full playthrough on Sepolia, Chapters I–V. Measure the gas per chapter and tune the faucet.
-- [ ] README (setup, architecture, what's encrypted and why, how to verify a reveal), `docs/*`, and the Credits.
-- [ ] Deploy the game. Make the Judge's Path work from a fresh browser in under 60 s.
+- [x] `ChainEngine` (§6.4) for every board. The MockEngine stays as an offline fallback when the chain is unreachable, clearly labelled.
+- [x] Real reveals inside `UnsealCeremony` (tx links, VERIFIED backed by `finalize`). The last-seal refusal uses a real decryption denial.
+- [x] The Tidegate friend seat over the API invite and a second guest wallet (`#table=CODE` opens the friend's seat).
+- [ ] A full playthrough on Sepolia, Chapters I–V. Waits on the Sepolia deploy. *(Done: the gas per game and chapter, measured on the mock in `docs/contracts-gas.md`, and the faucet tuned to 0.05 ETH.)*
+- [x] README (setup, architecture, what's encrypted and why, how to verify a reveal), `docs/*`, and the Credits. *(The team's names wait on Q6.)*
+- [ ] Deploy the game. Make the Judge's Path work from a fresh browser in under 60 s. Waits on the Sepolia deploy, the API env and the Vercel env.
 - [ ] Record the 3-minute video (§16), post on X, and submit the form.
 - **Exit:** a judge opening the link can play a sealed round and verify it on Sepolia, and the submission is in.
 

@@ -103,6 +103,19 @@ export interface Health {
   faucet: { enabled: boolean; low: boolean };
 }
 
+/** A Tidegate friend-seat invite (PRD §10.3): what anyone with the code may see. */
+export interface TableInvite {
+  code: string;
+  link: string;
+  game: 'tidegate';
+  contract: string;
+  tableId: string;
+  host: string;
+  seat: 'open' | 'taken' | 'yours';
+  youHost: boolean;
+  expiresAt: string;
+}
+
 export const api = {
   health: () => call<Health>('GET', '/health'),
   nonce: (address: string) => call<{ message: string; expiresAt: string }>('POST', '/auth/nonce', { body: { address } }),
@@ -115,4 +128,8 @@ export const api = {
   getSave: (token: string, slot: CloudSlot) => call<CloudSave>('GET', `/saves/${slot}`, { token }),
   putSave: (token: string, slot: CloudSlot, save: PutSave) => call<CloudSave>('PUT', `/saves/${slot}`, { token, body: save }),
   drip: (token: string, address?: string) => call<DripReply>('POST', '/faucet/drip', { token, body: address ? { address } : {} }),
+  createInvite: (token: string, contract: string, tableId: bigint) =>
+    call<TableInvite>('POST', '/tables', { token, body: { game: 'tidegate', contract, tableId: tableId.toString() } }),
+  getInvite: (code: string) => call<TableInvite>('GET', `/tables/${encodeURIComponent(code)}`),
+  joinInvite: (token: string, code: string) => call<TableInvite>('POST', `/tables/${encodeURIComponent(code)}/join`, { token }),
 };

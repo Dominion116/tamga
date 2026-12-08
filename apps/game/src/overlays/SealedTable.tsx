@@ -11,6 +11,7 @@ import { LanternVoteBoard } from '../sealed/boards/LanternVoteBoard';
 import type { FinishTable } from '../sealed/boards/LongWickBoard';
 import { LongWickBoard } from '../sealed/boards/LongWickBoard';
 import { TidegateBoard } from '../sealed/boards/TidegateBoard';
+import { TableFrame } from '../sealed/kit';
 import { useStore } from '../state/store';
 import { finishTable, leaveTable } from '../state/storyActions';
 
@@ -38,6 +39,7 @@ export function SealedTable(_: OverlayProps) {
     <>
       <Modal open onClose={() => setAsking(true)} title={GAME_NAMES[sealed.game]} variant="brass" width={316} height={176}>
         <Board onFinish={finishTable} />
+        <TableFrame />
       </Modal>
       <ConfirmDialog
         open={asking}

@@ -1,0 +1,189 @@
+import type { Hex } from 'viem';
+import type { GateCall, GateOutcome, TidegateState, TxRecord } from '../engine';
+import { GOODS } from '../engine';
+import { COMPENSATION, FINE, GATES, TOLL } from '../mock/tidegate';
+import type { ChainTable } from './core';
+import type { ChainRules } from './ChainEngine';
+
+/*
+ * The Tidegate on Sepolia (Tidegate.sol). Each crate's piece bit is sealed by the player; the
+ * pieces through stay sealed until the last gate, when the contract unseals the count. Against
+ * Grell, his call is drawn sealed before the crate is packed and his ear twitch is unsealed as a
+ * tell. Against a friend (seat 1 joined from an invite), the friend makes the call and opens the
+ * crate from their own wallet, and this client follows the contract until they have.
+ */
+
+const CALLS: readonly GateCall[] = ['wave', 'toll', 'inspect'];
+const CALL_WORDS: Record<GateCall, string> = { wave: 'WAVES YOU ON', toll: 'ASKS A TOLL', inspect: 'INSPECTS' };
+/** Tidegate.sol's phases. */
+const PHASE = { pack: 1, inspector: 2, toll: 3, inspect: 4, done: 5 } as const;
+
+interface GateLocal {
+  friend: boolean;
+  /** What the player sealed in each crate (their own knowledge). */
+  crates: boolean[];
+  /** The last finalize: the proof the run's result stands on. */
+  proof: TxRecord | null;
+}
+
+type Table = ChainTable<TidegateState>;
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Waits for the friend's move: until the contract leaves `phase`, or a reveal is pending. */
+async function awaitFriend(table: Table, phase: number): Promise<void> {
+  table.stage('confirming');
+  for (;;) {
+    const t = await table.read<{ phase: number; pendingReveal: bigint; closed: boolean }>('getTable', [table.tableId]);
+    if (t.phase !== phase || t.pendingReveal !== 0n || t.closed) return;
+    await wait(4_000);
+  }
+}
+
+/** The gate is settled on-chain: the same arithmetic here, then the next gate's tell or the count. */
+async function settle(table: Table, local: GateLocal, outcome: GateOutcome): Promise<void> {
+  const s = table.state;
+  const piece = local.crates[s.gate] ?? false;
+  const base = {
+    outcomes: [...s.outcomes, outcome],
+    piecesThrough: s.piecesThrough + ((outcome === 'waved' || outcome === 'tolled') && piece ? 1 : 0),
+    fines: s.fines + (outcome === 'lied' ? FINE : 0),
+    compensation: s.compensation + (outcome === 'honest' ? COMPENSATION : 0),
+    tolls: s.tolls + (outcome === 'tolled' ? TOLL : 0),
+  };
+  if (outcome === 'lied') {
+    table.set({ ...base, phase: 'done', result: 'lost' });
+    return;
+  }
+  if (s.gate + 1 === GATES) {
+    const opened = await table.mustFinalize('The pieces through are counted');
+    local.proof = opened.tx;
+    const through = Number(opened.values[0] ?? 0n);
+    table.set({ ...base, piecesThrough: through, phase: 'done', result: through >= s.piecesNeeded ? 'won' : 'lost' });
+    return;
+  }
+  let twitch = false;
+  if (!local.friend) {
+    const opened = await table.mustFinalize('Grell’s ear is watched');
+    twitch = opened.values[0] === 1n;
+  }
+  table.set({ ...base, gate: s.gate + 1, phase: 'pack', call: null, twitch });
+}
+
+/** The call is public: wave settles the gate, toll and inspect wait on the player or inspector. */
+async function applyCall(table: Table, local: GateLocal, call: GateCall): Promise<void> {
+  table.set({ call, phase: call === 'toll' ? 'toll' : call === 'inspect' ? 'inspect' : table.state.phase });
+  if (call === 'wave') await settle(table, local, 'waved');
+}
+
+export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
+  game: 'tidegate',
+
+  initial: ({ seats }, id) => ({
+    id,
+    stage: 'ready',
+    seats,
+    contract: 'Tidegate',
+    handles: 0,
+    txs: [],
+    gate: 0,
+    phase: 'pack',
+    twitch: false,
+    declarations: [],
+    call: null,
+    outcomes: [],
+    fines: 0,
+    compensation: 0,
+    tolls: 0,
+    piecesThrough: 0,
+    piecesNeeded: 2,
+    result: null,
+  }),
+
+  async create(table, { seats }) {
+    const friend = seats[1]?.kind === 'friend';
+    const { receipt } = await table.send(friend ? 'The gates open for a friend' : 'The gates open; Grell takes his post', 'createTable', [friend], 2);
+    table.tableIdFrom(receipt);
+    if (!friend) {
+      const opened = await table.mustFinalize('Grell’s ear is watched');
+      table.set({ twitch: opened.values[0] === 1n });
+    }
+    return { friend, crates: [], proof: null };
+  },
+
+  async act(table, local, action) {
+    const s = table.state;
+    const gate = `Gate ${s.gate + 1}`;
+    const id = table.tableId;
+    switch (action.type) {
+      case 'pack': {
+        if (s.phase !== 'pack') throw new Error('Not packing now');
+        const sealed = await table.seal([{ type: 'ebool', value: action.piece }]);
+        const { tx } = await table.send(`${gate}: crate sealed, declared ${action.count} ${action.goods}`, 'pack', [
+          id,
+          sealed.handles[0],
+          sealed.inputProof,
+          GOODS.indexOf(action.goods),
+          action.count,
+        ], 1);
+        local.crates[s.gate] = action.piece;
+        table.set({ declarations: [...s.declarations, { goods: action.goods, count: action.count }], phase: 'inspector' });
+        return { tx };
+      }
+      case 'inspector': {
+        if (s.phase !== 'inspector') throw new Error('Not the inspector’s turn');
+        if (local.friend) {
+          await awaitFriend(table, PHASE.inspector);
+          const [, , , , , lastCall] = await table.read<readonly [number, number, number, number, boolean, number]>('runState', [id]);
+          const call = CALLS[lastCall] ?? 'wave';
+          const made = await table.eventTx(`${gate}: ${s.seats[1]?.name ?? 'your friend'} makes the call`, 'Called');
+          await applyCall(table, local, call);
+          return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'Your friend', value: CALL_WORDS[call], tx: made } } : { tx: null };
+        }
+        const { tx } = await table.send(`${gate}: the inspector makes his call`, 'inspectorMove', [id], 1);
+        const opened = await table.mustFinalize(`${gate}: the call is unsealed`);
+        const call = CALLS[Number(opened.values[0] ?? 0n)] ?? 'wave';
+        await applyCall(table, local, call);
+        return { tx, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: opened.tx } };
+      }
+      case 'pay': {
+        if (s.phase !== 'toll') throw new Error('No toll asked');
+        const { tx } = await table.send(`${gate}: toll paid`, 'payToll', [id]);
+        await settle(table, local, 'tolled');
+        return { tx };
+      }
+      case 'refuse': {
+        if (s.phase !== 'toll') throw new Error('No toll asked');
+        const { tx } = await table.send(`${gate}: toll refused`, 'refuseToll', [id]);
+        table.set({ phase: 'inspect' });
+        return { tx };
+      }
+      case 'ask': {
+        if (s.phase !== 'inspect') throw new Error('No inspection now');
+        let tx: TxRecord | null = null;
+        if (local.friend) await awaitFriend(table, PHASE.inspect);
+        else tx = (await table.send(`${gate}: the crate is asked`, 'inspect', [id], 1)).tx;
+        const opened = await table.mustFinalize(`${gate}: the crate answers`);
+        const honest = opened.values[0] === 0n;
+        local.proof = opened.tx;
+        await settle(table, local, honest ? 'honest' : 'lied');
+        return { tx, reveal: { label: `${gate}: does the crate match its slate?`, value: honest ? 'HONEST' : 'LIED', tx: opened.tx } };
+      }
+    }
+  },
+
+  async readOwn(table, local) {
+    if (local.crates[table.state.gate] === undefined) return false;
+    const [piece] = await table.read<readonly [Hex, Hex]>('crateOf', [table.tableId]);
+    return (await table.own(piece)) === true;
+  },
+
+  async reveal(table, local) {
+    const s = table.state;
+    if (s.phase !== 'done' || !local.proof) throw new Error('The gates are not finished');
+    return {
+      label: 'The Tidegates',
+      value: `${s.piecesThrough} of ${s.piecesNeeded} pieces through · fines ${s.fines} · compensation ${s.compensation}`,
+      tx: local.proof,
+    };
+  },
+};

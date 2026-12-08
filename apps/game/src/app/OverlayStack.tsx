@@ -3,6 +3,7 @@ import { DialogueBox } from '../components/dialogue/DialogueBox';
 import { Codex } from '../overlays/Codex';
 import { DevMenu } from '../overlays/DevMenu';
 import { DialogueHistory } from '../overlays/DialogueHistory';
+import { FriendSeat } from '../overlays/FriendSeat';
 import { Inventory } from '../overlays/Inventory';
 import { ItemInspect } from '../overlays/ItemInspect';
 import { JudgeIntro } from '../overlays/JudgeIntro';
@@ -32,6 +33,7 @@ const OVERLAYS: Record<OverlayId, ComponentType<OverlayProps>> = {
   letter: LetterView,
   sealed: SealedTable,
   saveConflict: SaveConflict,
+  friendSeat: FriendSeat,
 };
 
 /**
