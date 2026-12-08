@@ -92,8 +92,12 @@ npm run rounds:sepolia                          # one full round per game → do
 `scripts/deploy.ts` deploys `Wax` (owned by the deployer) and the six games. It writes
 `packages/shared/src/addresses.sepolia.json`, makes `WAX_MINTER` the Wax minter, and verifies each
 contract on Etherscan with `hardhat-verify`. `scripts/rounds.ts` plays one scripted round of every
-game and records each transaction. On the in-process network (`npm run rounds`) it is a dry run on
-the mock.
+game and records each transaction. Its dry run is the test `test/Rounds.ts`, on the mock, which
+also totals the gas of each round in [contracts-gas.md](contracts-gas.md).
+
+Commit the new `addresses.sepolia.json`: the game reads it at build time (`@tamga/shared`'s
+`contractAddress`), with the ABIs in `packages/shared/src/abis.ts` (`npm run abis` after a
+contract change). Until it holds addresses, every table plays on the stand-in.
 
 The API faucet mints Wax when `WAX_ADDRESS` is set on Render, and the faucet key must be the
 minter.

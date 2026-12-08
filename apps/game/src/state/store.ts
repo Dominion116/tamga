@@ -33,7 +33,8 @@ export type OverlayId =
   | 'inspect'
   | 'letter'
   | 'sealed'
-  | 'saveConflict';
+  | 'saveConflict'
+  | 'friendSeat';
 
 /** The conversation on screen (PRD §5.7). */
 export interface DialogueState {

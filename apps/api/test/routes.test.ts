@@ -240,8 +240,8 @@ describe('faucet', () => {
     const { token, address } = await signIn(api, KEYS.alice);
     const first = await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(token), payload: {} });
     expect(first.statusCode).toBe(200);
-    expect(first.json()).toMatchObject({ address, amountWei: (10n ** 16n).toString(), wax: { minted: false } });
-    expect(api.sent).toEqual([{ to: address, amountWei: 10n ** 16n }]);
+    expect(first.json()).toMatchObject({ address, amountWei: (5n * 10n ** 16n).toString(), wax: { minted: false } });
+    expect(api.sent).toEqual([{ to: address, amountWei: 5n * 10n ** 16n }]);
 
     const second = await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(token), payload: {} });
     expect(second.statusCode).toBe(429);
@@ -277,7 +277,7 @@ describe('faucet', () => {
   });
 
   it('stops at the global daily cap', async () => {
-    api = await testApi({ FAUCET_DAILY_CAP_WEI: (10n ** 16n).toString() });
+    api = await testApi({ FAUCET_DAILY_CAP_WEI: (5n * 10n ** 16n).toString() });
     const alice = await signIn(api, KEYS.alice);
     const bob = await signIn(api, KEYS.bob);
     expect((await api.app.inject({ method: 'POST', url: '/faucet/drip', headers: bearer(alice.token), payload: {} })).statusCode).toBe(200);

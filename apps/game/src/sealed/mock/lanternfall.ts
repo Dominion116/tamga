@@ -15,8 +15,8 @@ export const FLOORS = 3;
 export const SIGHTING_EVERY = 5;
 const WARM = 2;
 const CATCH = 1;
-const START: Tile = { x: 0, y: GRID - 1 };
-const STAIRS: Tile = { x: GRID - 1, y: 0 };
+export const START: Tile = { x: 0, y: GRID - 1 };
+export const STAIRS: Tile = { x: GRID - 1, y: 0 };
 
 /** A loop through waypoints, tile by tile (straight legs only). */
 function loop(...points: Tile[]): Tile[] {
@@ -53,7 +53,7 @@ const FLOOR_WARDENS: readonly (readonly { name: string; route: Tile[]; pell?: bo
   ],
 ];
 
-function wardensFor(floor: number): Warden[] {
+export function wardensFor(floor: number): Warden[] {
   return (FLOOR_WARDENS[floor] ?? []).map((w, i) => ({
     name: w.name,
     route: w.route,

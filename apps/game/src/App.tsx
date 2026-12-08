@@ -3,6 +3,8 @@ import { useApplySettings } from './app/applySettings';
 import { Shell } from './app/Shell';
 import { ToastViewport } from './components/ui';
 import { accountsEnabled } from './net/config';
+import { setInviteCode } from './overlays/FriendSeat';
+import { openOverlay } from './state/actions';
 import { useStore } from './state/store';
 import { resumeAtBoot } from './wallet/account';
 
@@ -26,6 +28,13 @@ export function App() {
   const privy = useStore((s) => s.session.privy);
   useApplySettings();
   useEffect(resumeAtBoot, []);
+  // A friend's invite (#table=CODE): the inspector's seat opens over whatever screen is up.
+  useEffect(() => {
+    const match = /^#table=([A-Za-z0-9]{6})$/.exec(hash);
+    if (!match?.[1]) return;
+    setInviteCode(match[1]);
+    openOverlay('friendSeat');
+  }, [hash]);
   return (
     <>
       {hash === '#dev' ? (

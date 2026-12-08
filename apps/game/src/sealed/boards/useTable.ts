@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Action, ActResult, EngineGame, OpenParams, OwnValue, RevealResult, TableRef, TableState } from '../engine';
+import { NotGranted } from '../engine';
 import type { MockEngine } from '../mock/MockEngine';
 
-/** The engine a board talks to: the MockEngine now, a ChainEngine in Phase 12. */
+/** The engine a board talks to: the switch between the ChainEngine and the MockEngine (engines.ts). */
 type Engine<G extends EngineGame> = Pick<MockEngine<G, unknown>, 'open' | 'act' | 'readOwn' | 'reveal' | 'subscribe' | 'close'>;
 
 export interface Table<G extends EngineGame> {
@@ -60,6 +61,12 @@ export function useTable<G extends EngineGame>(
       setBusy(true);
       try {
         return await work(ref);
+      } catch (error) {
+        // A refusal is the answer a board asks for (the Appraisal's own card); anything else is
+        // already on the table's frame in the world's words, and the board simply stays ready.
+        if (error instanceof NotGranted) throw error;
+        console.warn(error);
+        return undefined;
       } finally {
         setBusy(false);
       }
