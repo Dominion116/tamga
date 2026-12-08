@@ -13,7 +13,8 @@ import {
   PixelToggle,
   toast,
 } from '../components/ui';
-import { closeOverlay, patchSettings, resetAccountChoice, resetSettings } from '../state/actions';
+import { AccountTab } from '../components/account/AccountTab';
+import { patchSettings, resetSettings } from '../state/actions';
 import type { MotionMode, ScaleSetting, TextSize, TextSpeed } from '../state/settings';
 import { useStore } from '../state/store';
 import styles from './SettingsPanel.module.css';
@@ -138,37 +139,6 @@ function ControlsTab() {
         </tbody>
       </table>
       <p className={styles.note}>Rebinding comes later. This chart is read-only.</p>
-    </div>
-  );
-}
-
-function AccountTab() {
-  const account = useStore((s) => s.account);
-  const status =
-    account.mode === 'guest'
-      ? `Playing as a guest: ${account.displayName ?? 'Courier'}.`
-      : account.mode === 'account'
-        ? 'Signed in (a local placeholder: real sign-in is not wired up yet).'
-        : 'No choice made yet.';
-  return (
-    <div className={styles.fields}>
-      <p className={styles.status}>{status}</p>
-      <p className={styles.note}>
-        Upgrading a guest to an account, exporting the guest key, signing out and topping up the purse arrive with
-        accounts and wallets.
-      </p>
-      <div>
-        <PixelButton
-          variant="parchment"
-          size="sm"
-          onClick={() => {
-            resetAccountChoice();
-            closeOverlay('settings');
-          }}
-        >
-          Change how you play
-        </PixelButton>
-      </div>
     </div>
   );
 }

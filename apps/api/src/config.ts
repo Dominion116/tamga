@@ -40,6 +40,9 @@ const schema = z.object({
     .string()
     .regex(/^0x[0-9a-fA-F]{64}$/, 'must be a 0x-prefixed 32-byte hex key')
     .optional(),
+  /** Privy (PRD §11.1). Without both, /auth/privy and /auth/upgrade answer 503 and guests still play. */
+  PRIVY_APP_ID: z.string().min(1).optional(),
+  PRIVY_APP_SECRET: z.string().min(1).optional(),
   FAUCET_DRIP_WEI: wei(ETH / 100n),
   FAUCET_DAILY_CAP_WEI: wei(ETH),
   FAUCET_LOW_WEI: wei(ETH / 5n),
@@ -56,6 +59,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   if (parsed.data.FAUCET_PRIVATE_KEY && !parsed.data.SEPOLIA_RPC_URL) {
     throw new Error('Invalid environment:\n  SEPOLIA_RPC_URL: required when FAUCET_PRIVATE_KEY is set');
+  }
+  if (Boolean(parsed.data.PRIVY_APP_ID) !== Boolean(parsed.data.PRIVY_APP_SECRET)) {
+    throw new Error('Invalid environment:\n  PRIVY_APP_ID, PRIVY_APP_SECRET: set both, or neither');
   }
   return parsed.data;
 }

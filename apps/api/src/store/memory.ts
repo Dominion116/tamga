@@ -50,6 +50,55 @@ export class MemoryStore implements Store {
     return copy(user);
   }
 
+  async userByPrivyDid(did: string): Promise<User | null> {
+    const user = [...this.users.values()].find((u) => u.privyDid === did);
+    return user ? copy(user) : null;
+  }
+
+  async createAccount(did: string, address: Address, displayName: string, now: Date): Promise<User | null> {
+    const existing = await this.userByPrivyDid(did);
+    if (existing) return existing;
+    if (await this.userByAddress(address)) return null;
+    const user: User = { id: id(), kind: 'account', privyDid: did, displayName, addresses: [address], createdAt: now, lastSeenAt: now };
+    this.users.set(user.id, user);
+    return copy(user);
+  }
+
+  async addAddress(userId: string, address: Address): Promise<boolean> {
+    const user = this.users.get(userId);
+    if (!user) return false;
+    const owner = await this.userByAddress(address);
+    if (owner && owner.id !== userId) return false;
+    if (!user.addresses.includes(address)) user.addresses.push(address);
+    return true;
+  }
+
+  async upgradeGuest(guestId: string, did: string): Promise<User | null> {
+    const guest = this.users.get(guestId);
+    if (!guest || guest.kind !== 'guest' || (await this.userByPrivyDid(did))) return null;
+    guest.kind = 'account';
+    guest.privyDid = did;
+    guest.upgradedFrom = guestId;
+    return copy(guest);
+  }
+
+  async mergeGuest(guestId: string, accountId: string): Promise<User | null> {
+    const guest = this.users.get(guestId);
+    const account = this.users.get(accountId);
+    if (!guest || guest.kind !== 'guest' || !account) return null;
+    for (const [key, save] of [...this.saves]) {
+      if (save.userId !== guestId) continue;
+      await this.putSave({ ...save, userId: accountId });
+      this.saves.delete(key);
+    }
+    this.users.delete(guestId);
+    guest.addresses.forEach((a) => {
+      if (!account.addresses.includes(a)) account.addresses.push(a);
+    });
+    account.upgradedFrom = guestId;
+    return copy(account);
+  }
+
   async touchUser(userId: string, now: Date): Promise<void> {
     const user = this.users.get(userId);
     if (user) user.lastSeenAt = now;

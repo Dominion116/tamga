@@ -10,9 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@privy-io/react-auth": "^3.52.2",
+    "@zama-fhe/sdk": "^3.9.2",
     "phaser": "^4.2.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "viem": "^2.57.16"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

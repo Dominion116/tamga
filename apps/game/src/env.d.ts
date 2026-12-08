@@ -13,6 +13,12 @@ interface ImportMetaEnv {
   readonly PROD: boolean;
   readonly MODE: string;
   readonly BASE_URL: string;
+  /** The Tamga API (apps/api on Render). Unset: the game plays offline, saves stay on the device. */
+  readonly VITE_API_URL?: string;
+  /** The Privy app id. Unset: only guests can play. */
+  readonly VITE_PRIVY_APP_ID?: string;
+  /** A Sepolia RPC for balances and the sealed tables. Defaults to a public one. */
+  readonly VITE_SEPOLIA_RPC_URL?: string;
 }
 
 interface ImportMeta {

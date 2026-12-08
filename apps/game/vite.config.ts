@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // The Zama SDK's encryption worker is a module worker that loads chunks of its own.
+  worker: { format: 'es' },
   build: {
     // Output stays in apps/game/dist: the Vercel project's Root Directory is apps/game, and
     // apps/game/vercel.json's paths are relative to it.

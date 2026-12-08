@@ -1,0 +1,30 @@
+.text {
+  margin: 0 0 var(--s-4);
+  line-height: calc(10 * var(--px));
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+}
+
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  border-left: calc(2 * var(--px)) solid var(--candle-500);
+  background: var(--ink-200);
+  line-height: calc(10 * var(--px));
+}
+
+.label {
+  color: var(--candle-700);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+}
+
+.meta {
+  color: var(--ink-500);
+}

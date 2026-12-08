@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Glyph } from '../components/ui';
-import { goTo, openOverlay, playAsGuest } from '../state/actions';
+import { goTo, openOverlay } from '../state/actions';
+import { playAsGuest } from '../wallet/account';
 import { getState } from '../state/store';
 import styles from './BootLoader.module.css';
 

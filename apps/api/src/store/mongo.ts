@@ -156,6 +156,74 @@ export class MongoStore implements Store {
     }
   }
 
+  async userByPrivyDid(did: string): Promise<User | null> {
+    const doc = await this.users.findOne({ privyDid: did });
+    return doc ? toUser(doc) : null;
+  }
+
+  async createAccount(did: string, address: Address, displayName: string, now: Date): Promise<User | null> {
+    // Every user has at least one address, so the unique multikey index never sees an empty array.
+    const doc: UserDoc = { _id: new ObjectId(), kind: 'account', privyDid: did, displayName, addresses: [address], createdAt: now, lastSeenAt: now };
+    try {
+      await this.users.insertOne(doc);
+      return toUser(doc);
+    } catch (error) {
+      if (!isDuplicate(error)) throw error;
+      // Either the DID (two sign-ins at once: return that account) or the address (someone else's).
+      return this.userByPrivyDid(did);
+    }
+  }
+
+  async addAddress(userId: string, address: Address): Promise<boolean> {
+    const _id = oid(userId);
+    if (!_id) return false;
+    try {
+      const result = await this.users.updateOne({ _id }, { $addToSet: { addresses: address } });
+      return result.matchedCount === 1;
+    } catch (error) {
+      // The unique index on addresses: another user signed for it first.
+      if (isDuplicate(error)) return false;
+      throw error;
+    }
+  }
+
+  async upgradeGuest(guestId: string, did: string): Promise<User | null> {
+    const _id = oid(guestId);
+    if (!_id) return null;
+    try {
+      const doc = await this.users.findOneAndUpdate(
+        { _id, kind: 'guest' },
+        { $set: { kind: 'account', privyDid: did, upgradedFrom: guestId } },
+        { returnDocument: 'after' },
+      );
+      return doc ? toUser(doc) : null;
+    } catch (error) {
+      // The unique index on privyDid: the account was made meanwhile; the caller merges instead.
+      if (isDuplicate(error)) return null;
+      throw error;
+    }
+  }
+
+  async mergeGuest(guestId: string, accountId: string): Promise<User | null> {
+    const guestOid = oid(guestId);
+    const accountOid = oid(accountId);
+    if (!guestOid || !accountOid) return null;
+    const guest = await this.users.findOne({ _id: guestOid, kind: 'guest' });
+    if (!guest || !(await this.users.findOne({ _id: accountOid }))) return null;
+    // Saves first (each slot keeps the newer), then the guest goes, then its addresses join the
+    // account: the unique address index allows each address on one user only.
+    const saves = await this.saves.find({ userId: guestOid }).toArray();
+    for (const save of saves) await this.putSave({ ...toSave(save), userId: accountId });
+    await this.saves.deleteMany({ userId: guestOid });
+    await this.users.deleteOne({ _id: guestOid });
+    const doc = await this.users.findOneAndUpdate(
+      { _id: accountOid },
+      { $addToSet: { addresses: { $each: guest.addresses } }, $set: { upgradedFrom: guestId } },
+      { returnDocument: 'after' },
+    );
+    return doc ? toUser(doc) : null;
+  }
+
   async touchUser(id: string, now: Date): Promise<void> {
     const _id = oid(id);
     if (_id) await this.users.updateOne({ _id }, { $set: { lastSeenAt: now } });

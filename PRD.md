@@ -539,7 +539,7 @@ Every game uses the same onchain pattern (§9.1). All randomness comes from `FHE
 ## 10. Backend API (Node.js + MongoDB Atlas)
 
 ### 10.1 Stack
-Fastify, TypeScript, the official `mongodb` driver, `zod` validation, `@fastify/cors`, `@fastify/rate-limit`, JWTs (`jose`), viem (guest signature checks and faucet transfers), and `@privy-io/server-auth` (Privy token verification). ⏳ VERIFY the Privy server package name.
+Fastify, TypeScript, the official `mongodb` driver, `zod` validation, `@fastify/cors`, `@fastify/rate-limit`, JWTs (`jose`), viem (signature checks and faucet transfers), and `@privy-io/node` (Privy access-token verification; `@privy-io/server-auth` is deprecated, checked in Phase 10).
 
 Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas runs on a free M0 cluster.
 
@@ -559,10 +559,10 @@ Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas 
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/auth/guest/nonce` | Takes the guest address and returns a nonce message |
+| POST | `/auth/nonce` (alias `/auth/guest/nonce`) | Takes an address and returns a nonce message |
 | POST | `/auth/guest/verify` | Takes the signed nonce, creates or loads the guest user, returns a JWT |
-| POST | `/auth/privy` | Takes a Privy access token, verifies it, creates or loads the account user, returns a JWT |
-| POST | `/auth/upgrade` | Guest JWT plus a Privy token: links the guest's addresses and saves to the account |
+| POST | `/auth/privy` | Takes a Privy access token and the nonce signed by the account's wallet, verifies both, creates or loads the account user, returns a JWT |
+| POST | `/auth/upgrade` | Guest JWT plus a Privy token and a signed nonce: the guest becomes the account, or merges into an existing one (addresses join; each save slot keeps the newer copy) |
 | GET / PATCH | `/me` | Profile; display name |
 | GET / PUT | `/saves/:slot` | Cloud saves (§6.3) |
 | POST | `/faucet/drip` | Sends Sepolia ETH (for gas) and mints Wax to the user's address |
@@ -588,7 +588,8 @@ Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas 
 ### 11.1 Account mode (Privy)
 - Email and Google login create an **embedded EVM wallet** on Sepolia. External wallets (for example MetaMask) are also offered through Privy for players who prefer them.
 - The viem `WalletClient` uses Privy's EIP-1193 provider.
-- Game transactions and EIP-712 decryption permits are signed **without a confirmation dialog**, after one up-front consent screen ("Tamga will sign game moves for you on Sepolia testnet."). ⏳ VERIFY the Privy configuration that does this.
+- Game transactions and EIP-712 decryption permits are signed **without a confirmation dialog**, after one up-front consent screen ("Tamga will sign game moves for you on Sepolia testnet."). In `@privy-io/react-auth` 3.x this is `embeddedWallets.showWalletUIs: false` (checked in Phase 10). External wallets still ask, as their owners expect.
+- Privy's package is large, so it loads only when someone signs in or returns signed in; a guest never downloads it.
 
 ### 11.2 Guest mode
 - On first "Play as guest", the client generates a key with viem `generatePrivateKey`, stores it in IndexedDB, signs the API nonce, and receives a guest JWT. The faucet then drips automatically.
@@ -597,10 +598,10 @@ Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas 
 
 ### 11.3 FHE client wrapper (`src/fhe/`)
 - One SDK instance per session, created lazily when the first sealed game opens.
-- `encrypt(contract, values)` builds the input with `createEncryptedInput(...).add8/add16/addBool(...).encrypt()` and returns handles and the `inputProof`.
+- `encrypt(contract, values)` takes typed values (`{ type: 'euint8', value }`, …) and returns handles and the `inputProof`. (The 3.x SDK's `sdk.encrypt` replaces the older `createEncryptedInput(...).add8(...).encrypt()` builder.)
 - `decryptOwn(handle, contract)` performs user decryption with the EIP-712 permit, signed silently by the embedded or guest wallet and cached for its TTL.
 - `publicDecrypt(handles)` returns cleartexts and the proof for `finalize`.
-- ⏳ VERIFY the package: the docs show both `@zama-fhe/relayer-sdk` and `@zama-fhe/sdk` 3.x. Pin one in Phase 10, and confirm with a live Sepolia call before building on it.
+- Package: **`@zama-fhe/sdk` ^3.9.2** (pinned in Phase 10; `@zama-fhe/relayer-sdk` is deprecated). Its Sepolia preset carries the relayer (`relayer.testnet.zama.org`, no key needed) and the ACL and KMS addresses; encryption runs in a Web Worker when the browser allows. The SDK loads in its own chunk the first time a seal is made or read. ⏳ The live smoke test (dev menu → "Seal one value on Sepolia") runs once the deployed page can be opened.
 - Every SDK error is mapped to an in-world message (§5.14), with the raw error in the Under the hood drawer.
 
 ---
@@ -715,11 +716,12 @@ Each phase is the smallest unit that ends with something clickable and a clear e
 - **Exit:** the deployed API creates guest users, stores and returns saves, and drips Sepolia ETH within its limits.
 
 ### Phase 10: Wallets, accounts and cloud saves in the client (~4 h)
-- [ ] Guest wallet (§11.2) and the `FirstVisitChoice` made real.
-- [ ] Privy embedded wallet login (§11.1), the `/auth/privy` route, and guest-to-account upgrade.
-- [ ] `AccountChip`, the balance, "Top up your purse", and the Settings → Account tab.
-- [ ] Cloud-save sync and conflict prompt (§6.3).
-- [ ] The FHE client wrapper (§11.3), initialised against Sepolia with a single live `encrypt` call as a smoke test.
+- [x] Guest wallet (§11.2) and the `FirstVisitChoice` made real.
+- [x] Privy embedded wallet login (§11.1), the `/auth/privy` route, and guest-to-account upgrade.
+- [x] `AccountChip`, the balance, "Top up your purse", and the Settings → Account tab.
+- [x] Cloud-save sync and conflict prompt (§6.3).
+- [ ] The FHE client wrapper (§11.3), initialised against Sepolia with a single live `encrypt` call as a smoke test. *The wrapper is written and typechecks against the real SDK; the live call waits on opening the deployed page.*
+- *Not yet run end to end: the exit needs the API on Render (Atlas, faucet key), a Privy app, and `VITE_API_URL` / `VITE_PRIVY_APP_ID` on Vercel.*
 - **Exit:** a new browser can play as a guest, be funded, sign in with email, upgrade, and see the same saves on a second device.
 
 ### Phase 11: Contracts and tests (~8 h)

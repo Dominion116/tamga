@@ -1,12 +1,19 @@
-import { PixelButton, PixelPanel, toast } from '../../components/ui';
-import { playAsGuest, signInStub } from '../../state/actions';
+import { useState } from 'react';
+import { ConsentDialog } from '../../components/account/ConsentDialog';
+import { PixelButton, PixelPanel } from '../../components/ui';
+import { accountsEnabled } from '../../net/config';
+import { useStore } from '../../state/store';
+import { playAsGuest, signIn } from '../../wallet/account';
 import styles from './FirstVisitChoice.module.css';
 
 /**
- * The one-screen choice on a first visit (PRD §5.3, §11): play as a guest, or sign in. Both are
- * local flags for now; real accounts arrive in Phase 10. It can be changed in Settings → Account.
+ * The one-screen choice on a first visit (PRD §5.3, §11): play as a guest, or sign in. It can be
+ * changed later in Settings → Account (a guest can upgrade without losing anything).
  */
 export function FirstVisitChoice() {
+  const consented = useStore((s) => s.account.consented);
+  const [asking, setAsking] = useState(false);
+  const startSignIn = () => (consented ? void signIn() : setAsking(true));
   return (
     <PixelPanel variant="parchment" title="Before you set out" className={styles.panel}>
       <div className={styles.options}>
@@ -17,22 +24,23 @@ export function FirstVisitChoice() {
           <p className={styles.text}>Start at once. Your seal-key stays in this browser, and you can make an account later.</p>
         </div>
         <div className={styles.option}>
-          <PixelButton
-            variant="parchment"
-            onClick={() => {
-              signInStub();
-              toast.show({
-                tone: 'info',
-                title: 'Sign-in is not wired up yet',
-                body: 'You are marked as signed in on this device for now.',
-              });
-            }}
-          >
+          <PixelButton variant="parchment" onClick={startSignIn}>
             Sign in
           </PixelButton>
-          <p className={styles.text}>Use email or a wallet, and carry your letters to any device.</p>
+          <p className={styles.text}>
+            {accountsEnabled ? 'Use email, Google or a wallet, and carry your letters to any device.' : 'Accounts are not open on this build yet.'}
+          </p>
         </div>
       </div>
+      <ConsentDialog
+        open={asking}
+        action="Sign in"
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          void signIn();
+        }}
+      />
     </PixelPanel>
   );
 }

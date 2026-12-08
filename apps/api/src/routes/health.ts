@@ -2,11 +2,12 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { Deps } from '../app.js';
 
 /**
- * GET /health (PRD §10.3, §10.4): liveness, an Atlas ping, and the faucet's state. Render checks
+ * GET /health (PRD §10.3, §10.4): liveness, an Atlas ping, the faucet's state, and whether
+ * account sign-in (Privy) is on, so the game knows whether to offer it. Render checks
  * it; a 503 means the database is unreachable.
  */
 export const healthRoutes =
-  ({ store, chain, config }: Deps): FastifyPluginAsync =>
+  ({ store, chain, config, privy }: Deps): FastifyPluginAsync =>
   async (app) => {
     app.get('/health', async (_request, reply) => {
       const db = await store.ping();
@@ -22,6 +23,6 @@ export const healthRoutes =
           faucet = { enabled: true, low: true };
         }
       }
-      return reply.code(db ? 200 : 503).send({ ok: db, db: db ? 'up' : 'down', faucet: { ...faucet, ...(faucet.low ? { warning: 'faucet low' } : {}) } });
+      return reply.code(db ? 200 : 503).send({ ok: db, db: db ? 'up' : 'down', accounts: privy ? 'on' : 'off', faucet: { ...faucet, ...(faucet.low ? { warning: 'faucet low' } : {}) } });
     });
   };
