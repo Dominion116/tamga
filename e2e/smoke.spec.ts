@@ -44,6 +44,9 @@ async function devMenu(page: Page, action: string): Promise<void> {
 test('New Game to Chapter II, through the first sealed table', async ({ page }) => {
   await page.goto('/');
 
+  // The landing page comes first.
+  await page.getByRole('button', { name: 'Start the game' }).first().click({ timeout: 30_000 });
+
   // First visit: play as a guest. Wait for whichever comes first, the choice or the menu
   // (isVisible does not wait, so on a page still loading it would miss the choice).
   const guest = page.getByRole('button', { name: 'Play as guest' });

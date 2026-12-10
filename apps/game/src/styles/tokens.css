@@ -59,6 +59,21 @@
   --font-display: 'Pixelify Sans', ui-monospace, monospace;
   --font-label: 'Silkscreen', ui-monospace, monospace;
   --font-body: 'Pixelify Sans', ui-monospace, monospace;
+
+  /* Focus is a 2-px dashed candle-gold outline (PRD §5.1); surfaces may darken the gold for contrast. */
+  --focus-color: var(--candle-300);
+
+  /* Motion: steps, not easing. */
+  --step-fast: 120ms;
+  --step-wipe: 480ms;
+}
+
+/*
+ * Everything measured in --px. A page that sets its own --px (the landing page) carries data-page,
+ * so these are worked out again from it rather than inherited at the stage's scale.
+ */
+:root,
+[data-page] {
   --size-small: clamp(10px, calc(4.5 * var(--px)), 15px);
   --size-label: clamp(11px, calc(5 * var(--px)), 17px);
   --size-body: calc(clamp(13px, calc(6 * var(--px)), 20px) * var(--text-scale));
@@ -78,12 +93,6 @@
   /* Frames: a 1-px outline, a 1-px inner highlight, a hard 2-px drop shadow. No blur, ever. */
   --edge: var(--px);
   --drop: calc(2 * var(--px)) calc(2 * var(--px)) 0 0 var(--ink-950);
-  /* Focus is a 2-px dashed candle-gold outline (PRD §5.1); surfaces may darken the gold for contrast. */
-  --focus-color: var(--candle-300);
-
-  /* Motion: steps, not easing. */
-  --step-fast: 120ms;
-  --step-wipe: 480ms;
 }
 
 /*

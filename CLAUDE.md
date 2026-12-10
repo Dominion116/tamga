@@ -48,6 +48,8 @@ Phase 12 (chain integration) added:
 
 Plain-language rewrite (2026-12-10, by the user's decision): all story and interface text is in simple, natural English. PRD §5.14 holds the rules and the word list ("the Glass Law", "the Governor", "coins", "lives", "reveal", "practice mode"); older terms in the notes above (Decree, Glazier, Nerve, stand-in) survive only as code names and comments. `sealed/rules.ts` + `kit/RulesCard.tsx` show each game's rules before it starts; `state/guide.ts` (`nextStep`) works out the next step for the HUD and map; `overlays/HowToPlay.tsx` opens from the main menu. Three optional objectives that nothing could complete were removed.
 
+Landing page (2026-12-10): the `landing` screen (`screens/Landing.tsx`, art in `screens/landing/landingArt.ts`) comes between boot and the menu. It is the one screen that fills the window and scrolls, with its own whole-number `--px`; `data-page` in tokens.css recomputes the `--px` tokens for it. `?judge=1` and `#table=` invites skip it.
+
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
 - Commit only when the user asks.
