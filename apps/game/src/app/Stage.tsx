@@ -1,33 +1,24 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
-import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
+import type { StageFit } from './scale';
 import styles from './Stage.module.css';
 
-const ScaleContext = createContext(1);
+const StageContext = createContext<StageFit>({ scale: 1, width: 320, height: 180 });
 
-/** The stage's scale, for things that size themselves in screen pixels (the Phaser canvas). */
-export function useStageScale(): number {
-  return useContext(ScaleContext);
-}
-
-interface StageProps {
-  /** The scale from useIntegerScale(). */
-  scale: number;
-  /** Letterbox colour around the canvas; defaults to the current ward's backdrop. */
-  backdrop?: string;
-  children: ReactNode;
+/** The stage's scale and size, for things that size themselves in screen pixels (the Phaser canvas). */
+export function useStage(): StageFit {
+  return useContext(StageContext);
 }
 
 /**
- * The 320×180 logical canvas, scaled to fit and centred, with the rest of the window
- * letterboxed. Screens render inside it; overlays may extend past it.
+ * Where the screens are drawn: at least 320×180 art pixels, and as much more as fills the window
+ * (scale.ts). Only very tall or very wide windows, or a fixed scale, leave a border around it.
  */
-export function Stage({ scale, backdrop, children }: StageProps) {
-  const frame: CSSProperties = { width: BASE_WIDTH * scale, height: BASE_HEIGHT * scale };
+export function Stage({ fit, children }: { fit: StageFit; children: ReactNode }) {
   return (
-    <div className={styles.letterbox} style={backdrop ? { background: backdrop } : undefined}>
-      <div className={styles.stage} style={frame}>
-        <ScaleContext.Provider value={scale}>{children}</ScaleContext.Provider>
+    <div className={styles.letterbox}>
+      <div className={styles.stage} style={{ width: fit.width, height: fit.height }}>
+        <StageContext.Provider value={fit}>{children}</StageContext.Provider>
       </div>
     </div>
   );

@@ -28,12 +28,14 @@ export function MapLocation({ marker, zoom, selected, chapterLabel, onSelect }: 
   const style = {
     left: `calc(${x - 4} * var(--px))`,
     top: `calc(${current ? y - 10 : y - 4} * var(--px))`,
+    // Neighbouring pins are 17 map pixels apart at the closest, so only 2× has room for a full 44 px.
+    '--hit': zoom === 2 ? '44px' : '34px',
   } as CSSProperties;
   const name = chapterLabel ? `${chapterLabel}: ${location.name}` : location.name;
   const label =
     name +
     STATE_TEXT[state] +
-    (hasObjective ? ', objective here' : '') +
+    (hasObjective ? ', goal here' : '') +
     (hasSealedGame ? ', game here' : '');
 
   return (

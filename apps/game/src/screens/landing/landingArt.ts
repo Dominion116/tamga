@@ -47,14 +47,16 @@ function houses(ctx: Ctx, w: number, h: number, spec: RowSpec) {
   }
 }
 
-/** 640×112. The Spire stands between the two rows of houses. */
+/** 640×112. The Spire stands between the two rows of houses, 52 px right of the middle. */
+const SPIRE = 372;
+
 function city(ctx: Ctx, rows: readonly [RowSpec, RowSpec]) {
   houses(ctx, 640, 112, rows[0]);
-  rect(ctx, 431, 0, 2, 16, GLASS[300]);
-  rect(ctx, 430, 16, 4, 22, GLASS[400]);
-  rect(ctx, 428, 38, 8, 30, GLASS[500]);
-  rect(ctx, 426, 68, 12, 44, GLASS[600]);
-  rect(ctx, 431, 16, 1, 96, GLASS[200]);
+  rect(ctx, SPIRE - 1, 0, 2, 16, GLASS[300]);
+  rect(ctx, SPIRE - 2, 16, 4, 22, GLASS[400]);
+  rect(ctx, SPIRE - 4, 38, 8, 30, GLASS[500]);
+  rect(ctx, SPIRE - 6, 68, 12, 44, GLASS[600]);
+  rect(ctx, SPIRE - 1, 16, 1, 96, GLASS[200]);
   houses(ctx, 640, 112, rows[1]);
 }
 

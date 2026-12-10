@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { useState } from 'react';
 import { AccountChip, TestnetBadge } from '../components/shell/Badges';
+import { MotionButton } from '../components/shell/MotionButton';
 import { ConfirmDialog, Glyph, PixelButton, Tooltip } from '../components/ui';
 import { continueGame, goTo, openOverlay, startNewGame } from '../state/actions';
 import { useStore } from '../state/store';
@@ -47,12 +48,14 @@ export function MainMenu() {
       <VitreaBackdrop warmth={completedCount} />
 
       <div className={styles.badges}>
+        <MotionButton />
         <TestnetBadge />
         <AccountChip account={account} balance={wei === null ? null : formatPurse(BigInt(wei))} />
       </div>
 
       {account.mode === 'unset' ? (
         <div className={styles.centre}>
+          <h1 className="visually-hidden">Tamga</h1>
           <FirstVisitChoice />
         </div>
       ) : (
@@ -63,24 +66,24 @@ export function MainMenu() {
           </h1>
           <nav aria-label="Main menu" className={styles.buttons} onKeyDown={onMenuKeyDown}>
             <PixelButton variant="candle" size="sm" autoFocus={!save} onClick={newGame}>
-              New Game
+              New game
             </PixelButton>
             {save ? (
               <PixelButton variant="candle" size="sm" autoFocus onClick={continueGame}>
                 Continue
               </PixelButton>
             ) : (
-              <Tooltip content="No save yet. Start a New Game first.">
+              <Tooltip content="No save yet. Start a new game first.">
                 <PixelButton variant="candle" size="sm" disabled>
                   Continue
                 </PixelButton>
               </Tooltip>
             )}
             <PixelButton variant="glass" size="sm" onClick={() => openOverlay('howToPlay')}>
-              How to Play
+              How to play
             </PixelButton>
             <PixelButton variant="glass" size="sm" onClick={() => goTo('chapterSelect')}>
-              Chapter Select
+              Chapter select
             </PixelButton>
             <PixelButton variant="glass" size="sm" onClick={() => openOverlay('judgeIntro')}>
               Judge&rsquo;s Path

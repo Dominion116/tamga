@@ -25,9 +25,21 @@
   opacity: 0.85;
 }
 
-.marker[data-selected],
-.marker:hover {
+.marker[data-selected] {
   z-index: 3;
+}
+
+/* On touch, a finger's worth of room around the pin (MapLocation sets --hit by zoom). */
+@media (pointer: coarse) {
+  .marker::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--hit);
+    height: var(--hit);
+    content: '';
+    transform: translate(-50%, -50%);
+  }
 }
 
 .marker:focus-visible {
@@ -40,7 +52,6 @@
   place-items: center;
 }
 
-.marker:hover .pin,
 .marker[data-selected] .pin {
   transform: translateY(calc(-1 * var(--px)));
 }
@@ -61,6 +72,20 @@
   color: var(--candle-300);
 }
 
+@media (hover: hover) {
+  .marker:hover {
+    z-index: 3;
+  }
+
+  .marker:hover .pin {
+    transform: translateY(calc(-1 * var(--px)));
+  }
+
+  .marker:hover .name {
+    display: block;
+  }
+}
+
 /* The place's name, shown on hover, focus and selection. */
 .name {
   position: absolute;
@@ -78,7 +103,6 @@
   pointer-events: none;
 }
 
-.marker:hover .name,
 .marker:focus-visible .name,
 .marker[data-selected] .name {
   display: block;

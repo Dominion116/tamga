@@ -65,7 +65,7 @@ export function ChapterCard({ chapter, status, progress, sealGranted, previous, 
       <header className={styles.head}>
         <div className={styles.headText}>
           <span className={styles.numeral}>{heading}</span>
-          <h3 className={styles.title}>{chapter.title}</h3>
+          <h2 className={styles.title}>{chapter.title}</h2>
         </div>
         {chapter.letterSeal && <WaxSeal state={sealGranted ? 'pressed' : 'blank'} label={`Letter seal ${numeral}`} />}
       </header>
@@ -81,11 +81,11 @@ export function ChapterCard({ chapter, status, progress, sealGranted, previous, 
         <div
           className={styles.bar}
           role="progressbar"
-          aria-label="Objectives"
+          aria-label="Goals"
           aria-valuemin={0}
           aria-valuemax={progress.total}
           aria-valuenow={progress.done}
-          aria-valuetext={`${progress.done} of ${progress.total} objectives`}
+          aria-valuetext={`${progress.done} of ${progress.total} goals`}
         >
           <span style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
         </div>

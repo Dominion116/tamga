@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { locationFor } from '@tamga/content';
 import { useInputDevice, setInputDevice } from '../app/inputDevice';
 import { useReducedMotion } from '../app/motion';
 import { useEscapeKey } from '../app/useEscapeKey';
 import { GameViewport } from '../components/game/GameViewport';
-import { RotateCard, usePortraitPhone } from '../components/game/RotateCard';
 import { GameHUD } from '../components/hud/GameHUD';
 import { TouchControls } from '../components/hud/TouchControls';
 import { toast } from '../components/ui';
@@ -26,7 +26,6 @@ const OIL_SPEND = 25;
 const OIL_REFILL = 10;
 /** Once dry, Wren can run again when the lamp has this much back. */
 const OIL_RECOVERED = 30;
-const TOAST_MS = 3000;
 
 /** What Wren's interact does in each kind of zone. */
 function answer(zone: Zone): void {
@@ -45,19 +44,19 @@ function answer(zone: Zone): void {
       const progress = getState().progress.current;
       const table = progress ? tableAt(progress, progress.currentLocation) : null;
       if (table) openTable(table.game, table.then);
-      else toast.show({ title: zone.name, body: 'The table is quiet. Nobody has set a game here yet.', duration: TOAST_MS });
+      else toast.show({ title: zone.name, body: 'The table is quiet. Nobody has set a game here yet.' });
       break;
     }
     case 'rest':
       rest();
-      toast.show({ tone: 'success', title: 'Wren rests', body: 'Lives and lamp oil are full again.', duration: TOAST_MS });
+      toast.show({ tone: 'success', title: 'Wren rests', body: 'Lives and lamp oil are full again.' });
       break;
   }
 }
 
 /**
  * The gameplay screen (PRD §5.6): the Phaser viewport, the HUD over it, touch controls when
- * playing by touch, and the rotate card on upright phones. It is the React side of the bridge:
+ * playing by touch. It is the React side of the bridge:
  * it describes each scene, answers what Phaser reports, freezes Phaser under any overlay, runs the
  * Lamp oil, and banks play time.
  */
@@ -69,7 +68,6 @@ export function Gameplay() {
   const overlayOpen = useStore((s) => s.session.overlays.length > 0);
   const reduced = useReducedMotion();
   const device = useInputDevice();
-  const portrait = usePortraitPhone();
   const [zone, setZone] = useState<Zone | null>(null);
 
   // The scene reloads when Wren changes place, when something asks for a respawn, or when the
@@ -84,8 +82,8 @@ export function Gameplay() {
     setWrenX(scene.spawnX);
   }, [scene]);
 
-  // Any overlay, or an upright phone, freezes Wren (PRD §6.1); re-sent when a scene starts.
-  const frozen = overlayOpen || portrait;
+  // Any overlay freezes Wren (PRD §6.1); re-sent when a scene starts.
+  const frozen = overlayOpen;
   const frozenRef = useRef(frozen);
   frozenRef.current = frozen;
   useEffect(() => {
@@ -107,7 +105,7 @@ export function Gameplay() {
       fromPhaser.on('collectible:pickup', ({ id }) => {
         const found = pickUp(id);
         if (found) {
-          toast.show({ tone: 'success', title: `${found.name} found`, body: `${found.done} of ${found.total} this chapter.`, duration: TOAST_MS });
+          toast.show({ tone: 'success', title: `${found.name} found`, body: `${found.done} of ${found.total} this chapter.` });
         }
       }),
       fromPhaser.on('player:running', ({ running: r }) => {
@@ -175,10 +173,10 @@ export function Gameplay() {
 
   return (
     <div className={styles.screen}>
+      <h1 className="visually-hidden">{locationFor(progress.currentLocation)?.name ?? 'Vitrea'}</h1>
       <GameViewport scene={scene} sceneKey={sceneKey} />
       <GameHUD progress={progress} player={player} device={device} zone={zone} onShortcut={shortcut} />
-      {device === 'touch' && !portrait && <TouchControls />}
-      {portrait && <RotateCard />}
+      {device === 'touch' && <TouchControls />}
     </div>
   );
 }

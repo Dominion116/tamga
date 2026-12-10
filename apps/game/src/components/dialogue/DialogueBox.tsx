@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NPC_NAMES } from '@tamga/content';
 import type { OverlayProps } from '../../app/OverlayStack';
+import { useInputDevice } from '../../app/inputDevice';
 import { useReducedMotion } from '../../app/motion';
 import { openOverlay } from '../../state/actions';
 import { newProgress } from '../../state/progress';
@@ -29,6 +30,7 @@ export function DialogueBox(_: OverlayProps) {
   const speed = useStore((s) => s.settings.text.speed);
   const textSize = useStore((s) => s.settings.text.size);
   const reduced = useReducedMotion();
+  const device = useInputDevice();
   const node = dialogue ? nodeOf(dialogue) : undefined;
   const progress = saved ?? newProgress();
 
@@ -75,14 +77,17 @@ export function DialogueBox(_: OverlayProps) {
   const chooseRef = useRef(choose);
   chooseRef.current = choose;
 
+  const boxRef = useRef<HTMLDivElement>(null);
+
   // Keys, while the dialogue is the top overlay (the history may sit over it).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const overlays = getState().session.overlays;
       if (overlays[overlays.length - 1] !== 'dialogue' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
       const k = event.key;
-      const onChoice = document.activeElement instanceof HTMLElement && document.activeElement.dataset.choice !== undefined;
-      if ((k === 'Enter' || k === ' ') && onChoice) return;
+      // A focused choice, or the history button, answers Enter and Space itself.
+      const onButton = document.activeElement instanceof HTMLButtonElement && boxRef.current?.contains(document.activeElement);
+      if ((k === 'Enter' || k === ' ') && onButton) return;
       if (k === 'Enter' || k === ' ' || k.toLowerCase() === 'e') {
         event.preventDefault();
         pressRef.current();
@@ -99,7 +104,6 @@ export function DialogueBox(_: OverlayProps) {
   }, []);
 
   // Focus: the box itself (so a pad's A or a tap moves on), then the first open choice.
-  const boxRef = useRef<HTMLDivElement>(null);
   const choicesRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
     if (showChoices) choicesRef.current?.querySelector<HTMLButtonElement>('button:not([aria-disabled="true"])')?.focus();
@@ -170,7 +174,9 @@ export function DialogueBox(_: OverlayProps) {
             </ol>
           )}
           <p className={styles.footer}>
-            <span className={styles.hint}>H history</span>
+            <button type="button" className={styles.hint} onClick={() => openOverlay('history')}>
+              {device === 'keyboard' ? 'H: history' : 'History'}
+            </button>
             {done && !showChoices && (
               <span className={styles.more} aria-label={lastPage ? 'Continue' : 'More'}>
                 <Glyph name="down" />

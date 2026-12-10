@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CREDITS } from '@tamga/content';
 import { useReducedMotion } from '../app/motion';
 import { CharacterPortrait } from '../components/dialogue/CharacterPortrait';
+import { MotionButton } from '../components/shell/MotionButton';
 import { PixelButton } from '../components/ui';
 import { goTo } from '../state/actions';
 import { ACHIEVEMENTS } from '../state/progress';
@@ -42,6 +43,7 @@ export function Ending() {
     <div className={styles.ending}>
       <VitreaBackdrop warmth={5} />
       <div className={styles.curtains} data-drawn={beat >= 2 || undefined} aria-hidden="true" />
+      <h1 className="visually-hidden">The ending</h1>
       <div className={styles.text} aria-live="polite">
         {BEATS.slice(0, beat).map((line, i) =>
           i === 3 ? (
@@ -88,7 +90,7 @@ export function Ending() {
             </div>
             <div className={styles.actions}>
               <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('chapterComplete')}>
-                Your Proof Card
+                Your proof card
               </PixelButton>
               <PixelButton variant="glass" size="sm" onClick={() => goTo('credits')}>
                 Full credits
@@ -105,6 +107,8 @@ export function Ending() {
           </PixelButton>
         )}
       </div>
+      {/* Last, so it sits over the scrolling text. */}
+      <MotionButton className={styles.motion} />
     </div>
   );
 }

@@ -24,6 +24,25 @@ body {
   overscroll-behavior: none;
 }
 
+/*
+ * An upright phone (app/scale.ts): the whole page, overlays included, is drawn sideways. The
+ * transform makes <body> the frame that every position: fixed inside it is measured from.
+ */
+:root[data-turned] {
+  overflow: hidden;
+}
+
+:root[data-turned] body {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--screen-w);
+  height: var(--screen-h);
+  overflow: hidden;
+  transform: translateX(var(--screen-h)) rotate(90deg);
+  transform-origin: 0 0;
+}
+
 img,
 canvas {
   display: block;

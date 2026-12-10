@@ -9,15 +9,18 @@
     var(--glass-900);
 }
 
-/* Stars and snow are one-pixel elements whose box-shadows are the actual pixels. */
+/* Stars and snow are tiles that repeat to fill the stage. */
 .stars,
 .snow {
   position: absolute;
-  top: 0;
+  right: 0;
   left: 0;
-  width: var(--px);
-  height: var(--px);
-  background: transparent;
+}
+
+.stars {
+  top: 0;
+  height: calc(100 * var(--px));
+  background-size: calc(320 * var(--px)) calc(100 * var(--px));
 }
 
 .moon {
@@ -38,7 +41,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  width: calc(640 * var(--px));
+  width: calc(960 * var(--px));
   height: calc(180 * var(--px));
   animation: drift linear infinite;
 }
@@ -70,7 +73,11 @@
   animation: glint 4s steps(1, end) infinite;
 }
 
+/* One tile taller than the stage, so falling by one tile loops without a seam. */
 .snow {
+  top: calc(-180 * var(--px));
+  bottom: 0;
+  background-size: calc(320 * var(--px)) calc(180 * var(--px));
   animation: fall linear infinite;
 }
 
@@ -98,11 +105,8 @@
 }
 
 @keyframes fall {
-  from {
-    transform: translateY(calc(-180 * var(--px)));
-  }
   to {
-    transform: translateY(0);
+    transform: translateY(calc(180 * var(--px)));
   }
 }
 

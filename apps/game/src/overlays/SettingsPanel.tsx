@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { BINDINGS } from '../app/controls';
+import { coarsePointer, lockLandscape } from '../app/landscape';
 import type { OverlayProps } from '../app/OverlayStack';
 import type { ChoiceOption } from '../components/ui';
 import {
@@ -57,8 +58,8 @@ function subscribeFullscreen(listener: () => void) {
 function useFullscreen(): [boolean, (on: boolean) => void] {
   const active = useSyncExternalStore(subscribeFullscreen, () => document.fullscreenElement !== null);
   const set = (on: boolean) => {
-    const request = on ? document.documentElement.requestFullscreen() : document.exitFullscreen();
-    request.catch(() => toast.show({ tone: 'warning', title: 'Fullscreen was refused by the browser' }));
+    const request = on ? document.documentElement.requestFullscreen().then(() => (coarsePointer() ? lockLandscape() : undefined)) : document.exitFullscreen();
+    request.catch(() => toast.show({ tone: 'danger', title: 'Your browser did not allow fullscreen' }));
   };
   return [active, set];
 }
@@ -83,7 +84,7 @@ function DisplayTab() {
   return (
     <div className={styles.fields}>
       <PixelChoice label="Pixel scale" options={SCALES} value={display.scale} onChange={(scale) => patchSettings('display', { scale })} />
-      <p className={styles.note}>Auto picks the largest whole scale that fits. A fixed scale is capped to the window.</p>
+      <p className={styles.note}>Auto fills the screen. A fixed size keeps every pixel sharp, but can leave a border.</p>
       {document.fullscreenEnabled && <PixelToggle label="Fullscreen" checked={fullscreen} onChange={setFullscreen} />}
       <PixelToggle label="Screen shake" checked={display.screenShake} onChange={(screenShake) => patchSettings('display', { screenShake })} />
       <PixelChoice label="Reduced motion" options={MOTION} value={motion} onChange={(mode) => patchSettings('motion', { mode })} />

@@ -6,10 +6,11 @@
 
 .badges {
   position: absolute;
-  top: var(--s-6);
-  right: var(--s-6);
+  top: calc(var(--s-6) + var(--safe-top));
+  right: calc(var(--s-6) + var(--safe-right));
   z-index: 2;
   display: flex;
+  align-items: center;
   gap: var(--s-3);
 }
 
@@ -25,7 +26,7 @@
 .column {
   position: absolute;
   top: calc(20 * var(--px));
-  left: calc(20 * var(--px));
+  left: max(calc(20 * var(--px)), calc(8 * var(--px) + var(--safe-left)));
   z-index: 1;
   display: grid;
   gap: var(--s-8);
@@ -58,4 +59,16 @@
 .buttons button {
   width: 100%;
   justify-content: flex-start;
+}
+
+/* Two columns on touch, so seven full-size buttons fit a phone on its side, under the badges. */
+@media (pointer: coarse) {
+  .column {
+    top: calc(28 * var(--px));
+  }
+
+  .buttons {
+    grid-template-columns: 1fr 1fr;
+    width: calc(200 * var(--px));
+  }
 }

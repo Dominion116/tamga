@@ -22,7 +22,14 @@ interface NotificationToastProps {
 export function NotificationToast({ toast: item, onDismiss }: NotificationToastProps) {
   const tone = TONE[item.tone];
   return (
-    <div className={styles.toast} data-tone={item.tone}>
+    <div
+      className={styles.toast}
+      data-tone={item.tone}
+      onMouseEnter={() => toast.hold(item.id)}
+      onMouseLeave={() => toast.release(item.id)}
+      onFocus={() => toast.hold(item.id)}
+      onBlur={() => toast.release(item.id)}
+    >
       <span className={styles.badge}>
         <Glyph name={tone.glyph} />
         <span className="visually-hidden">{tone.word}:</span>

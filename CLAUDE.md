@@ -50,6 +50,13 @@ Plain-language rewrite (2026-12-10, by the user's decision): all story and inter
 
 Landing page (2026-12-10): the `landing` screen (`screens/Landing.tsx`, art in `screens/landing/landingArt.ts`) comes between boot and the menu. It is the one screen that fills the window and scrolls, with its own whole-number `--px`; `data-page` in tokens.css recomputes the `--px` tokens for it. `?judge=1` and `#table=` invites skip it.
 
+Screen fit and accessibility (2026-12-10):
+- `app/scale.ts` (`useStageFit`) fits at least 320×180 art pixels and gives the rest of the window to the stage, up to 640×360. Screens must fill any stage in that range. It publishes `--px`, `--screen-w/h`, `--stage-h` and `data-turned`; use these, never `100vw`/`100dvh`, in anything drawn over the game.
+- On an upright touch screen `<body>` is rotated 90° (`data-turned`), except on boot and landing. Read pointers with `pointOf` and `boxOf`, never `clientX` or `getBoundingClientRect` directly. `app/landscape.ts` does the Android fullscreen and landscape lock.
+- `--tap` is 44px on touch screens and 0 elsewhere: controls use `max(size, var(--tap))`. `--safe-*` are the notch insets. Hover styles go inside `@media (hover: hover)`.
+- Interface text is sentence case. Toasts last at least 5 s; `danger` ones stay until closed.
+- `LocationScene.setFrozen` must clear `interacting`: freezing interrupts the interact animation, so its complete event never fires.
+
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
 - Commit only when the user asks.

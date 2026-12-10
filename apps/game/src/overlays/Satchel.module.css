@@ -45,6 +45,7 @@
 }
 
 .railItem {
+  min-height: var(--tap);
   padding: var(--s-1) var(--s-3);
   border: var(--edge) solid transparent;
   background: transparent;
@@ -180,6 +181,7 @@
 
 .pageLink {
   width: 100%;
+  min-height: var(--tap);
   padding: var(--s-1) var(--s-2);
   border: var(--edge) solid transparent;
   background: transparent;

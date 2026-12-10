@@ -8,6 +8,13 @@
   justify-content: flex-start;
 }
 
+/* Two columns on touch, so eight full-size buttons fit a phone on its side. */
+@media (pointer: coarse) {
+  .menu {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .text {
   margin: 0;
 }
@@ -43,5 +50,5 @@
 }
 
 .slotWhen {
-  color: var(--ink-500);
+  color: var(--ink-700);
 }

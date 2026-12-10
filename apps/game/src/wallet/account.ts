@@ -146,7 +146,7 @@ async function privyWallet(): Promise<PrivyWalletLike | null> {
     return await waitForPrivy((l) => (l.authenticated && l.wallet ? l.wallet : null), LOGIN_MS, true);
   } catch (error) {
     if (error instanceof LoginCancelled) toast.show({ tone: 'info', title: 'Sign-in closed', body: 'Nothing changed.' });
-    else toast.show({ tone: 'warning', title: 'Sign-in could not start', body: explain(error) });
+    else toast.show({ tone: 'danger', title: 'Sign-in could not start', body: explain(error) });
     if (getState().account.mode !== 'account') setPrivyMounted(false);
     return null;
   }
@@ -203,7 +203,7 @@ export async function upgradeToAccount(): Promise<void> {
   if (!getSession({ kind: 'guest' })) await connectGuest();
   const guest = getSession({ kind: 'guest' });
   if (!guest) {
-    toast.show({ tone: 'warning', title: 'Can’t create an account right now', body: getState().session.net.message ?? 'The server can’t be reached.' });
+    toast.show({ tone: 'danger', title: 'Can’t create an account right now', body: getState().session.net.message ?? 'The server can’t be reached.' });
     return;
   }
   await flushCloud();
@@ -230,7 +230,7 @@ export async function upgradeToAccount(): Promise<void> {
     void refreshPurse();
     goOnline();
   } catch (error) {
-    toast.show({ tone: 'warning', title: 'Your account could not be created', body: explain(error) });
+    toast.show({ tone: 'danger', title: 'Your account could not be created', body: explain(error) });
   }
 }
 
@@ -298,7 +298,7 @@ export async function topUp(options: { quiet?: boolean } = {}): Promise<boolean>
   const session = getSession();
   if (!session) {
     if (!options.quiet) {
-      toast.show({ tone: 'warning', title: 'Not connected', body: getState().session.net.message ?? 'Sign in first, then top up.' });
+      toast.show({ tone: 'danger', title: 'Not connected', body: getState().session.net.message ?? 'Sign in first, then top up.' });
     }
     return false;
   }
@@ -312,7 +312,7 @@ export async function topUp(options: { quiet?: boolean } = {}): Promise<boolean>
     if (options.quiet) return false;
     const retryAt = error instanceof ApiError && typeof error.body.retryAt === 'string' ? new Date(error.body.retryAt) : null;
     toast.show({
-      tone: 'warning',
+      tone: 'danger',
       title: 'No test funds were sent',
       body: retryAt ? `${explain(error)} Next top-up: ${retryAt.toLocaleString(undefined, RETRY_FORMAT)}.` : explain(error),
     });

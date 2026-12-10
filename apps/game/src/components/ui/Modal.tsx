@@ -115,10 +115,10 @@ export function Modal({
         className={styles.dialog}
         data-variant={variant}
         style={{
-          width: `min(calc(${width} * var(--px)), calc(100vw - 8 * var(--px)))`,
+          width: `min(calc(${width} * var(--px)), calc(var(--screen-w, 100vw) - 8 * var(--px)))`,
           ...(height === undefined
             ? {}
-            : { height: `min(calc(${height} * var(--px)), calc(100dvh - 4 * var(--px)))`, gridTemplateRows: 'auto minmax(0, 1fr) auto' }),
+            : { height: `min(calc(${height} * var(--px)), calc(var(--screen-h, 100dvh) - 4 * var(--px)))`, gridTemplateRows: 'auto minmax(0, 1fr) auto' }),
         }}
         onKeyDown={onKeyDown}
       >

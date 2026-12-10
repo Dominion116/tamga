@@ -35,7 +35,7 @@ export function ChapterComplete() {
     return (
       <div className={styles.screen}>
         <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('chapterSelect')}>
-          Return to Chapter Select
+          Return to chapter select
         </PixelButton>
       </div>
     );
@@ -101,7 +101,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
       await navigator.clipboard.writeText([`Tamga · ${heading}: ${chapter.title}`, ...lines].join('\n'));
       toast.show({ tone: 'success', title: 'Proof links copied' });
     } catch {
-      toast.show({ tone: 'warning', title: 'The browser refused the clipboard' });
+      toast.show({ tone: 'danger', title: 'The links could not be copied', body: 'Your browser did not allow it. Save the image instead.' });
     }
   };
 
@@ -140,7 +140,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
       <div className={styles.bottom}>
         <dl className={styles.stats}>
           <div>
-            <dt>Objectives</dt>
+            <dt>Goals</dt>
             <dd>
               {objectives.done} / {objectives.total}
             </dd>
@@ -155,7 +155,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
           </div>
         </dl>
 
-        <PixelPanel variant="brass" title="Proof Card" className={styles.proof}>
+        <PixelPanel variant="brass" title="Proof card" className={styles.proof}>
           {reveals.length === 0 ? (
             <p className={styles.empty}>There was no game in this chapter, so there is nothing to prove.</p>
           ) : (
@@ -187,11 +187,11 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
 
       <footer className={styles.footer}>
         <PixelButton variant="glass" size="sm" onClick={() => goTo('chapterSelect')}>
-          Return to Chapter Select
+          Return to chapter select
         </PixelButton>
         {next && nextOpen ? (
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => startNextChapter(next.id)}>
-            Next Chapter
+            Next chapter
           </PixelButton>
         ) : !next ? (
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('ending')}>

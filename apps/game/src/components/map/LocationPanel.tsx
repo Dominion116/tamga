@@ -64,7 +64,7 @@ export function LocationPanel({ marker, progress, block, onTravel, onEnter, onCl
           <p className={styles.blurb}>{locked ? `You will visit this place in “${chapter.title}”.` : location.blurb}</p>
 
           {!locked && objectives.length > 0 && (
-            <ul className={styles.objectives} aria-label="Objectives here">
+            <ul className={styles.objectives} aria-label="Goals here">
               {objectives.map((o) => {
                 const done = progress.completedObjectives.includes(o.id);
                 return (

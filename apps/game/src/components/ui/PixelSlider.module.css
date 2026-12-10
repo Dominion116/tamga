@@ -24,15 +24,17 @@
 /* The groove and its fill sit behind a transparent native input. */
 .track {
   --thumb-w: calc(4 * var(--px));
+  --thumb-h: calc(10 * var(--px));
+  --track-h: max(var(--thumb-h), var(--tap));
   position: relative;
-  height: calc(10 * var(--px));
+  height: var(--track-h);
 }
 
 .track::before,
 .track::after {
   content: '';
   position: absolute;
-  top: calc(3 * var(--px));
+  top: calc(50% - 2 * var(--px));
   left: 0;
   height: calc(4 * var(--px));
   pointer-events: none;
@@ -86,7 +88,8 @@
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: var(--thumb-w);
-  height: calc(10 * var(--px));
+  height: var(--thumb-h);
+  margin-top: calc((var(--track-h) - var(--thumb-h)) / 2);
   background: var(--candle-300);
   border: var(--edge) solid var(--ink-950);
   border-radius: 0;
@@ -95,7 +98,7 @@
 
 .range::-moz-range-thumb {
   width: var(--thumb-w);
-  height: calc(10 * var(--px));
+  height: var(--thumb-h);
   background: var(--candle-300);
   border: var(--edge) solid var(--ink-950);
   border-radius: 0;

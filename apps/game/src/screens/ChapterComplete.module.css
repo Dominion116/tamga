@@ -3,7 +3,7 @@
   grid-template-rows: auto auto 1fr auto;
   gap: var(--s-4);
   height: 100%;
-  padding: var(--s-6) var(--s-8);
+  padding: var(--s-6) calc(var(--s-8) + var(--safe-right)) calc(var(--s-6) + var(--safe-bottom)) calc(var(--s-8) + var(--safe-left));
   background: var(--glass-950);
   color: var(--glass-100);
 }

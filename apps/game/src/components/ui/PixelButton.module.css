@@ -15,7 +15,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-3);
-  min-height: calc(16 * var(--px));
+  min-width: var(--tap);
+  min-height: max(calc(16 * var(--px)), var(--tap));
   padding: var(--s-3) var(--s-6);
   border: var(--edge) solid var(--rim);
   border-radius: 0;
@@ -35,7 +36,7 @@
 }
 
 .button[data-size='sm'] {
-  min-height: calc(12 * var(--px));
+  min-height: max(calc(12 * var(--px)), var(--tap));
   padding: var(--s-2) var(--s-4);
 }
 
@@ -57,8 +58,21 @@
   --focus-color: var(--candle-600);
 }
 
-/* Hover: raised 1 px, with a highlight. The shadow grows by 1 px so it still meets the ground. */
-.button:not([aria-disabled]):hover,
+/*
+ * Hover: raised 1 px, with a highlight. The shadow grows by 1 px so it still meets the ground.
+ * Only for pointers that hover: on touch, the last button tapped would stay raised.
+ */
+@media (hover: hover) {
+  .button:not([aria-disabled]):hover {
+    background: var(--face-hover);
+    transform: translateY(calc(-1 * var(--px)));
+    box-shadow:
+      inset var(--px) var(--px) 0 0 var(--hi),
+      inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--lo),
+      calc(2 * var(--px)) calc(3 * var(--px)) 0 0 var(--ink-950);
+  }
+}
+
 .button[data-demo='hover'] {
   background: var(--face-hover);
   transform: translateY(calc(-1 * var(--px)));

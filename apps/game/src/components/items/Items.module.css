@@ -12,8 +12,8 @@
 .cell {
   display: grid;
   place-items: center;
-  width: calc(20 * var(--px));
-  height: calc(20 * var(--px));
+  width: max(calc(20 * var(--px)), var(--tap));
+  height: max(calc(20 * var(--px)), var(--tap));
   border: var(--edge) solid var(--ink-300);
   background: var(--ink-200);
 }

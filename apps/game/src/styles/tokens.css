@@ -2,7 +2,7 @@
  * Tamga design tokens (PRD §5.1).
  *
  * Every size is a whole number of art pixels: write calc(N * var(--px)).
- * --px is the integer scale of the 320×180 canvas, set by useIntegerScale().
+ * --px is the stage's scale, set by useStageFit() (app/scale.ts).
  * Colour values are ⏳ STYLE: they are refined when the recoloured asset packs land.
  */
 :root {
@@ -50,6 +50,7 @@
   --state-completed: var(--candle-500);
   --state-danger: #c2362b;
   --state-verified: #3f8f5a;
+  --state-verified-ink: #27653c; /* the same green, dark enough for words on parchment */
 
   /*
    * Type. Text follows the art scale only between a readable floor and a comfortable ceiling, so a
@@ -63,6 +64,15 @@
   /* Focus is a 2-px dashed candle-gold outline (PRD §5.1); surfaces may darken the gold for contrast. */
   --focus-color: var(--candle-300);
 
+  /* The smallest a control may be: a fingertip on touch screens, its own size elsewhere. */
+  --tap: 0px;
+
+  /* The notch and the rounded corners. Controls keep clear of them; scenery runs underneath. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
   /* Motion: steps, not easing. */
   --step-fast: 120ms;
   --step-wipe: 480ms;
@@ -74,9 +84,9 @@
  */
 :root,
 [data-page] {
-  --size-small: clamp(10px, calc(4.5 * var(--px)), 15px);
-  --size-label: clamp(11px, calc(5 * var(--px)), 17px);
-  --size-body: calc(clamp(13px, calc(6 * var(--px)), 20px) * var(--text-scale));
+  --size-small: clamp(12px, calc(4.5 * var(--px)), 15px);
+  --size-label: clamp(12px, calc(5 * var(--px)), 17px);
+  --size-body: calc(clamp(15px, calc(6 * var(--px)), 20px) * var(--text-scale));
   --size-title: clamp(17px, calc(9 * var(--px)), 30px);
   --size-hero: clamp(26px, calc(18 * var(--px)), 60px);
 
@@ -93,6 +103,20 @@
   /* Frames: a 1-px outline, a 1-px inner highlight, a hard 2-px drop shadow. No blur, ever. */
   --edge: var(--px);
   --drop: calc(2 * var(--px)) calc(2 * var(--px)) 0 0 var(--ink-950);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --tap: 44px;
+  }
+}
+
+/* The game turned a quarter clockwise on an upright phone: its left edge is at the phone's top. */
+:root[data-turned] {
+  --safe-top: env(safe-area-inset-right, 0px);
+  --safe-right: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: env(safe-area-inset-left, 0px);
+  --safe-left: env(safe-area-inset-top, 0px);
 }
 
 /*

@@ -4,7 +4,9 @@ import {
   backdropArt,
   benchArt,
   bubbleArt,
+  CANDLE,
   collectibleArt,
+  GLASS,
   lanternArt,
   npcArt,
   tableArt,
@@ -25,6 +27,7 @@ import { interiorTilesetArt, PLACE_ART } from './placeArt';
  * and reports through the bridge; it never touches game state.
  */
 
+/** The height the backdrops are painted for. A taller view shows more sky, or wall, above them. */
 const VIEW_H = 180;
 const TILE_SIZE = 16;
 const ROWS = 12;
@@ -117,11 +120,6 @@ export class LocationScene extends Phaser.Scene {
     const d = this.spec;
     this.makeTextures();
 
-    // Parallax: three looping layers that scroll slower than the street.
-    this.backdrops = [0, 1, 2].map((i) =>
-      this.add.tileSprite(0, 0, 320, VIEW_H, `${backdropKey(d)}-${i}`).setOrigin(0, 0).setScrollFactor(0).setDepth(-30 + i),
-    );
-
     // The street: ground along the bottom, walkways raised two tiles, a one-tile step at each end.
     const cols = Math.ceil(d.width / TILE_SIZE);
     const grid: number[][] = Array.from({ length: ROWS }, (_, row) =>
@@ -189,10 +187,11 @@ export class LocationScene extends Phaser.Scene {
 
     // Camera: follows Wren inside the location, never showing past its edges.
     const camera = this.cameras.main;
-    camera.setBounds(0, 0, d.width, VIEW_H);
     camera.startFollow(this.wren, true, 0.2, 0.2);
-    camera.setDeadzone(48, VIEW_H);
     camera.setRoundPixels(true);
+    camera.setBackgroundColor(PLACE_ART[d.location]?.interior ? CANDLE[800] : GLASS[950]);
+    this.fitView();
+    this.scale.on('resize', this.fitView, this);
 
     // Input.
     this.keys = (this.input.keyboard?.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SHIFT,E,SPACE') as Keys | undefined) ?? null;
@@ -225,12 +224,34 @@ export class LocationScene extends Phaser.Scene {
       }),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.fitView, this);
       this.unsubscribe.forEach((off) => off());
       this.unsubscribe = [];
     });
 
     this.setFrozen(this.frozen);
     fromPhaser.emit('scene:ready', { location: d.location });
+  }
+
+  /**
+   * Fits the camera and the backdrops to the canvas, now and whenever the window changes. The street
+   * keeps its place at the bottom of the view, so any extra height goes above the rooftops.
+   */
+  private fitView(): void {
+    const { width, height } = this.scale;
+    const camera = this.cameras.main;
+    camera.setSize(width, height);
+    camera.setBounds(0, VIEW_H - height, this.spec.width, height);
+    camera.setDeadzone(48, height);
+    // Parallax: three looping layers that scroll slower than the street.
+    this.backdrops.forEach((layer) => layer.destroy());
+    this.backdrops = [0, 1, 2].map((i) =>
+      this.add
+        .tileSprite(0, height - VIEW_H, width, VIEW_H, `${backdropKey(this.spec)}-${i}`)
+        .setOrigin(0, 0)
+        .setScrollFactor(0)
+        .setDepth(-30 + i),
+    );
   }
 
   private makeTextures(): void {
@@ -274,6 +295,9 @@ export class LocationScene extends Phaser.Scene {
     if (frozen && this.wren) {
       this.wren.setVelocityX(0);
       this.virtual = { dx: 0, run: false };
+      // Going idle cuts the reach short, so its "complete" never comes: let go of Wren here, or she
+      // could not walk again after looking at something or talking to someone.
+      this.interacting = false;
       this.wren.play('wren-idle', true);
       this.setRunning(false);
     }

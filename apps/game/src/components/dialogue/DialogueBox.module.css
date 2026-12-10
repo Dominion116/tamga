@@ -3,15 +3,18 @@
   position: fixed;
   isolation: isolate;
   left: 50%;
-  bottom: max(0px, calc((100dvh - 180 * var(--px)) / 2 + 4 * var(--px)));
+  bottom: calc((var(--screen-h, 100dvh) - var(--stage-h, 100dvh)) / 2 + 4 * var(--px) + var(--safe-bottom));
   z-index: 90;
-  width: min(calc(312 * var(--px)), calc(100vw - 4 * var(--px)));
+  width: min(calc(312 * var(--px)), calc(var(--screen-w, 100vw) - 4 * var(--px)));
   transform: translateX(-50%);
 }
 
 .box {
   display: flex;
   gap: var(--s-4);
+  /* With many choices on a small phone, the box scrolls; the name tab keeps its room above. */
+  max-height: calc(var(--stage-h, 100dvh) - 24 * var(--px));
+  overflow-y: auto;
   padding: var(--s-4);
   border: var(--edge) solid var(--ink-950);
   background: var(--ink-100);
@@ -117,6 +120,7 @@
   align-items: center;
   gap: var(--s-2) var(--s-3);
   width: 100%;
+  min-height: var(--tap);
   padding: var(--s-1) var(--s-3);
   border: var(--edge) solid var(--ink-300);
   background: var(--ink-200);
@@ -127,7 +131,13 @@
   cursor: pointer;
 }
 
-.choice:hover,
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--candle-600);
+    background: var(--candle-100);
+  }
+}
+
 .choice:focus-visible {
   border-color: var(--candle-600);
   background: var(--candle-100);
@@ -173,10 +183,13 @@
 }
 
 .hint {
+  min-height: max(24px, var(--tap));
+  padding: 0 var(--s-2) 0 0;
+  border: 0;
+  background: none;
   color: var(--ink-500);
   font-family: var(--font-label);
   font-size: var(--size-label);
-  opacity: 0.8;
 }
 
 .box[data-narrator] .hint {

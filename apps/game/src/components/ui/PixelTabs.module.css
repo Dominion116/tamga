@@ -4,6 +4,7 @@
 
 .list {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s-1);
   padding-left: var(--s-2);
 }
@@ -12,6 +13,7 @@
 .tab {
   position: relative;
   top: var(--px);
+  min-height: var(--tap);
   padding: var(--s-2) var(--s-4);
   border: var(--edge) solid var(--ink-950);
   border-bottom: 0;
@@ -24,8 +26,10 @@
   box-shadow: inset var(--px) var(--px) 0 0 var(--ink-500);
 }
 
-.tab:hover {
-  color: var(--ink-100);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--ink-100);
+  }
 }
 
 /* Selection is shown by position, an underline mark and colour together. */

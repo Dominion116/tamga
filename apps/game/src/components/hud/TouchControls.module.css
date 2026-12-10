@@ -1,6 +1,6 @@
 .controls {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto var(--safe-right) var(--safe-bottom) var(--safe-left);
   z-index: 11;
   display: flex;
   align-items: flex-end;
@@ -20,8 +20,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: calc(40 * var(--px));
-  height: calc(20 * var(--px));
+  width: max(calc(52 * var(--px)), 110px);
+  height: max(calc(24 * var(--px)), 52px);
   border: var(--edge) solid var(--glass-400);
   background: rgb(14 26 43 / 0.55);
   touch-action: none;
@@ -53,15 +53,15 @@
 }
 
 .a {
-  width: calc(22 * var(--px));
-  height: calc(22 * var(--px));
+  width: max(calc(26 * var(--px)), 56px);
+  height: max(calc(26 * var(--px)), 56px);
   background: var(--candle-300);
   color: var(--ink-900);
 }
 
 .b {
-  width: calc(16 * var(--px));
-  height: calc(16 * var(--px));
+  width: max(calc(20 * var(--px)), 44px);
+  height: max(calc(20 * var(--px)), 44px);
   margin-bottom: calc(10 * var(--px));
   background: var(--glass-500);
   color: var(--glass-100);
