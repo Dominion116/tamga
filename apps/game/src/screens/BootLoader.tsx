@@ -26,7 +26,8 @@ function fontsReady(): Promise<unknown> {
 
 /**
  * The boot screen: waits for the fonts (art and audio join this in later phases), then opens the
- * Main Menu. `?judge=1` boots straight into the Judge's Path (PRD §6.1).
+ * landing page. A friend's invite (#table=CODE) goes to the Main Menu instead, under the seat that
+ * App opens, and `?judge=1` boots straight into the Judge's Path (PRD §6.1).
  */
 export function BootLoader() {
   useEffect(() => {
@@ -39,7 +40,8 @@ export function BootLoader() {
         if (getState().account.mode === 'unset') playAsGuest();
         openOverlay('judgeIntro');
       }
-      goTo('menu');
+      const invited = window.location.hash.startsWith('#table=');
+      goTo(judge || invited ? 'menu' : 'landing');
     });
     return () => {
       cancelled = true;
@@ -49,10 +51,10 @@ export function BootLoader() {
   return (
     <div className={styles.boot} role="status">
       <Glyph name="tamga" scale={3} className={styles.mark} />
-      <p className={styles.line}>Loading…</p>
       <div className={styles.bar} aria-hidden="true">
         <span className={styles.fill} />
       </div>
+      <p className={styles.line}>Loading…</p>
     </div>
   );
 }

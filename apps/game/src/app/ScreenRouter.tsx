@@ -6,6 +6,7 @@ import { ChapterSelect } from '../screens/ChapterSelect';
 import { Credits } from '../screens/Credits';
 import { Ending } from '../screens/Ending';
 import { Gameplay } from '../screens/Gameplay';
+import { Landing } from '../screens/Landing';
 import { MainMenu } from '../screens/MainMenu';
 import { WorldMap } from '../screens/WorldMap';
 import type { ScreenId } from '../state/store';
@@ -17,6 +18,7 @@ import styles from './ScreenRouter.module.css';
 
 const SCREENS: Record<ScreenId, ComponentType> = {
   boot: BootLoader,
+  landing: Landing,
   menu: MainMenu,
   chapterSelect: ChapterSelect,
   worldMap: WorldMap,
@@ -29,6 +31,7 @@ const SCREENS: Record<ScreenId, ComponentType> = {
 /**
  * The screen machine (PRD §6.1): exactly one screen at a time, chosen by `session.screen`.
  * Changes run through the Wipe: cover, swap while covered, reveal. With reduced motion, a cut.
+ * The landing page is a cut too: it fills the window, and the Wipe only covers the stage.
  */
 export function ScreenRouter() {
   const target = useStore((s) => s.session.screen);
@@ -38,7 +41,7 @@ export function ScreenRouter() {
 
   useEffect(() => {
     if (target === shown || phase !== 'idle') return;
-    if (reduced) setShown(target);
+    if (reduced || target === 'landing' || shown === 'landing') setShown(target);
     else setPhase('cover');
   }, [target, shown, phase, reduced]);
 

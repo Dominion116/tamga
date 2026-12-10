@@ -18,7 +18,7 @@ import { sanitizeSettings } from './settings';
  */
 
 /** One active screen at a time (PRD §6.1). */
-export type ScreenId = 'boot' | 'menu' | 'chapterSelect' | 'worldMap' | 'gameplay' | 'chapterComplete' | 'ending' | 'credits';
+export type ScreenId = 'boot' | 'landing' | 'menu' | 'chapterSelect' | 'worldMap' | 'gameplay' | 'chapterComplete' | 'ending' | 'credits';
 
 /** Overlays stack over the screen; Escape closes the top one. More kinds arrive with their phases. */
 export type OverlayId =

@@ -159,6 +159,7 @@ The palette drifts by chapter: Chapter 1 is mostly glass, and Chapter 5 is mostl
 - **Unsealing in the Square** (public reveal) is a full ceremony (§5.11).
 
 ### 5.3 Main Menu
+- **Landing page (before the menu):** fills the window and scrolls. The hero has the logotype, one sentence, **Start the game**, and Tamsin and Wren talking on a broken wall above night-time Vitrea. Below, "How does it work?" and the five chapters as cards, right and left, while the sky goes from glass to candlelight. `?judge=1` and friend invites skip it.
 - **Background:** a parallax view of Vitrea at night with 3 layers, slow snowfall and the Spire glinting. Over the course of the game, curtains appear in windows according to the player's furthest completed chapter.
 - **Title:** the TAMGA logotype in brass, with the tamga mark beside it.
 - **Buttons:**
@@ -370,7 +371,7 @@ Phaser never touches game state directly. This is the integration boundary the o
 ## 6. Game client architecture
 
 ### 6.1 Screens and overlays
-- **Screen machine:** one active screen at a time: `boot → menu → chapterSelect → worldMap → gameplay → chapterComplete`, plus `credits`. Transitions run through `Wipe`.
+- **Screen machine:** one active screen at a time: `boot → landing → menu → chapterSelect → worldMap → gameplay → chapterComplete`, plus `credits`. Transitions run through `Wipe`.
 - **Overlay stack:** overlays push onto a stack (dialogue, inventory, codex, pause, settings, itemInspect, confirm, sealedBoard), and Esc pops the top. While any overlay is open, Phaser input is frozen.
 - **Routing:** no URL router. A `?judge=1` query string boots straight into the Judge's Path, and `#dev` opens a design-system page in development builds only.
 

@@ -1,0 +1,418 @@
+/*
+ * The landing page fills the window and scrolls, so it has its own whole-number art scale instead
+ * of the stage's. data-page (tokens.css) works the spacing and frames out again from this --px.
+ */
+.page[data-page] {
+  --px: 2px;
+  --size-label: 14px;
+  --size-body: calc(clamp(16px, calc(6 * var(--px)), 22px) * var(--text-scale));
+  --size-title: calc(11 * var(--px));
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  background: var(--glass-950);
+  color: var(--glass-100);
+  font-size: var(--size-body);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.page p,
+.page h1,
+.page h2,
+.page h3 {
+  margin: 0;
+}
+
+/* ── Scenery ─────────────────────────────────────────────────────────────── */
+
+.sky,
+.stars,
+.snow,
+.city,
+.lanterns,
+.ledge,
+.street {
+  position: absolute;
+  right: 0;
+  left: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.sky {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.band {
+  flex: 1;
+  background-repeat: repeat-x;
+  background-size: calc(8 * var(--px)) calc(16 * var(--px));
+  image-rendering: pixelated;
+}
+
+.stars {
+  top: 0;
+  height: calc(120 * var(--px));
+  background-size: calc(320 * var(--px)) calc(120 * var(--px));
+}
+
+/* One tile taller than the hero, so falling by one tile loops without a seam. */
+.snow {
+  top: calc(-160 * var(--px));
+  bottom: 0;
+  background-size: calc(160 * var(--px)) calc(160 * var(--px));
+  animation: fall 16s steps(160, end) infinite;
+}
+
+.city {
+  bottom: 0;
+  height: calc(112 * var(--px));
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: calc(640 * var(--px)) calc(112 * var(--px));
+}
+
+.journey .city {
+  bottom: calc(32 * var(--px));
+}
+
+.lanterns {
+  bottom: calc(32 * var(--px));
+  height: calc(96 * var(--px));
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: calc(160 * var(--px)) calc(96 * var(--px));
+}
+
+.ledge {
+  top: 0;
+  height: calc(40 * var(--px));
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: calc(320 * var(--px)) calc(40 * var(--px));
+}
+
+.street {
+  bottom: 0;
+  height: calc(32 * var(--px));
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: calc(320 * var(--px)) calc(32 * var(--px));
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* The top of the wall shows at the foot of the window, so the page looks like it goes on. */
+  min-height: calc(100vh - 20 * var(--px));
+  min-height: calc(100svh - 20 * var(--px));
+  overflow: hidden;
+}
+
+.top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(var(--s-8), env(safe-area-inset-top)) max(var(--s-8), env(safe-area-inset-right)) var(--s-8)
+    max(var(--s-8), env(safe-area-inset-left));
+  color: var(--glass-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.lives {
+  display: flex;
+  gap: var(--s-3);
+  color: var(--candle-400);
+}
+
+.intro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-8);
+  width: 100%;
+  max-width: calc(210 * var(--px));
+  margin: auto;
+  padding: var(--s-8);
+  text-align: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: calc(30 * var(--px));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: calc(2 * var(--px));
+  text-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--candle-800);
+}
+
+.mark {
+  filter: drop-shadow(calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--candle-800));
+}
+
+.tagline {
+  max-width: 34ch;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.page .start {
+  min-height: max(44px, calc(18 * var(--px)));
+  padding-inline: var(--s-12);
+}
+
+.cast {
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+  margin-top: var(--s-8);
+}
+
+.person {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-6);
+}
+
+.page .bubble {
+  position: relative;
+  width: calc(72 * var(--px));
+  padding: var(--s-4);
+  border: var(--edge) solid var(--ink-950);
+  background: var(--ink-100);
+  color: var(--ink-900);
+  line-height: 1.2;
+}
+
+/* The bubble's tail: a small block hanging from its lower edge. */
+.bubble::after {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 3 * var(--px));
+  width: calc(6 * var(--px));
+  height: calc(4 * var(--px));
+  border: var(--edge) solid var(--ink-950);
+  border-top: 0;
+  background: var(--ink-100);
+  content: '';
+}
+
+.name {
+  display: block;
+  margin-bottom: var(--s-1);
+  color: var(--candle-700);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* The game's 16×32 sprites at twice the size. */
+.sprite {
+  width: calc(32 * var(--px));
+  height: calc(64 * var(--px));
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.tamsin {
+  background-size: calc(64 * var(--px)) calc(64 * var(--px));
+  animation: tamsin 1.6s steps(2, end) infinite;
+}
+
+.wren,
+.runner {
+  background-size: calc(608 * var(--px)) calc(64 * var(--px));
+}
+
+/* Sprites face right, so Wren is turned to face Tamsin. */
+.wren {
+  transform: scaleX(-1);
+  animation: idle 1.2s steps(4, end) infinite;
+}
+
+/* ── How it works ────────────────────────────────────────────────────────── */
+
+.journey {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: calc(64 * var(--px)) var(--s-8) calc(120 * var(--px));
+  overflow: hidden;
+}
+
+.how {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-6);
+  text-align: center;
+}
+
+.heading {
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: calc(16 * var(--px));
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: var(--px) var(--px) 0 var(--candle-800);
+}
+
+.lead {
+  max-width: 52ch;
+  line-height: 1.4;
+}
+
+.chapters {
+  position: relative;
+  display: grid;
+  gap: var(--s-12);
+  width: 100%;
+  max-width: calc(300 * var(--px));
+  margin: calc(24 * var(--px)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Right, left, right, left, down the page. */
+.chapters > li {
+  width: min(100%, calc(140 * var(--px)));
+}
+
+.chapters > li:nth-child(odd) {
+  justify-self: end;
+}
+
+.chapterTitle {
+  font-family: var(--font-display);
+  font-size: var(--size-title);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.page .chapterText {
+  margin-top: var(--s-3);
+  line-height: 1.35;
+}
+
+.journey > .start {
+  position: relative;
+}
+
+.run {
+  position: absolute;
+  right: 0;
+  bottom: calc(32 * var(--px));
+  left: 0;
+  height: calc(64 * var(--px));
+  pointer-events: none;
+  animation: cross 12s steps(144, end) infinite;
+}
+
+.runner {
+  animation: run 0.6s steps(6, end) infinite;
+}
+
+/* ── Larger windows ──────────────────────────────────────────────────────── */
+
+@media (min-width: 1100px) {
+  .page[data-page] {
+    --px: 3px;
+    --size-label: 16px;
+  }
+
+  /* Room for the two of them on either side of the title. */
+  .hero {
+    min-height: max(calc(100svh - 20 * var(--px)), calc(184 * var(--px)));
+  }
+
+  .intro {
+    margin-block: calc(12 * var(--px)) auto;
+  }
+
+  .cast {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    justify-content: space-between;
+    width: calc(360 * var(--px));
+    margin: 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1700px) and (min-height: 860px) {
+  .page[data-page] {
+    --px: 4px;
+    --size-label: 20px;
+  }
+}
+
+/* Reduced motion stops idle animation (PRD §5.1); Wren then stands in the street. */
+:root[data-motion='reduced'] .snow,
+:root[data-motion='reduced'] .tamsin,
+:root[data-motion='reduced'] .wren,
+:root[data-motion='reduced'] .run,
+:root[data-motion='reduced'] .runner {
+  animation: none;
+}
+
+:root[data-motion='reduced'] .run {
+  left: 20%;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(calc(160 * var(--px)));
+  }
+}
+
+@keyframes tamsin {
+  to {
+    background-position-x: calc(-64 * var(--px));
+  }
+}
+
+@keyframes idle {
+  to {
+    background-position-x: calc(-128 * var(--px));
+  }
+}
+
+/* The run is frames 10 to 15 of Wren's sheet. */
+@keyframes run {
+  from {
+    background-position-x: calc(-320 * var(--px));
+  }
+  to {
+    background-position-x: calc(-512 * var(--px));
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(calc(-32 * var(--px)));
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
