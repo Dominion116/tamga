@@ -4,6 +4,7 @@ import { Codex } from '../overlays/Codex';
 import { DevMenu } from '../overlays/DevMenu';
 import { DialogueHistory } from '../overlays/DialogueHistory';
 import { FriendSeat } from '../overlays/FriendSeat';
+import { HowToPlay } from '../overlays/HowToPlay';
 import { Inventory } from '../overlays/Inventory';
 import { ItemInspect } from '../overlays/ItemInspect';
 import { JudgeIntro } from '../overlays/JudgeIntro';
@@ -23,6 +24,7 @@ export interface OverlayProps {
 const OVERLAYS: Record<OverlayId, ComponentType<OverlayProps>> = {
   settings: SettingsPanel,
   judgeIntro: JudgeIntro,
+  howToPlay: HowToPlay,
   devMenu: DevMenu,
   pause: PauseMenu,
   dialogue: DialogueBox,

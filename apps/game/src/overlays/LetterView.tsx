@@ -48,12 +48,12 @@ export function LetterView({ onClose }: OverlayProps) {
       initialFocusRef={closeRef}
       footer={
         <PixelButton ref={closeRef} variant="candle" size="sm" onClick={onClose}>
-          Fold it away
+          Close the letter
         </PixelButton>
       }
     >
       <div className={styles.letter} tabIndex={0} aria-label="The letter">
-        <p className={styles.address}>Addressed to Orrin Vale.</p>
+        <p className={styles.address}>To Governor Orrin Vale. Deliver it on Midwinter’s Eve.</p>
         <ol className={styles.seals}>
           {seals.map((seal) => {
             const open = opened.includes(seal.index) && seal.fragment !== null;
@@ -67,22 +67,22 @@ export function LetterView({ onClose }: OverlayProps) {
                     <blockquote className={styles.fragment}>{seal.fragment}</blockquote>
                   ) : seal.fragment === null ? (
                     <>
-                      <p className={styles.shut}>Not yours to open. It is for him.</p>
+                      <p className={styles.shut}>This part is only for Orrin.</p>
                       {asking === 'asking' && <p className={styles.shut}>{STAGE_WORDS.unsealing}</p>}
                       {asking === 'refused' && (
                         <p className={styles.refused} role="status">
                           This seal is not addressed to you.
-                          <span className={styles.who}>Ledger: “It never was. You knew that.”</span>
+                          <span className={styles.who}>Ledger: “It only opens for Orrin.”</span>
                         </p>
                       )}
                       {canTry && asking === 'idle' && (
                         <PixelButton variant="glass" size="sm" onClick={() => void tryLast()}>
-                          Open the last seal
+                          Try to open the last seal
                         </PixelButton>
                       )}
                     </>
                   ) : (
-                    <p className={styles.shut}>Sealed.</p>
+                    <p className={styles.shut}>Still sealed. One of Tamsin’s friends can open it.</p>
                   )}
                 </div>
               </li>

@@ -60,8 +60,8 @@ export function satchel(progress: Progress): SatchelEntry[] {
 const PROPS: Record<string, Omit<SatchelEntry, 'id' | 'count' | 'category' | 'readable'>> = {
   'prop:lantern': {
     name: 'Glass lantern',
-    description: 'A street lamp in a glass case, as the Decree requires. The wick inside is in plain view, and so is how much of it is left.',
-    note: 'Anyone may measure it. That was the trouble. Noted.',
+    description: 'A street lamp made of clear glass, as the Glass Law demands. You can see exactly how much wick is left.',
+    note: 'In this city, even the lamps have no secrets.',
     icon: 'lantern',
   },
 };

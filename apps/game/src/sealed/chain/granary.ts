@@ -58,7 +58,7 @@ export const granaryChain: ChainRules<'granary', NightsLocal> = {
         if (s.phase !== 'take' || s.sealedTonight.includes(0)) throw new Error('Not taking now');
         const sacks = Math.max(0, Math.min(MAX_TAKE, Math.round(action.sacks)));
         const sealed = await table.seal([{ type: 'euint8', value: BigInt(sacks) }]);
-        const { tx } = await table.send(`${night}: Wren seals her take`, 'take', [id, sealed.handles[0], sealed.inputProof], 1);
+        const { tx } = await table.send(`${night}: Wren takes food`, 'take', [id, sealed.handles[0], sealed.inputProof], 1);
         const store = local.pantry + sacks;
         const hungry = store < HOUSEHOLD_NEEDS;
         local.pantry = hungry ? 0 : store - HOUSEHOLD_NEEDS;
@@ -67,7 +67,7 @@ export const granaryChain: ChainRules<'granary', NightsLocal> = {
       }
       case 'households': {
         if (s.phase !== 'take' || !s.sealedTonight.includes(0)) throw new Error('Wren takes first');
-        const { tx } = await table.send(`${night}: the households seal their takes`, 'npcTakes', [id], s.seats.length - 1);
+        const { tx } = await table.send(`${night}: the other families take food`, 'npcTakes', [id], s.seats.length - 1);
         table.set({ sealedTonight: s.seats.map((_, i) => i), phase: 'night' });
         return { tx };
       }
@@ -83,7 +83,7 @@ export const granaryChain: ChainRules<'granary', NightsLocal> = {
         const hungryNights = last && survived ? Number(opened.values[2] ?? 0n) : s.hungryNights;
         const result = !survived ? 'starved' : last ? (hungryNights > 0 ? 'hungry' : 'won') : null;
         table.set({ mornings, hungryNights, phase: result ? 'done' : 'take', night: result ? s.night : s.night + 1, sealedTonight: [], result });
-        return { tx, reveal: { label: `${night}: the morning bell`, value: survived ? `SURVIVED · ${band.toUpperCase()}` : 'STARVED', tx: opened.tx } };
+        return { tx, reveal: { label: `${night}: the morning bell`, value: survived ? `ENOUGH FOOD · ${band.toUpperCase()} LEFT` : 'THE FOOD RAN OUT', tx: opened.tx } };
       }
     }
   },
@@ -141,25 +141,25 @@ export const lanternVoteChain: ChainRules<'lanternVote', VoteLocal> = {
       case 'ballot': {
         if (s.phase !== 'ballot') throw new Error('Wren has voted');
         const sealed = await table.seal([{ type: 'ebool', value: action.yes }]);
-        const { tx } = await table.send('Wren casts a sealed ballot', 'castBallot', [id, sealed.handles[0], sealed.inputProof], 1);
+        const { tx } = await table.send('Wren votes in secret', 'castBallot', [id, sealed.handles[0], sealed.inputProof], 1);
         table.set({ cast: [0], phase: 'casting' });
         return { tx };
       }
       case 'villager': {
         if (s.phase !== 'casting' || s.cast.includes(action.seat)) throw new Error('Not their turn');
-        const { tx } = await table.send(`${s.seats[action.seat]?.name ?? 'A villager'} casts a sealed ballot`, 'npcBallot', [id, action.seat], 1);
+        const { tx } = await table.send(`${s.seats[action.seat]?.name ?? 'A villager'} votes in secret`, 'npcBallot', [id, action.seat], 1);
         const cast = [...s.cast, action.seat];
         table.set({ cast, phase: cast.length === s.seats.length ? 'counting' : 'casting' });
         return { tx };
       }
       case 'count': {
         if (s.phase !== 'counting') throw new Error('Not every ballot is in');
-        const { tx } = await table.send('The ballots are added under seal', 'tally', [id]);
-        const opened = await table.mustFinalize('The count is unsealed');
+        const { tx } = await table.send('The sealed votes are added up', 'tally', [id]);
+        const opened = await table.mustFinalize('The count is revealed');
         local.proof = opened.tx;
         const yes = Number(opened.values[0] ?? 0n);
         table.set({ yes, phase: 'done', result: yes >= s.needed ? 'passed' : 'failed' });
-        return { tx, reveal: { label: 'The Lantern Vote: how many said yes?', value: `${yes} OF ${s.seats.length}`, tx: opened.tx } };
+        return { tx, reveal: { label: 'How many people voted yes?', value: `${yes} OF ${s.seats.length}`, tx: opened.tx } };
       }
     }
   },
@@ -172,6 +172,6 @@ export const lanternVoteChain: ChainRules<'lanternVote', VoteLocal> = {
   async reveal(table, local) {
     const s = table.state;
     if (s.phase !== 'done' || s.yes === null || !local.proof) throw new Error('The count is not in');
-    return { label: 'The Lantern Vote', value: `${s.yes} of ${s.seats.length} said yes · the petition ${s.result}`, tx: local.proof };
+    return { label: 'The Lantern Vote', value: `${s.yes} of ${s.seats.length} people voted yes, so the petition ${s.result}`, tx: local.proof };
   },
 };

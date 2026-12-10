@@ -6,3 +6,4 @@ export type { TokenState } from './TamgaToken';
 export { TxLink } from './TxLink';
 export { UnsealCeremony } from './UnsealCeremony';
 export { TableFrame } from './TableFrame';
+export { RulesCard } from './RulesCard';

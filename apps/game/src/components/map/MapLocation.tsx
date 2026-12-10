@@ -34,7 +34,7 @@ export function MapLocation({ marker, zoom, selected, chapterLabel, onSelect }: 
     name +
     STATE_TEXT[state] +
     (hasObjective ? ', objective here' : '') +
-    (hasSealedGame ? ', sealed game here' : '');
+    (hasSealedGame ? ', game here' : '');
 
   return (
     <button

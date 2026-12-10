@@ -118,7 +118,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
       case 'pack': {
         if (s.phase !== 'pack') throw new Error('Not packing now');
         const sealed = await table.seal([{ type: 'ebool', value: action.piece }]);
-        const { tx } = await table.send(`${gate}: crate sealed, declared ${action.count} ${action.goods}`, 'pack', [
+        const { tx } = await table.send(`${gate}: crate sealed, labelled ${action.count} ${action.goods}`, 'pack', [
           id,
           sealed.handles[0],
           sealed.inputProof,
@@ -139,21 +139,21 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
           await applyCall(table, local, call);
           return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'Your friend', value: CALL_WORDS[call], tx: made } } : { tx: null };
         }
-        const { tx } = await table.send(`${gate}: the inspector makes his call`, 'inspectorMove', [id], 1);
-        const opened = await table.mustFinalize(`${gate}: the call is unsealed`);
+        const { tx } = await table.send(`${gate}: the inspector decides`, 'inspectorMove', [id], 1);
+        const opened = await table.mustFinalize(`${gate}: the decision is revealed`);
         const call = CALLS[Number(opened.values[0] ?? 0n)] ?? 'wave';
         await applyCall(table, local, call);
         return { tx, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: opened.tx } };
       }
       case 'pay': {
         if (s.phase !== 'toll') throw new Error('No toll asked');
-        const { tx } = await table.send(`${gate}: toll paid`, 'payToll', [id]);
+        const { tx } = await table.send(`${gate}: fee paid`, 'payToll', [id]);
         await settle(table, local, 'tolled');
         return { tx };
       }
       case 'refuse': {
         if (s.phase !== 'toll') throw new Error('No toll asked');
-        const { tx } = await table.send(`${gate}: toll refused`, 'refuseToll', [id]);
+        const { tx } = await table.send(`${gate}: fee refused`, 'refuseToll', [id]);
         table.set({ phase: 'inspect' });
         return { tx };
       }
@@ -161,12 +161,12 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
         if (s.phase !== 'inspect') throw new Error('No inspection now');
         let tx: TxRecord | null = null;
         if (local.friend) await awaitFriend(table, PHASE.inspect);
-        else tx = (await table.send(`${gate}: the crate is asked`, 'inspect', [id], 1)).tx;
+        else tx = (await table.send(`${gate}: the crate is checked`, 'inspect', [id], 1)).tx;
         const opened = await table.mustFinalize(`${gate}: the crate answers`);
         const honest = opened.values[0] === 0n;
         local.proof = opened.tx;
         await settle(table, local, honest ? 'honest' : 'lied');
-        return { tx, reveal: { label: `${gate}: does the crate match its slate?`, value: honest ? 'HONEST' : 'LIED', tx: opened.tx } };
+        return { tx, reveal: { label: `${gate}: is the label true?`, value: honest ? 'YES, IT IS TRUE' : 'NO, IT IS FALSE', tx: opened.tx } };
       }
     }
   },
@@ -182,7 +182,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
     if (s.phase !== 'done' || !local.proof) throw new Error('The gates are not finished');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} pieces through · fines ${s.fines} · compensation ${s.compensation}`,
+      value: `${s.piecesThrough} of ${s.piecesNeeded} machine parts got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx: local.proof,
     };
   },

@@ -28,7 +28,7 @@ onSignerChange(() => {
 
 async function fhe(): Promise<{ sdk: ZamaSDK; user: Hex }> {
   const signer = getSigner();
-  if (!signer) throw new SealError('No seal is in your hand. Choose how you play first.', 'no_wallet', null);
+  if (!signer) throw new SealError('You are not signed in. Choose “Play as guest” or sign in first.', 'no_wallet', null);
   let pending = sdk;
   if (!pending || sdkFor !== signer.address) {
     const made = import('./client').then((m) => m.createSdk(signer));
@@ -99,6 +99,6 @@ export async function smokeTest(): Promise<{ handle: Hex; proofBytes: number; ms
   const signer = getSigner();
   const sealed = await encrypt(signer?.address ?? '0x0000000000000000000000000000000000000001', [{ type: 'euint8', value: 7n }]);
   const handle = sealed.handles[0];
-  if (!handle) throw new SealError('The wax would not take the seal. Try again.', 'ENCRYPTION_FAILED', null);
+  if (!handle) throw new SealError('Your move could not be sealed. Try again.', 'ENCRYPTION_FAILED', null);
   return { handle, proofBytes: (sealed.inputProof.length - 2) / 2, ms: Math.round(performance.now() - started) };
 }

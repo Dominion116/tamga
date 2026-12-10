@@ -12,11 +12,11 @@ export function setInviteCode(code: string): void {
 }
 
 const CALLS: readonly { call: GateCall; label: string }[] = [
-  { call: 'wave', label: 'Wave it on' },
-  { call: 'toll', label: 'Ask a toll' },
-  { call: 'inspect', label: 'Inspect it' },
+  { call: 'wave', label: 'Let it pass' },
+  { call: 'toll', label: 'Ask for a fee' },
+  { call: 'inspect', label: 'Check the label' },
 ];
-const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Waved on', tolled: 'Toll paid', honest: 'Honest', lied: 'Lied' };
+const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Let through', tolled: 'Fee paid', honest: 'Label true', lied: 'Caught' };
 
 const load = () => import('../sealed/friendSeat');
 
@@ -38,13 +38,13 @@ export function FriendSeat({ onClose }: OverlayProps) {
   useEffect(() => {
     alive.current = true;
     if (!code) {
-      setError('This link has no table code.');
+      setError('This link has no game code.');
       return;
     }
     void load()
       .then((m) => m.takeSeat(code, (words) => alive.current && setStep(words)))
       .then((s) => alive.current && setSeat(s))
-      .catch((e: unknown) => alive.current && setError(e instanceof Error ? e.message : 'The seat could not be taken.'));
+      .catch((e: unknown) => alive.current && setError(e instanceof Error ? e.message : 'You could not join this game.'));
     return () => {
       alive.current = false;
     };
@@ -78,7 +78,7 @@ export function FriendSeat({ onClose }: OverlayProps) {
       await work(await load(), seat);
       setView(await (await load()).readSeat(seat));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ledger refused the seal.');
+      setError(e instanceof Error ? e.message : 'That move was not accepted.');
     } finally {
       setSending(false);
     }
@@ -91,16 +91,16 @@ export function FriendSeat({ onClose }: OverlayProps) {
 
   const slate = view?.declarations[view.gate];
   return (
-    <Modal open onClose={leave} title="The Tidegate · the inspector’s seat" variant="brass" width={316} height={176}>
+    <Modal open onClose={leave} title="The Tidegates: you are the inspector" variant="brass" width={316} height={176}>
       <div className={styles.board}>
         {!seat ? (
           <p className={styles.text}>{error ?? step}</p>
         ) : !view ? (
-          <p className={styles.text}>Taking your post at the gate…</p>
+          <p className={styles.text}>Opening the game…</p>
         ) : (
           <>
             <p className={styles.kicker}>
-              {seat.host}’s crates · table {seat.tableId.toString()}
+              {seat.host}is trying to get two hidden machine parts past you. Catch a crate with a false label to win.
             </p>
             <ol className={styles.gates} aria-label="The three gates">
               {[0, 1, 2].map((i) => {
@@ -119,11 +119,11 @@ export function FriendSeat({ onClose }: OverlayProps) {
                 );
               })}
             </ol>
-            {view.phase === 'pack' && <p className={styles.flash}>The courier is packing the crate for gate {view.gate + 1}…</p>}
+            {view.phase === 'pack' && <p className={styles.flash}>Your friend is packing a crate for gate {view.gate + 1}…</p>}
             {view.phase === 'inspector' && (
               <>
                 <p className={styles.text}>
-                  The slate reads <strong>{slate ? `${slate.count} ${slate.goods}` : 'nothing yet'}</strong>. Your call.
+                  The label says <strong>{slate ? `${slate.count} ${slate.goods}` : 'nothing yet'}</strong>. Do you believe it?
                 </p>
                 <div className={styles.actions}>
                   {CALLS.map((c) => (
@@ -134,24 +134,24 @@ export function FriendSeat({ onClose }: OverlayProps) {
                 </div>
               </>
             )}
-            {view.phase === 'toll' && <p className={styles.flash}>You asked a toll. The courier pays it, or refuses and lets you ask the crate.</p>}
+            {view.phase === 'toll' && <p className={styles.flash}>You asked for a fee. Your friend can pay it, or refuse and let you check the crate.</p>}
             {view.phase === 'inspect' && (
               <PixelButton variant="candle" size="sm" disabled={sending} onClick={() => void run((m, s) => m.openCrate(s))}>
-                Open the crate: does it match its slate?
+                Check: is the label true?
               </PixelButton>
             )}
-            {view.phase === 'unsealing' && <p className={styles.flash}>The bell rings in the Square: the crate’s one bit is being unsealed…</p>}
+            {view.phase === 'unsealing' && <p className={styles.flash}>Checking whether the label is true…</p>}
             {view.phase === 'done' && (
-              <p className={styles.kicker}>{view.result === 'won' ? 'The press got through your gates.' : 'The press did not get through.'}</p>
+              <p className={styles.kicker}>{view.result === 'won' ? 'Your friend got the machine through. They win!' : 'You stopped the machine. You win!'}</p>
             )}
-            {sending && <p className={styles.note}>Your seal is on its way to Sepolia…</p>}
+            {sending && <p className={styles.note}>Sending your move…</p>}
             {error && <p className={styles.note}>{error}</p>}
           </>
         )}
-        <p className={styles.note}>You see the slates and the one bit an inspection unseals. Inside a crate is never yours to see.</p>
+        <p className={styles.note}>You can see the labels, and whether a label you checked is true. You can never see inside a crate.</p>
         <div className={styles.actions}>
           <PixelButton variant="glass" size="sm" onClick={leave}>
-            {view?.phase === 'done' ? 'Back to the game' : 'Leave the seat'}
+            {view?.phase === 'done' ? 'Back to the game' : 'Leave the game'}
           </PixelButton>
         </div>
       </div>

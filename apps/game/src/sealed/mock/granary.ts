@@ -77,7 +77,7 @@ export const granaryRules: MockRules<'granary', GranarySecret> = {
         const sacks = Math.max(0, Math.min(MAX_TAKE, Math.round(action.sacks)));
         await table.stage('sealing');
         await table.stage('sending');
-        const tx = table.tx(`${night}: Wren seals her take`, 'take(sacks, inputProof)', 1);
+        const tx = table.tx(`${night}: Wren takes food`, 'take(sacks, inputProof)', 1);
         await table.stage('confirming');
         secret.takes[0] = sacks;
         secret.pantry += sacks - HOUSEHOLD_NEEDS;
@@ -92,7 +92,7 @@ export const granaryRules: MockRules<'granary', GranarySecret> = {
         HOUSEHOLDS.forEach((_, i) => {
           secret.takes[i + 1] = npcTake(table, secret, i);
         });
-        const tx = table.tx(`${night}: the households seal their takes`, 'npcTakes()', HOUSEHOLDS.length);
+        const tx = table.tx(`${night}: the other families take food`, 'npcTakes()', HOUSEHOLDS.length);
         await table.stage('confirming');
         table.set({ sealedTonight: s.seats.map((_, i) => i), phase: 'night' });
         return { tx };
@@ -114,7 +114,7 @@ export const granaryRules: MockRules<'granary', GranarySecret> = {
         const result = !survived ? 'starved' : last ? (s.hungryNights > 0 ? 'hungry' : 'won') : null;
         table.set({ mornings, phase: result ? 'done' : 'take', night: result ? s.night : s.night + 1, sealedTonight: [], result });
         secret.takes = [];
-        return { tx, reveal: { label: `${night}: the morning bell`, value: survived ? `SURVIVED · ${band.toUpperCase()}` : 'STARVED', tx: finalize } };
+        return { tx, reveal: { label: `${night}: the morning bell`, value: survived ? `ENOUGH FOOD · ${band.toUpperCase()} LEFT` : 'THE FOOD RAN OUT', tx: finalize } };
       }
     }
   },
@@ -133,10 +133,10 @@ export const granaryRules: MockRules<'granary', GranarySecret> = {
     const tx = table.tx('The granary nights are settled', 'settle(revealId, cleartexts, proof)');
     const value =
       s.result === 'won'
-        ? `${s.nights} nights survived · every household fed`
+        ? `${s.nights} nights survived, and every family was fed`
         : s.result === 'hungry'
-          ? `${s.nights} nights survived · your household went hungry ${s.hungryNights === 1 ? 'one night' : `${s.hungryNights} nights`}`
-          : `Starved on night ${s.mornings.length}`;
+          ? `${s.nights} nights survived, but your home went hungry ${s.hungryNights === 1 ? 'one night' : `${s.hungryNights} nights`}`
+          : `The food ran out on night ${s.mornings.length}`;
     return { label: 'Granary Nights', value, tx };
   },
 };

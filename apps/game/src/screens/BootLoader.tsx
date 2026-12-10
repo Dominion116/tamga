@@ -49,7 +49,7 @@ export function BootLoader() {
   return (
     <div className={styles.boot} role="status">
       <Glyph name="tamga" scale={3} className={styles.mark} />
-      <p className={styles.line}>Lighting the lamps…</p>
+      <p className={styles.line}>Loading…</p>
       <div className={styles.bar} aria-hidden="true">
         <span className={styles.fill} />
       </div>

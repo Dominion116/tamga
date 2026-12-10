@@ -50,14 +50,14 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
     const next = (s.turn + 1) % s.seats.length;
     const name = s.seats[action.seat]?.name ?? 'Someone';
     if (action.type === 'hold') {
-      const { tx } = await table.send(`${name} holds`, 'hold', [table.tableId, action.seat]);
+      const { tx } = await table.send(`${name} skips a turn`, 'hold', [table.tableId, action.seat]);
       table.set({ turn: next });
       return { tx };
     }
 
-    const { tx } = await table.send(`${name} buys a spark`, 'spark', [table.tableId, action.seat], 2);
+    const { tx } = await table.send(`${name} takes a turn`, 'spark', [table.tableId, action.seat], 2);
     local.sparkSeats.push(action.seat);
-    const opened = await table.mustFinalize(`${name}’s spark is unsealed`);
+    const opened = await table.mustFinalize(`${name}’s turn is revealed`);
     const burst = opened.values[0] === 1n;
     table.set({
       sparks: s.sparks + 1,
@@ -67,7 +67,7 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
       winner: burst ? action.seat : null,
       turn: burst ? s.turn : next,
     });
-    return { tx, reveal: { label: `${name}’s spark`, value: burst ? 'BURST' : 'Still burning', tx: opened.tx } };
+    return { tx, reveal: { label: `${name}’s turn`, value: burst ? 'BURNED OUT' : 'Still burning', tx: opened.tx } };
   },
 
   async readOwn(table) {
@@ -79,13 +79,13 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
   async reveal(table, local) {
     if (table.state.burning) throw new Error('The wick is still burning');
     if (!local.proof) {
-      await table.send('The burn log is asked for', 'revealLog', [table.tableId]);
-      const opened = await table.mustFinalize('The burn log is unsealed');
+      await table.send('Asking for every turn', 'revealLog', [table.tableId]);
+      const opened = await table.mustFinalize('Every turn is revealed');
       const [length = 0n, ...burns] = opened.values;
       local.proof = opened.tx;
       local.length = Number(length);
       table.set({ log: burns.map((burn, i) => ({ seat: local.sparkSeats[i] ?? 0, burn: Number(burn) })) });
     }
-    return { label: 'The wick', value: `${local.length} long, burned out in ${table.state.log?.length ?? 0} sparks`, tx: local.proof };
+    return { label: 'The wick', value: `The wick was ${local.length} long and burned out in ${table.state.log?.length ?? 0} turns`, tx: local.proof };
   },
 };

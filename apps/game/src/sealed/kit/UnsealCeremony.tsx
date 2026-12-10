@@ -41,7 +41,7 @@ export function UnsealCeremony({ reveal, onDone, doneLabel = 'Continue' }: Unsea
     <div className={styles.ceremony} data-step={step} role="status" aria-live="polite">
       <p className={styles.ceremonyLabel}>{reveal.label}</p>
       <div className={styles.ceremonyStage}>
-        {at === 0 && <span className={styles.bell}>The bell rings in the Square.</span>}
+        {at === 0 && <span className={styles.bell}>Revealing the result…</span>}
         {at === 1 && <span className={styles.crackWax} aria-label="The wax cracks" />}
         {at >= 2 && <span className={styles.ceremonyValue}>{reveal.value}</span>}
       </div>
@@ -49,7 +49,7 @@ export function UnsealCeremony({ reveal, onDone, doneLabel = 'Continue' }: Unsea
         <div className={styles.stampRow}>
           <span className={styles.stamp}>VERIFIED</span>
           <span className={styles.note}>
-            Ledger checked the wax. <TxLink tx={reveal.tx} />
+            Ledger checked that nothing was changed. <TxLink tx={reveal.tx} />
           </span>
         </div>
       )}

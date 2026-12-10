@@ -65,18 +65,19 @@ test('New Game to Chapter II, through the first sealed table', async ({ page }) 
 
   // The Judge's Path: Chapter I's sealed table, on the MockEngine.
   await page.getByRole('button', { name: 'Judge’s Path' }).click();
-  await page.getByRole('button', { name: 'Take a seat' }).click();
-  await page.getByRole('button', { name: /Round two: seal a wick/ }).click({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Play now' }).click();
+  await page.getByRole('button', { name: 'Start the game' }).click();
+  await page.getByRole('button', { name: /Round 2: play with a hidden wick/ }).click({ timeout: 60_000 });
 
-  const spark = page.getByRole('button', { name: /Buy a spark/ });
-  const unseal = page.getByRole('button', { name: 'Unseal the burn log' });
+  const spark = page.getByRole('button', { name: /Burn some wick/ });
+  const unseal = page.getByRole('button', { name: 'Show every turn' });
   for (let i = 0; i < 200 && !(await unseal.isVisible().catch(() => false)); i += 1) {
     // isEnabled waits for the button to exist, and it is gone once the wick bursts: ask briefly.
     if (await spark.isEnabled({ timeout: 500 }).catch(() => false)) await spark.click();
     await page.waitForTimeout(500);
   }
   await unseal.click({ timeout: 60_000 });
-  await page.getByRole('button', { name: 'Leave the table' }).click({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Continue the story' }).click({ timeout: 30_000 });
   await skipDialogue(page);
 
   // Back in Chapter I: finish it, and see Chapter Complete.

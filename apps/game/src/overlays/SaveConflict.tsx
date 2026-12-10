@@ -44,21 +44,21 @@ export function SaveConflict({ onClose }: OverlayProps) {
       open
       onClose={onClose}
       dismissible={false}
-      title="Two saves, one courier"
+      title="Which save do you want?"
       variant="parchment"
       width={240}
       footer={
         <>
           <PixelButton variant="parchment" size="sm" onClick={() => choose('device')}>
-            Keep this device&rsquo;s
+            Use this device&rsquo;s save
           </PixelButton>
           <PixelButton variant="candle" size="sm" onClick={() => choose('cloud')}>
-            Take the newer one
+            Use the newer save
           </PixelButton>
         </>
       }
     >
-      <p className={styles.text}>You played further on another device. Which game do you want to carry on? The other is replaced.</p>
+      <p className={styles.text}>You have a newer save from another device. Choose one to continue. The other will be replaced.</p>
       <div className={styles.sides}>
         <Side label="This device" progress={conflict.local} at={conflict.local.lastPlayed} />
         <Side label="Another device (newer)" progress={conflict.remote} at={conflict.remoteAt} />

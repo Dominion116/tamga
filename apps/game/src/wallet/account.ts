@@ -28,7 +28,7 @@ const LOGIN_MS = 15 * 60_000;
 const WALLET_MS = 60_000;
 
 /** The same courier name the API gives (routes/auth.ts), so it shows before the API answers. */
-export const courierName = (address: string): string => `Courier ${address.slice(2, 6).toUpperCase()}`;
+export const courierName = (address: string): string => `Player ${address.slice(2, 6).toUpperCase()}`;
 
 function setNet(status: NetStatus, message: string | null = null): void {
   setState((s) => (s.session.net.status === status && s.session.net.message === message ? s : { ...s, session: { ...s.session, net: { status, message } } }));
@@ -47,7 +47,7 @@ const setPrivyMounted = (privy: boolean) => setState((s) => (s.session.privy ===
 
 /** In words for the player, with the real reason kept for the console. */
 function explain(error: unknown): string {
-  if (isOffline(error)) return 'The post office cannot be reached. Your saves stay on this device for now.';
+  if (isOffline(error)) return 'The server can’t be reached. Your progress is saved on this device for now.';
   if (error instanceof ApiError) return error.message;
   console.error(error);
   return error instanceof Error ? error.message : 'Something went wrong.';
@@ -66,7 +66,7 @@ const toSession = (reply: SessionReply, address: string): ApiSession => ({
 /** Nonce, signature, token: the guest route, or the Privy route with Privy's access token. */
 async function signInToApi(kind: UserKind, signer: Signer, privyToken: string | null = null): Promise<ApiSession | null> {
   if (!apiEnabled) {
-    setNet('offline', 'This build has no post office: saves stay on this device.');
+    setNet('offline', 'Online saving is not set up. Your progress is saved on this device.');
     return null;
   }
   const existing = getSession({ address: signer.address, kind });
@@ -118,13 +118,13 @@ async function connectGuest(): Promise<void> {
   try {
     key = await ensureGuestKey();
   } catch {
-    setNet('failed', 'This browser will not keep a guest seal-key (a private window?). You can play, but nothing syncs.');
+    setNet('failed', 'This browser can’t store your guest account (is it a private window?). You can play, but nothing is saved online.');
     return;
   }
   const signer = guestSigner(key);
   setSigner(signer);
   const { displayName } = getState().account;
-  patchAccount({ address: signer.address, displayName: displayName && displayName !== 'Courier' ? displayName : courierName(signer.address) });
+  patchAccount({ address: signer.address, displayName: displayName && displayName !== 'Player' && displayName !== 'Courier' ? displayName : courierName(signer.address) });
   void refreshPurse();
   await signInToApi('guest', signer);
 }
@@ -154,7 +154,7 @@ async function privyWallet(): Promise<PrivyWalletLike | null> {
 
 function notOpenYet(): boolean {
   if (accountsEnabled) return false;
-  toast.show({ tone: 'info', title: 'Accounts are not open yet', body: 'This build has no sign-in. Play as a guest for now.' });
+  toast.show({ tone: 'info', title: 'Accounts are not available yet', body: 'You can play as a guest for now.' });
   return true;
 }
 
@@ -175,7 +175,7 @@ export async function signIn(): Promise<void> {
 /** A returning account at boot: Privy remembers the login; if it does not, ask to sign in again. */
 async function resumeAccount(): Promise<void> {
   if (!accountsEnabled) {
-    setNet('signedOut', 'This build has no sign-in. Your saves stay on this device.');
+    setNet('signedOut', 'Signing in is not available. Your progress is saved on this device.');
     return;
   }
   setPrivyMounted(true);
@@ -203,7 +203,7 @@ export async function upgradeToAccount(): Promise<void> {
   if (!getSession({ kind: 'guest' })) await connectGuest();
   const guest = getSession({ kind: 'guest' });
   if (!guest) {
-    toast.show({ tone: 'warning', title: 'Cannot upgrade right now', body: getState().session.net.message ?? 'The post office cannot be reached.' });
+    toast.show({ tone: 'warning', title: 'Can’t create an account right now', body: getState().session.net.message ?? 'The server can’t be reached.' });
     return;
   }
   await flushCloud();
@@ -224,13 +224,13 @@ export async function upgradeToAccount(): Promise<void> {
     }));
     toast.show({
       tone: 'success',
-      title: 'Your letters travel with you now',
-      body: reply.merged ? 'Your guest saves joined the account you already had.' : 'Sign in on any device to carry on.',
+      title: 'Your account is ready',
+      body: reply.merged ? 'Your guest progress was added to your existing account.' : 'Sign in on any device to continue your game.',
     });
     void refreshPurse();
     goOnline();
   } catch (error) {
-    toast.show({ tone: 'warning', title: 'The upgrade did not finish', body: explain(error) });
+    toast.show({ tone: 'warning', title: 'Your account could not be created', body: explain(error) });
   }
 }
 
@@ -305,7 +305,7 @@ export async function topUp(options: { quiet?: boolean } = {}): Promise<boolean>
   patchPurse({ toppingUp: true });
   try {
     await api.drip(session.token, session.address);
-    toast.show({ tone: 'success', title: 'A courier brings coin', body: 'Your purse is being topped up with Sepolia ETH. It lands in under a minute.' });
+    toast.show({ tone: 'success', title: 'Test funds are on the way', body: 'They usually arrive in under a minute.' });
     void watchPurse(getState().session.purse.wei);
     return true;
   } catch (error) {
@@ -313,7 +313,7 @@ export async function topUp(options: { quiet?: boolean } = {}): Promise<boolean>
     const retryAt = error instanceof ApiError && typeof error.body.retryAt === 'string' ? new Date(error.body.retryAt) : null;
     toast.show({
       tone: 'warning',
-      title: 'The purse stays as it is',
+      title: 'No test funds were sent',
       body: retryAt ? `${explain(error)} Next top-up: ${retryAt.toLocaleString(undefined, RETRY_FORMAT)}.` : explain(error),
     });
     return false;

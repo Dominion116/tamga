@@ -141,7 +141,7 @@ async function reconcile(): Promise<void> {
     const theirs = remote ? sanitizeProgress(remote.progress) : null;
     if (remote && theirs && !local) {
       adopt(theirs, playerOf(remote));
-      toast.show({ tone: 'info', title: 'Your save came by post', body: 'The game you played on another device is ready to continue.' });
+      toast.show({ tone: 'info', title: 'Your save was loaded', body: 'The game you played on another device is ready to continue.' });
     } else if (remote && theirs && local && Date.parse(remote.updatedAt) > Date.parse(playedAt(local))) {
       if (sameGame(local, theirs)) pushedAt = playedAt(local);
       else offerConflict(remote);

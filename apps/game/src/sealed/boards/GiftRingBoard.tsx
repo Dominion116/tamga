@@ -24,13 +24,13 @@ const LINK_DELAY = 1400;
  * drew, the scene has a line for them.
  */
 const TO_ORRIN: Record<NpcId, string> = {
-  wren: 'Wren’s gift to Orrin: a sealed purse, and the courier’s own words. “Merry Midwinter, Glazier.”',
-  tamsin: 'Of course the Well drew Tamsin. Orrin laughs, once, as if he had forgotten how.',
-  hesper: 'His mother. Hesper pats his cheek. “You won’t know what’s in it until you open it. Isn’t that lovely?”',
-  marrow: 'Captain Marrow: “Eleven years’ back pay, Glazier. Mine to you, for once.”',
-  grell: 'Grell, red to the ears: “Didn’t look inside. Wasn’t allowed. Liked that.”',
-  ossery: 'Mother Ossery: “A die, carved by an old woman. Roll it where nobody sees.”',
-  pell: 'Inspector Pell: “I tried to see through the wrapping, sir. With the glass and everything. I couldn’t. Merry Midwinter.”',
+  wren: 'You gave Orrin his present. “Thank you, Wren,” he says. “For this, and for knocking.”',
+  tamsin: 'Orrin’s present came from Tamsin. He laughs for the first time in years.',
+  hesper: 'Orrin’s present came from his mother. “Open it, dear,” says Hesper. “It’s a surprise.”',
+  marrow: 'Orrin’s present came from Captain Marrow. “Don’t thank me,” she says. “Just let my ship trade.”',
+  grell: 'Orrin’s present came from Grell. “I wrapped it myself,” he says. “I didn’t inspect it once.”',
+  ossery: 'Orrin’s present came from Mother Ossery. “Come back to the market,” she says. “We’ve missed you.”',
+  pell: 'Orrin’s present came from Inspector Pell. “I hope you like it, sir,” he says. “It isn’t see-through.”',
   orrin: '',
   ledger: '',
   silas: '',
@@ -64,11 +64,11 @@ export function GiftRingBoard({ onFinish }: { onFinish: FinishTable }) {
   if (part === 'waiting') {
     return (
       <div className={styles.board}>
-        <p className={styles.kicker}>The ring is formed.</p>
-        <p className={styles.text}>The gifts are sealed, and the ring waits in the Well. It unseals on Midwinter morning, once every gift and the letter are delivered.</p>
+        <p className={styles.kicker}>The presents are ready.</p>
+        <p className={styles.text}>You will find out who gave what on Midwinter morning. First, deliver the three presents and the letter.</p>
         <div className={styles.actions}>
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => onFinish(false, { game: 'giftRing', table: 'waiting', outcome: '', reveals: [] })}>
-            Back to the route
+            Continue the story
           </PixelButton>
         </div>
       </div>
@@ -126,16 +126,16 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
   const orrinLink = table.links.find((l) => l.receiver === ORRIN);
   const turnText =
     table.phase === 'forming'
-      ? `The Well is turning… (${table.batches}/${table.batchesNeeded})`
+      ? `The Moon Well is choosing… (${table.batches}/${table.batchesNeeded})`
       : table.phase === 'gifts'
-        ? 'Read whom you give to, and seal a gift.'
+        ? 'See who you give to, then choose a present.'
         : table.phase === 'night'
-          ? 'The ring waits in the Well.'
+          ? 'All the presents are ready.'
           : table.phase === 'guess'
-            ? 'Midwinter morning. Who gave to you?'
+            ? 'Who gave you your present? Make a guess.'
             : table.phase === 'unsealing'
-              ? 'Around the tree, one link at a time.'
-              : 'Every link is open.';
+              ? 'Revealing who gave to whom…'
+              : 'Everything has been revealed.';
 
   const sealGift = () => {
     const amount = Math.max(1, Math.min(gift, wax, MAX_GIFT));
@@ -148,7 +148,7 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
     onFinish(won, {
       game: 'giftRing',
       table: table.id,
-      outcome: part === 'evening' ? 'The ring formed: one cycle, eight seats, nobody drew themselves' : final?.value ?? '',
+      outcome: part === 'evening' ? 'Eight people were matched in secret, and nobody got their own name' : final?.value ?? '',
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -158,13 +158,13 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
     <div className={styles.board}>
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
-        <span className={styles.stat}>Purse · {wax} Wax</span>
+        <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>
       {lost && table.phase !== 'unsealing' && table.phase !== 'done' && (
-        <p className={styles.note}>The practice table forgot last night’s ring when the page reloaded, so the Well turns it again. On the chain it simply waits.</p>
+        <p className={styles.note}>This practice game was reset when the page reloaded, so the names are being matched again.</p>
       )}
 
-      <ol className={styles.ring} aria-label="The Gift Ring around the Midwinter tree">
+      <ol className={styles.ring} aria-label="The eight people in the gift exchange">
         {table.seats.map((seat, i) => {
           const out = table.links.find((l) => l.giver === i);
           return (
@@ -181,18 +181,18 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
         <UnsealCeremony reveal={final} onDone={() => setStamped(true)} />
       ) : final ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>Merry Midwinter.</p>
+          <p className={styles.kicker}>Happy Midwinter!</p>
           {orrinLink && <p className={styles.text}>{TO_ORRIN[RING_NPCS[orrinLink.giver] ?? 'wren']}</p>}
           <ul className={styles.logList}>
             {table.seats.map((seat, i) => (
               <li key={seat.name}>
-                {seat.name}: {table.scores?.[i] ?? 0}
+                {seat.name}: {table.scores?.[i] ?? 0} {table.scores?.[i] === 1 ? 'point' : 'points'}
                 {table.guesses[i] !== null && table.guesses[i] !== undefined ? ` (guessed ${name(table.guesses[i]!)})` : ''}
               </li>
             ))}
           </ul>
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => finish(true)}>
-            Into the Square
+            Continue the story
           </PixelButton>
         </div>
       ) : link ? (
@@ -202,46 +202,46 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
         </div>
       ) : table.phase === 'gifts' && !table.gifted.includes(0) ? (
         <div className={styles.pack}>
-          <LampReading what="whom you give to" read={async () => `You give to ${name(Number((await t.readOwn('receiver')) ?? 0n))}.`} disabled={!idle(t)} />
-          <PixelSlider label="Sealed Wax to give" value={Math.min(gift, Math.max(1, wax))} min={1} max={Math.max(1, Math.min(MAX_GIFT, wax))} onChange={setGift} />
+          <LampReading what="See who you give to" read={async () => `Your present is for ${name(Number((await t.readOwn('receiver')) ?? 0n))}.`} disabled={!idle(t)} />
+          <PixelSlider label="Coins to give" value={Math.min(gift, Math.max(1, wax))} min={1} max={Math.max(1, Math.min(MAX_GIFT, wax))} onChange={setGift} />
           <PixelButton variant="candle" size="sm" disabled={!idle(t) || wax < 1} onClick={sealGift}>
-            Seal the gift
+            Seal the present
           </PixelButton>
-          {wax < 1 && <p className={styles.note}>Your purse is empty. Even a courier can give a single drop: the Well lends you one.</p>}
+          {wax < 1 && <p className={styles.note}>You have no coins left, but Tamsin will give you one.</p>}
           {wax < 1 && (
             <PixelButton variant="glass" size="sm" onClick={() => changeWax(1)}>
-              Take a drop from the Well
+              Take one coin
             </PixelButton>
           )}
         </div>
       ) : table.phase === 'night' && part === 'evening' ? (
         <div className={styles.pack}>
-          <p className={styles.text}>The ring is formed and every gift is sealed. Nobody, Tamsin included, knows more than their own link.</p>
+          <p className={styles.text}>Every present is sealed. Each person knows only who they give to. Not even Tamsin knows the rest.</p>
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => finish(true)}>
-            Shoulder the gifts
+            Continue the story
           </PixelButton>
         </div>
       ) : table.phase === 'guess' ? (
         <div className={styles.pack}>
           {!received && (
             <LampReading
-              what="your own gift"
+              what="Open your present"
               read={async () => {
                 const got = Number((await t.readOwn('gift')) ?? 0n);
                 changeWax(got);
                 setReceived(true);
-                return `${got} sealed Wax, from someone.`;
+                return `${got} ${got === 1 ? 'coin' : 'coins'}! But who is it from?`;
               }}
               disabled={!idle(t)}
             />
           )}
-          <PixelChoice label="Your guess" options={table.seats.slice(1).map((s, i) => ({ value: i + 1, label: s.name }))} value={guess} onChange={setGuess} />
+          <PixelChoice label="Who gave it to you?" options={table.seats.slice(1).map((s, i) => ({ value: i + 1, label: s.name }))} value={guess} onChange={setGuess} />
           <PixelButton variant="candle" size="sm" disabled={!idle(t)} onClick={() => void t.act({ type: 'guess', seat: guess })}>
-            Seal your guess
+            Make your guess
           </PixelButton>
         </div>
       ) : (
-        <p className={styles.flash}>{table.phase === 'forming' ? 'Every name goes into the Well. The Well is turning…' : 'Snow on the tree. Bells across the city.'}</p>
+        <p className={styles.flash}>{table.phase === 'forming' ? 'The Moon Well is secretly matching eight names.' : 'Please wait a moment.'}</p>
       )}
 
       <div className={styles.seats}>

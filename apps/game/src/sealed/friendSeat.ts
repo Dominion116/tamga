@@ -50,12 +50,12 @@ async function until<T>(read: () => Promise<T | null> | T | null, ms: number, ev
 
 async function send(contract: Hex, functionName: string, args: readonly unknown[]): Promise<void> {
   const signer = getSigner();
-  if (!signer) throw new Error('No seal is in your hand.');
+  if (!signer) throw new Error('You are not signed in.');
   const wallet = await signer.walletClient();
   try {
     const hash = await wallet.writeContract({ address: contract, abi: tidegateAbi, functionName, args, account: wallet.account ?? signer.address, chain: sepolia } as never);
     const receipt = await publicClient().waitForTransactionReceipt({ hash, timeout: 240_000 });
-    if (receipt.status !== 'success') throw new Error('Ledger refused the seal.');
+    if (receipt.status !== 'success') throw new Error('That move was not accepted.');
   } catch (error) {
     throw toSealError(error);
   }
@@ -65,30 +65,30 @@ async function send(contract: Hex, functionName: string, args: readonly unknown[
 export async function takeSeat(code: string, step: (words: string) => void): Promise<Seat> {
   step('Reading the invite…');
   const invite = await api.getInvite(code);
-  if (invite.seat === 'taken') throw new Error('Someone else has already taken the seat.');
+  if (invite.seat === 'taken') throw new Error('Someone else has already joined this game.');
 
   if (!getSigner()) playAsGuest();
-  step('Pressing your guest seal…');
+  step('Setting up your guest account…');
   const session = await until(() => {
     const signer = getSigner();
     return signer ? getSession({ address: signer.address }) : null;
   }, 75_000);
-  if (!session) throw new Error('The Square did not answer. Try the link again in a minute.');
+  if (!session) throw new Error('The server did not answer. Try the link again in a minute.');
   await api.joinInvite(session.token, code);
 
   const signer = getSigner()!;
   if ((await balanceOf(signer.address)) === 0n) {
-    step('A courier brings coin for the road…');
+    step('Getting free test funds for you. This can take a minute…');
     await topUp({ quiet: true });
     const funded = await until(async () => ((await balanceOf(signer.address)) > 0n ? true : null), 120_000, 5_000);
-    if (!funded) throw new Error('Your purse is still empty. Top up in Settings → Account, then open the link again.');
+    if (!funded) throw new Error('You still have no test funds. Top up in Settings → Account, then open the link again.');
   }
 
   const contract = invite.contract as Hex;
   const tableId = BigInt(invite.tableId);
   const [, who] = (await publicClient().readContract({ address: contract, abi: tidegateAbi, functionName: 'seatOf', args: [tableId, 1] })) as readonly [number, Hex];
   if (who.toLowerCase() !== signer.address.toLowerCase()) {
-    step('Taking the inspector’s seat on Sepolia…');
+    step('Joining the game as the inspector…');
     await send(contract, 'joinSeat', [tableId, 1]);
   }
   return { contract, tableId, host: invite.host };

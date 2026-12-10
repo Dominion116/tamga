@@ -14,10 +14,10 @@ export type Stage = 'ready' | 'sealing' | 'sending' | 'confirming' | 'unsealing'
 
 export const STAGE_WORDS: Record<Stage, string> = {
   ready: '',
-  sealing: 'Pressing the seal…',
-  sending: 'A runner carries it to the table…',
-  confirming: 'Waiting for the bell…',
-  unsealing: 'Ledger checks the wax…',
+  sealing: 'Sealing your move',
+  sending: 'Sending the move',
+  confirming: 'Waiting for confirmation',
+  unsealing: 'Checking the result',
 };
 
 export type SeatKind = 'player' | 'npc' | 'friend';

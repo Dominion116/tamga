@@ -22,11 +22,11 @@ export function Codex({ onClose }: OverlayProps) {
   const page = pages.find((p) => p.id === selected) ?? pages[pages.length - 1];
 
   return (
-    <Modal open onClose={onClose} title={`Noted · ${pages.length} of ${CODEX.length} pages`} width={290}>
+    <Modal open onClose={onClose} title={`Ledger’s notes · ${pages.length} of ${CODEX.length}`} width={290}>
       {pages.length === 0 ? (
         <div className={styles.codexEmpty}>
           <CharacterPortrait npc="ledger" expression="stern" />
-          <p className={styles.text}>Ledger has noted nothing yet. He is watching.</p>
+          <p className={styles.text}>No notes yet. Ledger explains new ideas here as you find them.</p>
         </div>
       ) : (
         <div className={styles.codex}>
@@ -46,7 +46,7 @@ export function Codex({ onClose }: OverlayProps) {
               </h3>
               <p className={styles.text}>{page.body}</p>
               <p className={styles.footnote}>
-                <span className={styles.who}>Behind the page</span>
+                <span className={styles.who}>How it really works</span>
                 {page.footnote}
               </p>
             </article>

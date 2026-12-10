@@ -117,7 +117,7 @@ export async function renderProofImage(input: ProofImageInput): Promise<Blob> {
   if (reveals.length === 0) {
     ctx.font = "32px 'Pixelify Sans', monospace";
     ctx.fillStyle = C.glassDim;
-    ctx.fillText('No sealed reveals in this chapter.', 64, 380);
+    ctx.fillText('No game results in this chapter.', 64, 380);
   }
   reveals.slice(0, 5).forEach((rev, i) => {
     const y = 372 + i * 44;

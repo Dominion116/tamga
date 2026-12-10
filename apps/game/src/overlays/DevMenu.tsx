@@ -107,7 +107,7 @@ export function DevMenu({ onClose }: OverlayProps) {
               setStandIn(!standIn);
             }}
           >
-            Next tables: {standIn ? 'stand-in only' : 'Sepolia when it can'}
+            Next tables: {standIn ? 'practice mode only' : 'Sepolia when possible'}
           </PixelButton>
           <PixelButton variant="glass" size="sm" disabled={sealing} onClick={seal}>
             {sealing ? 'Sealing on Sepolia…' : 'Seal one value on Sepolia'}

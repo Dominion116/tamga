@@ -38,18 +38,18 @@ const t = (x: number, y: number): Tile => ({ x, y });
 /** Each floor's wardens: name, route, and whether it is Pell. */
 const FLOOR_WARDENS: readonly (readonly { name: string; route: Tile[]; pell?: boolean }[])[] = [
   [
-    { name: 'Warden Glass', route: loop(t(2, 2), t(9, 2), t(9, 5), t(2, 5)) },
-    { name: 'Warden Lumen', route: loop(t(5, 7), t(5, 10), t(9, 10), t(9, 7)) },
+    { name: 'Guard Glass', route: loop(t(2, 2), t(9, 2), t(9, 5), t(2, 5)) },
+    { name: 'Guard Lumen', route: loop(t(5, 7), t(5, 10), t(9, 10), t(9, 7)) },
   ],
   [
-    { name: 'Warden Glass', route: loop(t(1, 1), t(8, 1), t(8, 4), t(1, 4)) },
-    { name: 'Warden Lumen', route: loop(t(3, 6), t(8, 6), t(8, 9), t(3, 9)) },
-    { name: 'Warden Pane', route: loop(t(10, 3), t(10, 10)) },
+    { name: 'Guard Glass', route: loop(t(1, 1), t(8, 1), t(8, 4), t(1, 4)) },
+    { name: 'Guard Lumen', route: loop(t(3, 6), t(8, 6), t(8, 9), t(3, 9)) },
+    { name: 'Guard Pane', route: loop(t(10, 3), t(10, 10)) },
   ],
   [
-    { name: 'Warden Glass', route: loop(t(2, 1), t(8, 1), t(8, 3), t(2, 3)) },
+    { name: 'Guard Glass', route: loop(t(2, 1), t(8, 1), t(8, 3), t(2, 3)) },
     { name: 'Inspector Pell', route: loop(t(5, 5), t(5, 10)), pell: true },
-    { name: 'Warden Pane', route: loop(t(8, 6), t(10, 6), t(10, 9), t(8, 9)) },
+    { name: 'Guard Pane', route: loop(t(8, 6), t(10, 6), t(10, 9), t(8, 9)) },
   ],
 ];
 
@@ -140,7 +140,7 @@ export const lanternfallRules: MockRules<'lanternfall', FallSecret> = {
       const floor = Math.max(0, s.floor - 1);
       secret.at = { ...START };
       table.set({ wardens: wardensFor(floor), floor, turn: 0, sighting: null, caught: true, captures: s.captures + 1, pellPassed });
-      return { tx, reveal: { label: `Floor ${s.floor + 1}: a lantern finds her`, value: 'CAUGHT', tx: finalize } };
+      return { tx, reveal: { label: `Floor ${s.floor + 1}: a guard found you`, value: 'CAUGHT', tx: finalize } };
     }
     if (atStairs) {
       const next = s.floor + 1;
@@ -167,6 +167,6 @@ export const lanternfallRules: MockRules<'lanternfall', FallSecret> = {
     if (s.phase !== 'done') throw new Error('The floors are not crossed');
     await table.stage('unsealing');
     const tx = table.tx('The Archive Floors are crossed', 'settle(revealId, cleartexts, proof)');
-    return { label: 'Lanternfall', value: `${s.floors} floors crossed · caught ${s.captures} ${s.captures === 1 ? 'time' : 'times'}`, tx };
+    return { label: 'Lanternfall', value: `${s.floors} floors crossed. You were caught ${s.captures} ${s.captures === 1 ? 'time' : 'times'}`, tx };
   },
 };

@@ -82,7 +82,7 @@ export const lanternfallChain: ChainRules<'lanternfall', FallLocal> = {
     if (caught) {
       const floor = Math.max(0, s.floor - 1);
       table.set({ wardens: wardensFor(floor), floor, turn: 0, sighting: null, caught: true, captures: s.captures + 1, pellPassed });
-      return { tx, reveal: { label: `Floor ${s.floor + 1}: a lantern finds her`, value: 'CAUGHT', tx: opened.tx } };
+      return { tx, reveal: { label: `Floor ${s.floor + 1}: a guard found you`, value: 'CAUGHT', tx: opened.tx } };
     }
     if (atStairs) {
       const up = s.floor + 1;
@@ -105,6 +105,6 @@ export const lanternfallChain: ChainRules<'lanternfall', FallLocal> = {
   async reveal(table, local) {
     const s = table.state;
     if (s.phase !== 'done' || !local.proof) throw new Error('The floors are not crossed');
-    return { label: 'Lanternfall', value: `${s.floors} floors crossed · caught ${s.captures} ${s.captures === 1 ? 'time' : 'times'}`, tx: local.proof };
+    return { label: 'Lanternfall', value: `${s.floors} floors crossed. You were caught ${s.captures} ${s.captures === 1 ? 'time' : 'times'}`, tx: local.proof };
   },
 };

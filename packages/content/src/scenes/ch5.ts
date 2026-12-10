@@ -16,33 +16,33 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       lobby: {
         speaker: 'narrator',
-        text: 'Night one. The Longest Night. The Spire’s lobby is full of townsfolk stamping snow off their boots: market people, sailors, farmers, all come because a courier asked them to.',
+        text: 'It’s Midwinter’s Eve. People from the market, the docks and the village have come to the Glass Spire, because Wren asked them to.',
         next: 'banned',
       },
       banned: {
         speaker: 'tamsin',
-        text: 'Midwinter has been banned for eleven years. A gift you can see through is no gift, so Orrin did away with gifts.',
+        text: 'We used to give each other presents at Midwinter. But a present in a glass box is no surprise, so Orrin ended the holiday eleven years ago.',
         next: 'plan',
       },
       plan: {
         speaker: 'tamsin',
         portrait: 'smile',
-        text: 'So we hold it anyway. Sealed gifts, for the whole city, and the Glazier on the list like everybody else. His name is already in the Well. I put it there myself.',
+        text: 'Tonight we’re bringing it back, with a secret gift exchange. I’ve added Orrin’s name too.',
         next: 'ring',
       },
       ring: {
         speaker: 'tamsin',
-        text: 'Every name goes into the Moon Well at the Midwinter tree, in the Square. The Well draws a ring. Each of us learns who we give to, and nothing else. Not even me, and I built it.',
+        text: 'We’ll put every name into the Moon Well. It tells each person who to give a present to, and nobody else knows. Not even me.',
         next: 'box',
       },
       box: {
         speaker: 'tamsin',
         portrait: 'worried',
-        text: 'And this. It has always sat under the last seal of that letter. It goes to him with the letter, and not a moment before.',
+        text: 'One more thing. This little box goes to Orrin with the last part of the letter. Please don’t open it.',
         effects: [{ type: 'give', item: 'sealed-die' }],
         next: 'noted',
       },
-      noted: { speaker: 'ledger', text: 'Midwinter Square. The tree. Then the whole city, on foot, in one night. Noted, with enthusiasm.' },
+      noted: { speaker: 'ledger', text: 'First, the gift exchange at the tree in Midwinter Square. Then we deliver presents across the city. I am looking forward to this.' },
     },
   },
   {
@@ -56,18 +56,18 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       tree: {
         speaker: 'narrator',
-        text: 'Midwinter Square. A tree the height of three houses, hung with wax tamgas. Eight seats in the snow around it, and a Moon Well at its roots.',
+        text: 'A huge tree stands in Midwinter Square, covered in wax seals. There are eight chairs around it.',
         next: 'seats',
       },
       seats: {
         speaker: 'tamsin',
-        text: 'Eight for the Ring tonight: you and me, Hesper, Marrow, Grell, Ossery, Inspector Pell, and one empty chair for Orrin. Everyone else gives through their ward’s festival.',
+        text: 'Eight of us are taking part: you, me, Hesper, Marrow, Grell, Ossery and Pell. The empty chair is for Orrin.',
         next: 'gifts',
       },
       gifts: {
         speaker: 'tamsin',
         portrait: 'smile',
-        text: 'And the festivals’ gifts need carrying. Market, harbour, Millreach, then the Spire door. Who else would carry them but a courier?',
+        text: 'After this, would you deliver three more presents? One to the market, one to the docks and one to the village. Then take Orrin his letter.',
         effects: [
           { type: 'give', item: 'sealed-gifts', qty: 3 },
           { type: 'codex', page: 'noted-the-ring' },
@@ -76,7 +76,7 @@ export const CH5_SCENES: readonly Scene[] = [
       },
       well: {
         speaker: 'ledger',
-        text: 'Names into the Well. The Well turns them, in order, under seal, and each of you gives to the next. Nobody can draw themselves. I have checked the arithmetic. It is lovely.',
+        text: 'The Moon Well will secretly give each of you one person. Nobody gets their own name, and everybody receives one present. You will only see who you give to.',
         effects: [{ type: 'startSealedGame', game: 'giftRing' }],
       },
     },
@@ -92,26 +92,26 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       lit: {
         speaker: 'narrator',
-        text: 'The Night Market, lit end to end. Every stall open, the carousel turning with horses on it again, and the great iron lantern burning gold over Lantern Square.',
+        text: 'The Night Market is full of light and music. Every stall is open.',
         next: 'parcel',
       },
       parcel: {
         speaker: 'narrator',
-        text: 'The children play Pass the Parcel round Nell’s brazier. The music stops at a sealed count nobody knows, not even the fiddler.',
+        text: 'Children are playing pass the parcel. The music stops at a secret moment, so nobody can cheat.',
         next: 'nell',
       },
-      nell: { speaker: 'nell', portrait: 'smile', text: 'Chestnuts for the courier! On the house. The house is very happy tonight.', next: 'deliver' },
+      nell: { speaker: 'nell', portrait: 'smile', text: 'Wren! Free chestnuts for you. This is the best night we’ve ever had!', next: 'deliver' },
       deliver: {
         speaker: 'narrator',
-        text: 'Wren sets a sealed gift on the stall for whoever it is for. She doesn’t know who. She doesn’t know what. It arrives anyway.',
+        text: 'Wren leaves the first present at the stall. She doesn’t know what’s inside or who sent it, and that’s the fun of it.',
         effects: [
           { type: 'take', item: 'sealed-gifts' },
           { type: 'flag', flag: 'delivered-market', value: true },
         ],
         next: 'tuck',
       },
-      tuck: { speaker: 'tuck', text: 'Noodles, hot! Forty customers tonight, and the snow is the only one who hasn’t paid.', next: 'noted' },
-      noted: { speaker: 'ledger', text: 'The Market: delivered. Next, the harbour. Noted.' },
+      tuck: { speaker: 'tuck', text: 'Forty customers tonight! Forty! You did this, Wren.', next: 'noted' },
+      noted: { speaker: 'ledger', text: 'One present delivered. The next one goes to the docks.' },
     },
   },
   {
@@ -125,30 +125,30 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       busy: {
         speaker: 'narrator',
-        text: 'Brinehook Docks, busy for the first time in a year: holds open, crates going ashore, and sailors on the quay playing Wrapped, swapping gifts that only the holder may open.',
+        text: 'The docks are busy again. Ships are unloading, and sailors are swapping wrapped presents.',
         next: 'bluff',
       },
       bluff: {
         speaker: 'narrator',
-        text: 'Every “oh, how lovely” is a bluff, because nobody else can see what you got. Customs Master Grell is terrible at it.',
+        text: 'In their game, you open your present in private, and then you say you love it. Everyone has to guess if you mean it.',
         next: 'grell',
       },
       grell: {
         speaker: 'grell',
         portrait: 'worried',
-        text: 'Oh. How. Lovely. …It’s a scarf. Don’t look at me like that, I didn’t say it was a scarf.',
+        text: 'Oh. How… lovely. It’s a scarf. Wait, I wasn’t supposed to say that, was I?',
         next: 'deliver',
       },
       deliver: {
         speaker: 'narrator',
-        text: 'Wren leaves a sealed gift on the Customs House steps. Grell does not ask it a single question.',
+        text: 'Wren leaves the second present at the Customs House. Grell doesn’t try to inspect it.',
         effects: [
           { type: 'take', item: 'sealed-gifts' },
           { type: 'flag', flag: 'delivered-harbour', value: true },
         ],
         next: 'noted',
       },
-      noted: { speaker: 'ledger', text: 'The harbour: delivered. Upriver to the Millreach. Noted.' },
+      noted: { speaker: 'ledger', text: 'Two presents delivered. The last one goes to the bonfire in the Millreach.' },
     },
   },
   {
@@ -162,18 +162,18 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       fire: {
         speaker: 'narrator',
-        text: 'A bonfire on Mill Green, and the whole village round it playing Bonfire Confessions: sealed yes or no to questions nobody would answer out loud, and only the count read out.',
+        text: 'The whole village is around a big bonfire, playing a game. Everyone answers a question with a secret yes or no, and only the total is read out.',
         next: 'hesper',
       },
       hesper: {
         speaker: 'hesper',
         portrait: 'smile',
-        text: '“Who here has ever voted for something they didn’t tell their family about?” Six. Isn’t that wonderful?',
+        text: 'The question was “Have you ever burned dinner and blamed the oven?” Seven people said yes, and we’ll never know who!',
         next: 'deliver',
       },
       deliver: {
         speaker: 'narrator',
-        text: 'The last festival gift goes into the pile by the fire. The satchel is empty except for a letter and a small sealed box.',
+        text: 'Wren adds the last present to the pile. Now her bag holds only the letter and the little box.',
         effects: [
           { type: 'take', item: 'sealed-gifts' },
           { type: 'objective', objective: 'ch5-deliveries' },
@@ -181,8 +181,8 @@ export const CH5_SCENES: readonly Scene[] = [
         ],
         next: 'door',
       },
-      door: { speaker: 'hesper', text: 'Go on, then. He’ll be at the Spire door. He always waits up on the Longest Night, though he’d never say so.', next: 'noted' },
-      noted: { speaker: 'ledger', text: 'Every ward: delivered. One letter left. Noted.' },
+      door: { speaker: 'hesper', text: 'It’s time to see my son. He’ll be at the Spire door. He always stays awake on Midwinter’s Eve, though he’d never say why.', next: 'noted' },
+      noted: { speaker: 'ledger', text: 'All the presents are delivered. Only the letter is left. This is what Tamsin asked you to do.' },
     },
   },
   {
@@ -196,26 +196,26 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       alone: {
         speaker: 'narrator',
-        text: 'The Spire door, alone, near midnight. Tamsin’s letter in Wren’s hands: four seals open, and the fifth, addressed to Orrin Vale.',
+        text: 'It’s almost midnight. Wren stands at the Spire door with Tamsin’s letter. Four seals are open. The fifth is for Orrin alone.',
         choices: [
-          { label: 'Open the last seal yourself.', next: 'press', effects: [{ type: 'flag', flag: 'peeked', value: true }] },
-          { label: 'Knock.', next: 'knock' },
+          { label: 'Try to open the last seal yourself.', next: 'press', effects: [{ type: 'flag', flag: 'peeked', value: true }] },
+          { label: 'Knock on the door.', next: 'knock' },
         ],
       },
-      press: { speaker: 'narrator', text: 'Wren presses the Ring to the fifth seal. Nothing happens. The Ring shows the only message it can.', next: 'refused' },
+      press: { speaker: 'narrator', text: 'Wren presses the ring to the last seal. Nothing happens.', next: 'refused' },
       refused: { speaker: 'narrator', text: 'This seal is not addressed to you.', next: 'knew' },
       knew: {
         speaker: 'ledger',
-        text: 'It never was. You knew that.',
+        text: 'It only opens for Orrin. Not for you, not for me, and not for the Bureau. That is why people can trust it.',
         effects: [{ type: 'codex', page: 'noted-not-addressed' }],
         next: 'knock',
       },
-      knock: { speaker: 'narrator', text: 'Wren knocks. The door opens at once, as if someone had been standing behind it for a long time.', next: 'orrin' },
-      orrin: { speaker: 'orrin', text: 'Eleven years I made sure nothing in this city could surprise anyone.', next: 'merry' },
-      merry: { speaker: 'wren', portrait: 'smile', text: 'Merry Midwinter, Glazier. This is for you.', next: 'gives' },
+      knock: { speaker: 'narrator', text: 'Wren knocks. The door opens at once. Orrin was standing right behind it.', next: 'orrin' },
+      orrin: { speaker: 'orrin', text: 'It’s you. Nobody has knocked on this door at Midwinter for eleven years.', next: 'merry' },
+      merry: { speaker: 'wren', portrait: 'smile', text: 'Happy Midwinter, Governor. This is for you. It’s from Tamsin.', next: 'gives' },
       gives: {
         speaker: 'narrator',
-        text: 'She hands him the letter, and the small sealed box that sat beneath the fifth seal.',
+        text: 'She gives him the letter and the little box.',
         effects: [
           { type: 'take', item: 'sealed-die' },
           { type: 'codex', page: 'noted-not-addressed' },
@@ -224,21 +224,21 @@ export const CH5_SCENES: readonly Scene[] = [
       },
       reads: {
         speaker: 'narrator',
-        text: 'Orrin opens the last seal. He reads it by his own lamp, and the light on his face is the only part of it anyone else will ever see.',
+        text: 'Orrin opens the last seal and reads it alone. Nobody else will ever know what it says. His eyes fill with tears.',
         next: 'dice',
       },
       dice: {
         speaker: 'orrin',
         portrait: 'worried',
-        text: '…She kept the dice.',
+        text: 'She kept the dice. We carved them together when we were nineteen.',
         effects: [{ type: 'objective', objective: 'ch5-last-seal' }],
         next: 'box',
       },
-      box: { speaker: 'orrin', text: '…I don’t know what’s inside.', next: 'present' },
+      box: { speaker: 'orrin', text: 'And what’s in this box? I don’t know. I’d forgotten how that feels.', next: 'present' },
       present: { speaker: 'tamsin', portrait: 'smile', text: 'That’s what makes it a present, Orrin.', next: 'noted' },
       noted: {
         speaker: 'ledger',
-        text: 'Tamsin Hask, in the snow, at the Spire door, for the first time in eleven years. Midwinter Square at dawn. Noted.',
+        text: 'After eleven years, Tamsin has finally come to his door. Let us give them some time. We will meet in Midwinter Square in the morning.',
       },
     },
   },
@@ -253,17 +253,17 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       dawn: {
         speaker: 'narrator',
-        text: 'Midwinter morning. The Square is full from wall to wall, and in the seat that was empty last night sits Orrin Vale, in a coat with no pockets, holding a sealed box.',
+        text: 'It’s Midwinter morning. The square is full of people. Orrin is sitting in the chair that was empty last night.',
         next: 'guess',
       },
       guess: {
         speaker: 'tamsin',
-        text: 'Before we open anything: everybody seals a guess of who gave to them. Right guesses score. So does a giver nobody guessed.',
+        text: 'Before we reveal anything, everyone guesses who gave them their present. If you’re right, you get a point. If you’re wrong, the giver gets the point.',
         next: 'ledger',
       },
       ledger: {
         speaker: 'ledger',
-        text: 'Then the ring unseals, one link at a time, around the tree. I will check each one. I have been looking forward to this for a year, and I only met you all a fortnight ago.',
+        text: 'Then we reveal the whole circle, one person at a time. I will check that it was fair.',
         effects: [{ type: 'startSealedGame', game: 'giftRing', then: 'ch5-curtains' }],
       },
     },
@@ -278,38 +278,38 @@ export const CH5_SCENES: readonly Scene[] = [
     nodes: {
       die: {
         speaker: 'narrator',
-        text: 'Orrin sets the old die, still in its sealed box, on the Well’s rim. He shakes it once, the first private roll in Vitrea in eleven years.',
+        text: 'Orrin opens his little box. Inside is one of the old dice. He closes the lid, shakes the box and looks. It is the first private dice roll in Vitrea for eleven years.',
         next: 'fair',
       },
       fair: {
         speaker: 'ledger',
-        text: 'Rolled. Number: sealed. Fair: verified. That is all the Square needs to know, and all it is going to.',
+        text: 'The roll was fair, and I can prove it. The number is nobody’s business but his.',
         next: 'curtains',
       },
       curtains: {
         speaker: 'narrator',
-        text: 'Orrin does not smash the glass. He does something smaller, and better: he climbs to the Spire’s window and hangs a curtain in it.',
+        text: 'Orrin stands up without a word. He climbs the tower and hangs a curtain in his own window.',
         next: 'city',
       },
       city: {
         speaker: 'narrator',
-        text: 'All over the city, curtains go up, with candles behind them. One window, then a street, then the whole of Vitrea glowing gold through cloth.',
+        text: 'Across the city, people do the same. One window, then a street, then all of Vitrea, glowing with candlelight behind its curtains.',
         next: 'motto',
       },
       motto: {
         speaker: 'orrin',
-        text: 'Carve it over the door. Instead of the Decree. Nothing peeked, everything proven.',
+        text: 'The Glass Law is over. People can be honest and still have privacy. From today, our rule is this: “Nothing peeked, everything proven.”',
         next: 'pell',
       },
-      pell: { speaker: 'pell', portrait: 'smile', text: 'I shall need a new job. I don’t suppose anyone needs a man with a magnifying glass who has stopped looking?', next: 'verifier' },
+      pell: { speaker: 'pell', portrait: 'smile', text: 'So I’m an inspector with nothing to inspect! Does anyone need a man who’s very good at looking the other way?', next: 'verifier' },
       verifier: {
         speaker: 'orrin',
-        text: 'And the owl. The city will need someone to check what nobody can see. Ledger: Verifier of Vitrea, if he’ll have it.',
+        text: 'Ledger, the city needs someone who can check that things are fair without looking at people’s secrets. Will you do it?',
         next: 'last',
       },
       last: {
         speaker: 'ledger',
-        text: 'Not noted.',
+        text: 'Yes. And I will not write this moment down. It belongs to all of you. Not noted.',
         effects: [{ type: 'completeChapter', chapter: 'ch5' }],
       },
     },

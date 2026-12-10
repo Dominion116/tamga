@@ -13,7 +13,7 @@ import styles from './boards.module.css';
 
 const SEATS: readonly Seat[] = [
   { name: 'Wren', kind: 'player', npc: 'wren' },
-  { name: 'The wardens', kind: 'npc', npc: 'pell' },
+  { name: 'The guards', kind: 'npc', npc: 'pell' },
 ];
 
 const DIRS: readonly { dir: Dir; label: string; key: string }[] = [
@@ -23,7 +23,7 @@ const DIRS: readonly { dir: Dir; label: string; key: string }[] = [
   { dir: 'right', label: 'Right', key: 'ArrowRight' },
 ];
 
-const QUADRANTS = ['the north-west quarter', 'the north-east quarter', 'the south-west quarter', 'the south-east quarter'];
+const QUADRANTS = ['the top left', 'the top right', 'the bottom left', 'the bottom right'];
 const inQuadrant = (x: number, y: number, q: number) => (x >= GRID / 2 ? 1 : 0) + (y >= GRID / 2 ? 2 : 0) === q;
 
 /**
@@ -62,8 +62,8 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
 
   useEffect(() => {
     if (!table) return;
-    if (table.pellPassed && !pellWas.current) setFlash('Inspector Pell lowers his lantern. “I never saw you. That’s allowed now, isn’t it?”');
-    else if (table.floor > floorWas.current) setFlash(`Up the stairs: floor ${table.floor + 1}. New wardens, new routes.`);
+    if (table.pellPassed && !pellWas.current) setFlash('Inspector Pell sees you, and lowers his lantern. He is letting you pass.');
+    else if (table.floor > floorWas.current) setFlash(`You reached floor ${table.floor + 1}. The guards here walk different paths.`);
     pellWas.current = table.pellPassed;
     floorWas.current = table.floor;
   }, [table]);
@@ -104,7 +104,7 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
   if (!table) return <TurnBanner text="" stage="sealing" />;
 
   const toSighting = SIGHTING_EVERY - (table.turn % SIGHTING_EVERY);
-  const turnText = table.phase === 'done' ? 'The Archive Floors are behind you.' : `Floor ${table.floor + 1} of ${table.floors}. Seal a step.`;
+  const turnText = table.phase === 'done' ? 'You crossed all three floors!' : `Floor ${table.floor + 1} of ${table.floors}. Get to the stairs, top right.`;
   const wardenAt = (x: number, y: number) => table.wardens.find((w) => w.at.x === x && w.at.y === y);
   const onRoute = (x: number, y: number) => table.wardens.some((w) => w.route.some((r) => r.x === x && r.y === y));
 
@@ -123,9 +123,9 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
     <div className={styles.board}>
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
-        <span className={styles.stat}>Turn {table.turn}</span>
-        <span className={styles.stat}>Lens in {toSighting}</span>
-        <span className={styles.stat}>Nerve · {nerve}</span>
+        <span className={styles.stat}>Moves: {table.turn}</span>
+        <span className={styles.stat}>Guards search in: {toSighting}</span>
+        <span className={styles.stat}>Lives: {nerve}</span>
       </div>
 
       <div className={styles.fall}>
@@ -156,16 +156,16 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
         <div className={styles.fallSide}>
           {final ? (
             <div className={styles.scroll}>
-              <p className={styles.kicker}>Through the Archive Floors.</p>
+              <p className={styles.kicker}>You made it!</p>
               <p className={styles.text}>{final.value}.</p>
               <PixelButton variant="candle" size="sm" autoFocus onClick={finish}>
-                On to the Prison Gallery
+                Continue the story
               </PixelButton>
             </div>
           ) : caught ? (
             <UnsealCeremony
               reveal={caught}
-              doneLabel={spent ? 'Start the floors again' : 'Down a floor'}
+              doneLabel={spent ? 'Start again from floor 1' : 'Go back one floor'}
               onDone={() => {
                 setCaught(null);
                 if (spent) onRetry();
@@ -184,11 +184,11 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
               <ul className={styles.readings} aria-label="Lanterns">
                 {table.wardens.map((w) => (
                   <li key={w.name}>
-                    {w.name}: {w.reading ? w.reading.toUpperCase() : 'lantern dark'}
+                    {w.name}: {w.reading ? w.reading.toUpperCase() : 'lantern off'}
                   </li>
                 ))}
               </ul>
-              {table.sighting && <p className={styles.note}>The lens, turn {table.sighting.turn}: she is in {QUADRANTS[table.sighting.quadrant]}.</p>}
+              {table.sighting && <p className={styles.note}>On move {table.sighting.turn}, the guards learned you were in {QUADRANTS[table.sighting.quadrant]}.</p>}
             </>
           )}
         </div>
@@ -196,10 +196,10 @@ function FallTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: () =
 
       <div className={styles.seats}>
         <TableSeat seat={SEATS[0]!} active={table.phase === 'move'}>
-          <span className={styles.tell}>{me ? `By your lamp: row ${me.y + 1}, column ${me.x + 1}` : 'Your lamp warms…'}</span>
+          <span className={styles.tell}>{me ? `You are at row ${me.y + 1}, column ${me.x + 1}. Only you can see this.` : 'Finding your position…'}</span>
         </TableSeat>
         <TableSeat seat={SEATS[1]!} active={false}>
-          <span className={styles.tell}>Routes in plain sight. A lantern within 2 tiles reads warm; within 1, you are caught.</span>
+          <span className={styles.tell}>WARM means a guard is within 2 squares. If a guard is right next to you, you are caught.</span>
         </TableSeat>
       </div>
       <UnderTheHood contract={table.contract} functions={['move(dir, inputProof)', 'lantern(warden)', 'sighting()', 'finalize(revealId, cleartexts, proof)']} handles={table.handles} txs={table.txs} />

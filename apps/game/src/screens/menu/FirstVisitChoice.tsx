@@ -15,20 +15,20 @@ export function FirstVisitChoice() {
   const [asking, setAsking] = useState(false);
   const startSignIn = () => (consented ? void signIn() : setAsking(true));
   return (
-    <PixelPanel variant="parchment" title="Before you set out" className={styles.panel}>
+    <PixelPanel variant="parchment" title="Welcome to Tamga" className={styles.panel}>
       <div className={styles.options}>
         <div className={styles.option}>
           <PixelButton variant="candle" autoFocus onClick={playAsGuest}>
             Play as guest
           </PixelButton>
-          <p className={styles.text}>Start at once. Your seal-key stays in this browser, and you can make an account later.</p>
+          <p className={styles.text}>Start right away. Your progress is kept in this browser, and you can create an account later.</p>
         </div>
         <div className={styles.option}>
           <PixelButton variant="parchment" onClick={startSignIn}>
             Sign in
           </PixelButton>
           <p className={styles.text}>
-            {accountsEnabled ? 'Use email, Google or a wallet, and carry your letters to any device.' : 'Accounts are not open on this build yet.'}
+            {accountsEnabled ? 'Use email, Google or a wallet, and play on any device.' : 'Accounts are not available yet.'}
           </p>
         </div>
       </div>

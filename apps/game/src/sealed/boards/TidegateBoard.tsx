@@ -23,7 +23,7 @@ const SEATS: readonly Seat[] = [
 /** A beat before the inspector moves, so his turn can be seen. */
 const NPC_DELAY = 900;
 
-const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Waved on', tolled: 'Toll paid', honest: 'Honest', lied: 'Lied' };
+const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Let through', tolled: 'Fee paid', honest: 'Label true', lied: 'Caught' };
 
 /**
  * The Tidegate (PRD §5.11 Board 2, story bible Chapter 2): three gates, a crate packed in secret
@@ -99,17 +99,17 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
   /** Registers the friend's seat with the API once the table is on Sepolia; on the stand-in, Grell sits back down. */
   async function openInvite(r: TableRef<'tidegate'>) {
     const back = (body: string) => {
-      toast.show({ tone: 'warning', title: 'Grell keeps the seat', body });
+      toast.show({ tone: 'warning', title: 'You will play against Grell', body });
       onGrell();
     };
     try {
       const seat = await engine.chainSeat(r);
-      if (!seat) return back('A friend can only sit at a table on Sepolia, and this one is a stand-in.');
+      if (!seat) return back('Friends can only join games on the Sepolia network. This is a practice game.');
       const session = getSession();
-      if (!session) return back('Invites go through the Square: connect first (Settings → Account).');
+      if (!session) return back('You need to be online to invite a friend. Check Settings → Account.');
       setInvite(await api.createInvite(session.token, seat.contract, seat.tableId));
     } catch (error) {
-      back(error instanceof Error ? error.message : 'The invite could not be written.');
+      back(error instanceof Error ? error.message : 'The invite could not be created.');
     }
   }
 
@@ -176,21 +176,21 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
 
   const turnText =
     table.phase === 'pack'
-      ? `Gate ${table.gate + 1}: pack your crate and write the slate.`
+      ? `Gate ${table.gate + 1} of ${GATES}: pack your crate.`
       : table.phase === 'toll'
-        ? `${inspector} asks a toll of ${TOLL} Wax.`
+        ? `${inspector} asks for a fee of ${TOLL} coins.`
         : table.phase === 'done'
-          ? 'The gates are done.'
+          ? 'That was the last gate.'
           : withFriend
             ? `${inspector} is deciding…`
             : 'Grell’s turn.';
 
   const finish = () => {
-    const txs = [...table.txs].filter((tx) => /honest|lied|call is unsealed|settled/.test(tx.label)).slice(-4);
+    const txs = [...table.txs].filter((tx) => /honest|lied|decision is revealed|settled/.test(tx.label)).slice(-4);
     onFinish(table.result === 'won', {
       game: 'tidegate',
       table: table.id,
-      outcome: `${table.piecesThrough} of ${table.piecesNeeded} press pieces through · fines ${table.fines} · compensation ${table.compensation}`,
+      outcome: `${table.piecesThrough} of ${table.piecesNeeded} machine parts through · fines ${table.fines} · payments ${table.compensation}`,
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -201,9 +201,9 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
         <span className={styles.stat}>
-          Pieces · {table.piecesThrough}/{table.piecesNeeded}
+          Parts through: {table.piecesThrough}/{table.piecesNeeded}
         </span>
-        <span className={styles.stat}>Purse · {wax} Wax</span>
+        <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>
 
       <ol className={styles.gates} aria-label="The three gates">
@@ -226,17 +226,17 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
 
       {final ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>{table.result === 'won' ? 'The press is through.' : 'The press did not get through.'}</p>
+          <p className={styles.kicker}>{table.result === 'won' ? 'You did it! The machine is through.' : 'The machine did not get through.'}</p>
           <p className={styles.text}>{final.value}.</p>
           <div className={styles.actions}>
             {table.result === 'won' ? (
               <PixelButton variant="candle" size="sm" autoFocus onClick={finish}>
-                Take the press upriver
+                Continue the story
               </PixelButton>
             ) : (
               <>
                 <PixelButton variant="candle" size="sm" autoFocus onClick={onRetry}>
-                  Try the gates again
+                  Try again
                 </PixelButton>
                 <PixelButton variant="glass" size="sm" onClick={finish}>
                   Leave for now
@@ -249,28 +249,28 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
         <UnsealCeremony reveal={ceremony} onDone={() => setCeremony(null)} />
       ) : table.phase === 'pack' ? (
         <div className={styles.pack}>
-          {call && <p className={styles.flash}>Last gate: {call}</p>}
-          <PixelChoice label="Goods" options={GOODS.map((g) => ({ value: g, label: g }))} value={goods} onChange={setGoods} />
-          <PixelSlider label="How many" value={count} min={1} max={6} onChange={setCount} />
-          <PixelToggle label="Hide a press piece in it" checked={piece} onChange={setPiece} />
+          {call && <p className={styles.flash}>At the last gate, {call}</p>}
+          <PixelChoice label="Label: what is inside?" options={GOODS.map((g) => ({ value: g, label: g }))} value={goods} onChange={setGoods} />
+          <PixelSlider label="Label: how many?" value={count} min={1} max={6} onChange={setCount} />
+          <PixelToggle label="Hide a machine part inside" checked={piece} onChange={setPiece} />
           <p className={styles.text}>
-            The slate reads: <strong>{count} {goods}</strong>. {piece ? 'Anything else in the crate is a lie.' : 'Every word of it true.'}
+            Your label says <strong>{count} {goods}</strong>. {piece ? 'A part is hidden inside, so the label is false.' : 'Nothing is hidden, so the label is true.'}
           </p>
           <PixelButton variant="candle" size="sm" disabled={busy || table.stage !== 'ready'} onClick={() => void seal()}>
-            Seal and declare
+            Seal the crate
           </PixelButton>
         </div>
       ) : table.phase === 'toll' ? (
         <div className={styles.actions}>
           <PixelButton variant="candle" size="sm" disabled={busy || wax < TOLL} onClick={() => void act({ type: 'pay' })}>
-            Pay {TOLL} Wax
+            Pay {TOLL} coins
           </PixelButton>
           <PixelButton variant="glass" size="sm" disabled={busy} onClick={() => void act({ type: 'refuse' })}>
-            Refuse: let him ask the crate
+            Refuse (the crate is checked)
           </PixelButton>
         </div>
       ) : (
-        <p className={styles.flash}>{call ?? `${inspector} looks the crate over.`}</p>
+        <p className={styles.flash}>{call ?? `${inspector} is looking at your crate.`}</p>
       )}
 
       <div className={styles.seats}>
@@ -280,39 +280,39 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
             items={table.declarations.map((_, i) => ({
               label: `Gate ${i + 1}`,
               state: 'sealed' as const,
-              note: packed[i] ? 'piece inside' : 'honest',
+              note: packed[i] ? 'part hidden inside' : 'nothing hidden',
             }))}
           />
         </TableSeat>
         <TableSeat seat={table.seats[1] ?? SEATS[1]!} active={table.phase === 'inspector' || table.phase === 'inspect'}>
           {table.phase === 'pack' && !withFriend && (
             <span className={styles.tell} data-twitch={table.twitch || undefined}>
-              {table.twitch ? 'His ear twitches.' : 'His ear is still.'}
+              {table.twitch ? 'His ear twitches. He may check this one.' : 'His ear is still. He may let you pass.'}
             </span>
           )}
           {call && table.phase !== 'pack' && <span className={styles.tell}>{call}</span>}
         </TableSeat>
         {!withFriend && table.gate === 0 && table.phase === 'pack' && table.declarations.length === 0 && (
           <PixelButton variant="glass" size="sm" disabled={busy || table.stage !== 'ready'} onClick={onInvite}>
-            Invite a friend to inspect
+            Invite a friend to be the inspector
           </PixelButton>
         )}
       </div>
       {invite && (
         <div className={styles.invite}>
           {invite === 'opening' ? (
-            <p className={styles.text}>The table is being set on Sepolia for your friend…</p>
+            <p className={styles.text}>Setting up the game for your friend…</p>
           ) : (
             <>
               <p className={styles.text}>
-                Table code <strong>{invite.code}</strong> · link <code>{invite.link}</code>
+                Game code <strong>{invite.code}</strong> · link <code>{invite.link}</code>
               </p>
               <PixelButton
                 variant="glass"
                 size="sm"
                 onClick={() => {
                   void navigator.clipboard?.writeText(invite.link);
-                  toast.show({ title: 'Link copied', body: 'Your friend opens it, plays as a guest, and takes the inspector’s seat.' });
+                  toast.show({ title: 'Link copied', body: 'Send it to your friend. They can play as a guest, as the inspector.' });
                 }}
               >
                 Copy link
@@ -322,11 +322,11 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
               </PixelButton>
             </>
           )}
-          <p className={styles.note}>Your friend sees the slate and makes the call, and can no more see inside a crate than Grell can.</p>
+          <p className={styles.note}>Your friend sees your label and decides what to do. They can’t see inside your crate.</p>
         </div>
       )}
       <p className={styles.note}>
-        Caught lying: the crate is lost and a {FINE} Wax fine. An honest crate asked: the gate pays {COMPENSATION} Wax.
+        If a false label is checked, you are caught and pay {FINE} coins. If a true label is checked, you get {COMPENSATION} coins.
       </p>
       <UnderTheHood contract={table.contract} functions={['packCrate(goods, count, piece, inputProof)', 'inspectorMove()', 'payToll()', 'inspect()', 'finalize(revealId, cleartexts, proof)', 'settle()']} handles={table.handles} txs={table.txs} />
     </div>

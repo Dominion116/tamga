@@ -4,21 +4,23 @@ import { clearTrouble, useTableFrame } from '../trouble';
 import styles from './kit.module.css';
 
 const MODE_WORDS = {
-  chain: 'On Sepolia',
-  standIn: 'Stand-in table · nothing here is on Sepolia',
-  offline: 'Offline stand-in · nothing here is on Sepolia',
+  chain: 'Live on the Sepolia test network',
+  standIn: 'Practice mode · not on the blockchain',
+  offline: 'Practice mode · the network could not be used',
 } as const;
 
 /**
  * Under every board (PRD §6.4): where the table is played, and the last thing that went wrong,
- * in the world's words. With Under the Hood on, the real reason too.
+ * in plain words, with a button that shows the rules again. With Under the Hood on, the real reason too.
  */
-export function TableFrame() {
+export function TableFrame({ onRules }: { onRules: () => void }) {
   const { mode, trouble } = useTableFrame();
   const underTheHood = useStore((s) => s.settings.advanced.underTheHood);
-  if (!mode && !trouble) return null;
   return (
     <div className={styles.frame}>
+      <PixelButton variant="glass" size="sm" onClick={onRules}>
+        How to play
+      </PixelButton>
       {mode && <span className={styles.frameMode}>{MODE_WORDS[mode]}</span>}
       {trouble && (
         <span className={styles.trouble} role="alert">

@@ -187,7 +187,7 @@ export function finishTable(won: boolean, result: Omit<SealedResult, 'chapter' |
     if (objective) next = rules.completeObjective(next, objective);
     return { ...s, progress: { current: next } };
   });
-  if (objective) toast.show({ tone: 'success', title: 'Objective complete', body: objectiveFor(objective)?.title ?? '', duration: TOAST_MS });
+  if (objective) toast.show({ tone: 'success', title: 'Goal complete', body: objectiveFor(objective)?.title ?? '', duration: TOAST_MS });
   if (open.then && !progressNow().seenScenes.includes(open.then)) playScene(open.then);
 }
 

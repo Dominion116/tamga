@@ -15,7 +15,7 @@ import styles from './kit.module.css';
 
 /** Shows that a value came from onchain chance. */
 export function MoonWellDraw({ block }: { block: number }) {
-  return <p className={styles.well}>Drawn from the Moon Well · block {block}</p>;
+  return <p className={styles.well}>Chosen at random by the Moon Well · block {block}</p>;
 }
 
 /** A row of tamga tokens: a player's hidden holdings. */
@@ -33,7 +33,7 @@ export function SealedHand({ label, items }: { label: string; items: readonly { 
   );
 }
 
-const KIND_WORDS = { player: 'You', npc: 'NPC', friend: 'Friend' } as const;
+const KIND_WORDS = { player: 'You', npc: 'Computer', friend: 'Friend' } as const;
 
 /** A seat: portrait, name, seat type and a turn marker. */
 export function TableSeat({ seat, active, children }: { seat: Seat; active: boolean; children?: ReactNode }) {
@@ -67,9 +67,9 @@ export function UnderTheHood({ contract, functions, handles, txs }: { contract: 
   if (!on) return null;
   return (
     <details className={styles.hood}>
-      <summary>Under the hood · {contract}.sol</summary>
+      <summary>Technical details · {contract}.sol</summary>
       <p>Functions: {functions.join(', ')}</p>
-      <p>Sealed handles: {handles}</p>
+      <p>Encrypted values: {handles}</p>
       <ol className={styles.hoodTxs}>
         {txs.map((tx) => (
           <li key={tx.hash}>

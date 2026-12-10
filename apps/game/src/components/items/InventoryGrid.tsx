@@ -35,7 +35,7 @@ export function InventoryGrid({ entries, selected, onSelect, onUse }: InventoryG
   };
 
   return (
-    <div className={styles.grid} role="grid" aria-label="Satchel" aria-rowcount={GRID_ROWS} onKeyDown={onKeyDown}>
+    <div className={styles.grid} role="grid" aria-label="Your bag" aria-rowcount={GRID_ROWS} onKeyDown={onKeyDown}>
       {Array.from({ length: GRID_ROWS }, (_, row) => (
         <div key={row} role="row" className={styles.row}>
           {Array.from({ length: GRID_COLS }, (_, col) => {

@@ -54,8 +54,8 @@ export const appraisalChain: ChainRules<'appraisal', HandLocal> = {
     switch (action.type) {
       case 'silas': {
         if (s.phase !== 'silas') throw new Error('Not Silas’s turn');
-        const { tx } = await table.send(`${round}: Silas’s sealed policy runs`, 'silasMove', [id], 1);
-        const opened = await table.mustFinalize(`${round}: Silas’s move is unsealed`);
+        const { tx } = await table.send(`${round}: Silas chooses his move`, 'silasMove', [id], 1);
+        const opened = await table.mustFinalize(`${round}: Silas’s move is shown`);
         const move = SILAS[Number(opened.values[0] ?? 0n)] ?? 'hold';
         table.set({ silas: [...s.silas, move], phase: 'wren' });
         return { tx, reveal: { label: `${round}: Silas…`, value: SILAS_WORDS[move], tx: opened.tx } };
@@ -78,12 +78,12 @@ export const appraisalChain: ChainRules<'appraisal', HandLocal> = {
       case 'unseal': {
         if (s.phase !== 'reveal') throw new Error('The rounds are not over');
         await table.send('Both cards are turned over', 'unseal', [id]);
-        const opened = await table.mustFinalize('Both cards are unsealed');
+        const opened = await table.mustFinalize('Both cards are revealed');
         local.proof = opened.tx;
         const wren = Number(opened.values[0] ?? 0n);
         const silas = Number(opened.values[1] ?? 0n);
         table.set({ cards: { wren, silas }, phase: 'done', result: wren > silas ? 'won' : wren < silas ? 'lost' : 'tied' });
-        return { tx: opened.tx, reveal: { label: 'Both cards, together', value: `WREN ${wren} · SILAS ${silas}`, tx: opened.tx } };
+        return { tx: opened.tx, reveal: { label: 'Both cards', value: `WREN ${wren} · SILAS ${silas}`, tx: opened.tx } };
       }
     }
   },
@@ -104,7 +104,7 @@ export const appraisalChain: ChainRules<'appraisal', HandLocal> = {
     const granted = signer ? await table.read<boolean>('wrenCardGrantedTo', [table.tableId, signer.address]) : false;
     return {
       label: 'The Appraisal',
-      value: `Wren ${s.cards.wren} against Silas ${s.cards.silas} · her own card granted to her: ${granted ? 'yes' : 'never'}`,
+      value: `You had ${s.cards.wren}, and Silas had ${s.cards.silas}${granted ? '' : '. The contract confirms that you were never able to see your own card'}`,
       tx: local.proof,
     };
   },

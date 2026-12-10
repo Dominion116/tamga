@@ -17,25 +17,28 @@ const SEATS: readonly Seat[] = [
 const NPC_DELAY = 1000;
 
 const SILAS_FACE: Record<SilasMove, string> = {
-  offer: 'Silas smiles a little too quickly. “A trade, my dear? Purely for sport.”',
-  hold: 'Silas folds his hands. “I am quite content.” His monocle catches nothing.',
-  blind: 'Silas sighs, and pushes his own card back into the Well for another. He cannot see it either.',
+  offer: 'Silas offers to trade cards. He must like the look of yours.',
+  hold: 'Silas keeps his card. He doesn’t want yours.',
+  blind: 'Silas swaps his card for a new random one. He can’t see that one either.',
 };
 
 const WREN_MOVES: readonly { move: AppraisalMove; label: string }[] = [
-  { move: 'trade', label: 'Offer trade' },
-  { move: 'refuse', label: 'Refuse' },
-  { move: 'blind', label: 'Swap blind' },
+  { move: 'trade', label: 'Trade cards' },
+  { move: 'refuse', label: 'Keep my card' },
+  { move: 'blind', label: 'Draw a new card' },
 ];
+
+const WREN_DID: Record<AppraisalMove, string> = { trade: 'asked to trade', refuse: 'kept card', blind: 'new card' };
+const SILAS_DID: Record<SilasMove, string> = { offer: 'offered a trade', hold: 'kept card', blind: 'new card' };
 
 /** Ledger's archive (story bible Chapter 4): every early purchase, noted and timestamped. */
 const ARCHIVE = [
-  'Ledger opens his archive. Brass leaves turn, and the Clear Room’s mirrors fill with them.',
-  'Night 412 before Midwinter, 05:11. Assessor Crane buys the Marrow’s cargo. Manifest posted 06:00.',
-  'Night 380, 05:09. Assessor Crane buys the Millreach harvest, forward. Tally posted 06:00.',
-  'Eleven winters ago. A mint clerk signs out a sack of crowns that ring like spoons. Hand: S. Crane.',
-  '“I record everything. It is my nature. Today, it is useful.”',
-  'Orrin reads it all. The wardens of Silas’s own Bureau take him by the arms.',
+  'Ledger opens his records, and they appear on every mirror in the room.',
+  '5:11 in the morning: Silas Crane makes a deal on Captain Marrow’s cargo. The list was made public at 6:00.',
+  '5:09 in the morning: he buys the village’s harvest. The numbers were made public at 6:00.',
+  'Years ago: a clerk at the mint signs for a sack of fake coins. The signature says “S. Crane”.',
+  '“He always looked first, and everyone else paid for it,” says Ledger.',
+  'The Governor reads every line. Silas has nothing left to say.',
 ] as const;
 
 /**
@@ -96,22 +99,22 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
     table.phase === 'wren'
       ? `Round ${table.round + 1} of ${table.rounds}: your move.`
       : table.phase === 'silas'
-        ? `Round ${table.round + 1}: Silas considers your card.`
+        ? `Round ${table.round + 1}: Silas is thinking…`
         : table.phase === 'reveal'
-          ? 'Three rounds. The cards go to the Square.'
-          : 'Both cards are open.';
+          ? 'That was the last round. Revealing both cards…'
+          : 'Both cards are revealed.';
 
   const tryOwn = async () => {
     try {
       await t.readOwn('ownCard');
     } catch (error) {
-      if (error instanceof NotGranted) setRefused('“Not yours to see.” The seal will not open for its holder. Ledger: “Verified.”');
+      if (error instanceof NotGranted) setRefused('You can’t look at your own card. Neither can Silas look at his.');
       else throw error;
     }
   };
 
   const finish = () => {
-    const txs = table.txs.filter((tx) => /unsealed|own card/.test(tx.label)).slice(-3);
+    const txs = table.txs.filter((tx) => /revealed|own card/.test(tx.label)).slice(-3);
     onFinish(won, {
       game: 'appraisal',
       table: table.id,
@@ -137,7 +140,7 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
           {table.cards ? (
             <TamgaToken size="md" state="revealed" label="Silas’s card" value={table.cards.silas} />
           ) : (
-            <LampReading what="his card" read={async () => `Silas holds ${String((await t.readOwn('theirCard')) ?? '?')}`} disabled={!idle(t)} moment={table.txs.length} />
+            <LampReading what="Look at his card" read={async () => `Silas holds ${String((await t.readOwn('theirCard')) ?? '?')}`} disabled={!idle(t)} moment={table.txs.length} />
           )}
         </div>
         <div className={styles.mirrorGlass} aria-hidden="true">
@@ -152,9 +155,9 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
             <TamgaToken size="md" state="revealed" label="Your card" value={table.cards.wren} />
           ) : (
             <>
-              <TamgaToken size="md" state="sealed" label="Your card, sealed to you" />
+              <TamgaToken size="md" state="sealed" label="Your card, hidden from you" />
               <PixelButton variant="glass" size="sm" disabled={!idle(t)} onClick={() => void tryOwn()}>
-                Try to read your own
+                Try to look at yours
               </PixelButton>
             </>
           )}
@@ -164,7 +167,7 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
 
       {archive !== null ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>Ledger’s archive</p>
+          <p className={styles.kicker}>Ledger’s records</p>
           <ol className={styles.glassLog} aria-live="polite">
             {ARCHIVE.slice(0, archive + 1).map((line) => (
               <li key={line}>{line}</li>
@@ -177,24 +180,24 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
               </PixelButton>
             ) : (
               <PixelButton variant="glass" size="sm" onClick={() => setArchive(ARCHIVE.length - 1)}>
-                Skip ahead
+                Skip
               </PixelButton>
             )}
           </div>
         </div>
       ) : proof ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>{won ? 'The higher card is yours.' : table.result === 'tied' ? 'Even cards. The Glazier calls it again.' : 'Silas holds the higher card.'}</p>
-          <p className={styles.text}>{proof.value}. Neither of you ever saw your own.</p>
+          <p className={styles.kicker}>{won ? 'You win! Your card is higher.' : table.result === 'tied' ? 'It’s a draw. Play again.' : 'Silas has the higher card.'}</p>
+          <p className={styles.text}>{proof.value}. Neither of you could see your own card until now.</p>
           <div className={styles.actions}>
             {won ? (
               <PixelButton variant="candle" size="sm" autoFocus onClick={() => setArchive(0)}>
-                “Noted,” says Ledger
+                Continue the story
               </PixelButton>
             ) : (
               <>
                 <PixelButton variant="candle" size="sm" autoFocus onClick={onRetry}>
-                  Deal again
+                  Play again
                 </PixelButton>
                 <PixelButton variant="glass" size="sm" onClick={finish}>
                   Leave for now
@@ -216,16 +219,16 @@ function MirrorTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: ()
               </PixelButton>
             ))}
           </div>
-          <p className={styles.note}>A trade happens only if Silas offered one. A blind swap trades your card for a fresh one from the Well, unseen.</p>
+          <p className={styles.note}>A trade only happens if Silas offered one this round. A new card is random, and you won’t see it.</p>
         </div>
       ) : (
-        <p className={styles.flash}>{refused ?? 'Silas studies your card, and the mirrors, and finds nothing of his own.'}</p>
+        <p className={styles.flash}>{refused ?? 'Silas looks at your card. He can’t see his own.'}</p>
       )}
 
       <div className={styles.seats}>
         {table.seats.map((seat, i) => (
           <TableSeat key={seat.name} seat={seat} active={(i === 0 && table.phase === 'wren') || (i === 1 && table.phase === 'silas')}>
-            <span className={styles.tell}>{(i === 0 ? table.wren : table.silas).join(' · ') || '—'}</span>
+            <span className={styles.tell}>{(i === 0 ? table.wren.map((m) => WREN_DID[m]) : table.silas.map((m) => SILAS_DID[m])).join(', ') || 'No moves yet'}</span>
           </TableSeat>
         ))}
       </div>

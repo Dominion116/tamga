@@ -1,0 +1,102 @@
+import type { GameId } from '@tamga/content';
+import { FINE, COMPENSATION, TOLL } from './mock/tidegate';
+import { HOUSEHOLD_NEEDS } from './mock/granary';
+
+/*
+ * How to play each table, in plain words: shown before the game starts, and again from the board's
+ * "How to play" button. The numbers come from the rules themselves, so the two cannot disagree.
+ */
+
+export interface GameRules {
+  /** How to win, in one sentence. */
+  goal: string;
+  steps: readonly string[];
+  /** What nobody can see, and why that makes the game fair. */
+  hidden: string;
+}
+
+export const GAME_RULES: Record<GameId, GameRules> = {
+  longWick: {
+    goal: 'Burn the last piece of the wick, and win all the coins in the pot.',
+    steps: [
+      'On your turn, pay 1 coin to burn some of the wick, or skip your turn.',
+      'Each turn burns a random amount. Every coin paid goes into the pot.',
+      'Whoever burns the last piece wins the pot. The story continues whoever wins.',
+      'Tip: spend lamp oil for a private hint about how much is left.',
+    ],
+    hidden: 'How long the wick is. Nobody can see it, so nobody can wait for the last turn and steal the pot.',
+  },
+  tidegate: {
+    goal: 'Get 2 machine parts through 3 customs gates.',
+    steps: [
+      'At each gate, write a label for your crate and choose whether to hide a machine part inside.',
+      `The inspector lets you pass, asks for ${TOLL} coins, or checks whether your label is true.`,
+      `If he checks a crate with a hidden part, you are caught: you pay ${FINE} coins and start again.`,
+      `If he checks an honest crate, he pays you ${COMPENSATION} coins.`,
+      'Tip: Grell’s ear usually twitches when he plans to check.',
+    ],
+    hidden: 'What is inside your crates. The inspector only learns whether the label is true or false.',
+  },
+  granary: {
+    goal: 'Make the village’s food last 5 nights, and keep your own home fed.',
+    steps: [
+      'Each night, choose how many sacks of food to take. The other families choose too.',
+      `Your home needs ${HOUSEHOLD_NEEDS} sacks a night. Extra sacks are saved for later.`,
+      'If everyone together takes more than there is, the food runs out and you start again.',
+      'Each morning you hear how much is left: plenty, low or critical.',
+    ],
+    hidden: 'What each family takes and exactly how much is left. Nobody can see it, so nobody panics.',
+  },
+  lanternVote: {
+    goal: 'Get at least 5 yes votes out of 8 to pass the petition to end the Glass Law.',
+    steps: [
+      'Choose yes or no. Then the seven others vote.',
+      'All the votes are added up, and only the total is shown.',
+      'The more families you talked to before, the more likely the villagers are to vote yes.',
+      'If the petition does not pass, you can hold the vote again.',
+    ],
+    hidden: 'How each person voted. Nobody will ever find out, so everyone can vote honestly.',
+  },
+  lanternfall: {
+    goal: 'Reach the stairs in the top right corner of 3 floors without being caught.',
+    steps: [
+      'Move one square at a time with the arrow keys or the arrow buttons.',
+      'After each move, the guards take one step along their marked paths.',
+      'If a guard ends up right next to you, you are caught: you lose a life and go back one floor.',
+      'A lantern that says WARM means that guard is within two squares of you.',
+    ],
+    hidden: 'Where you are. Only you can see yourself. Every 5 moves the guards learn which quarter of the floor you are in.',
+  },
+  appraisal: {
+    goal: 'Have a higher card than Silas after 3 rounds.',
+    steps: [
+      'You can look at Silas’s card, but not your own. He can see yours, but not his.',
+      'Each round, Silas moves first. Then you trade cards, keep yours, or swap it for a new random card.',
+      'A trade only happens if Silas offered one in that round.',
+      'Tip: Silas can see your card. If he wants to trade, yours is probably high.',
+    ],
+    hidden: 'Your own card. Nobody can show it to you, so nobody can cheat, not even Silas.',
+  },
+  giftRing: {
+    goal: 'Give one person a secret present.',
+    steps: [
+      'The Moon Well secretly puts all eight people in a circle.',
+      'Look privately to see who you give to. Nobody else can see it.',
+      'Choose how many coins to give, and seal your present.',
+      'Tomorrow morning, everyone guesses who gave them their present.',
+    ],
+    hidden: 'Who gives to whom, and how much. Each person knows only the name of the person they give to.',
+  },
+};
+
+/** The Gift Ring's second sitting, on Midwinter morning. */
+export const MORNING_RULES: GameRules = {
+  goal: 'Guess who gave you your present.',
+  steps: [
+    'Open your present to see how many coins are inside.',
+    'Choose the person you think gave it to you. Everyone else guesses too.',
+    'The circle is revealed, one person at a time.',
+    'If your guess is right, you get a point. If someone cannot guess you, you get a point too.',
+  ],
+  hidden: 'Everyone’s guesses, until the whole circle has been revealed.',
+};

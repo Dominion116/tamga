@@ -13,11 +13,11 @@ const NONE: readonly (keyof typeof ACHIEVEMENTS)[] = [];
 
 /** The morning, a beat at a time (story bible Chapter 5, Resolution). */
 const BEATS = [
-  'Midwinter morning.',
-  'All over Vitrea, curtains, with candles behind them.',
-  'Over the Spire door, where the Decree used to hang:',
+  'It is Midwinter morning.',
+  'For the first time in eleven years, there are curtains in the windows of Vitrea.',
+  'The Glass Law is gone. The city has a new rule:',
   'NOTHING PEEKED, EVERYTHING PROVEN',
-  'Ledger, Verifier of Vitrea:',
+  'Ledger looks out over the city, and closes his book.',
   '“Not noted.”',
 ] as const;
 const BEAT_MS = 2200;
@@ -84,7 +84,7 @@ export function Ending() {
                   ))}
                 </section>
               ))}
-              <p className={styles.credit}>Wren Hask, Tamga-maker. The Night Market is open.</p>
+              <p className={styles.credit}>Thank you for playing.</p>
             </div>
             <div className={styles.actions}>
               <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('chapterComplete')}>

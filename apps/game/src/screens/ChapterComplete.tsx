@@ -61,7 +61,7 @@ function LetterBeat({ progress, chapterId, onDone }: { progress: Progress; chapt
           <LetterSealStrip opened={progress.letterSealsOpened} cracking={cracked ? undefined : seal.index} onCracked={() => setCracked(true)} numerals />
           {!cracked ? (
             <p className={styles.waiting}>
-              {NPC_NAMES[seal.grantedBy]} lifts seal {numeral}…
+              {NPC_NAMES[seal.grantedBy]} is opening seal {numeral}…
             </p>
           ) : seal.fragment ? (
             <blockquote className={styles.fragment} aria-live="polite">
@@ -69,8 +69,8 @@ function LetterBeat({ progress, chapterId, onDone }: { progress: Progress; chapt
             </blockquote>
           ) : (
             <div className={styles.fragment} aria-live="polite">
-              <p>This seal is addressed to {NPC_NAMES[seal.grantedBy]}, and it opens for no one else.</p>
-              <p>He reads it by his own lamp. “…She kept the dice.”</p>
+              <p>This part is only for {NPC_NAMES[seal.grantedBy]}. It doesn’t open for anyone else.</p>
+              <p>He reads it alone. “She kept the dice,” he says.</p>
             </div>
           )}
           <PixelButton variant="candle" size="sm" autoFocus onClick={onDone}>
@@ -157,7 +157,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
 
         <PixelPanel variant="brass" title="Proof Card" className={styles.proof}>
           {reveals.length === 0 ? (
-            <p className={styles.empty}>No sealed reveals in this chapter.</p>
+            <p className={styles.empty}>There was no game in this chapter, so there is nothing to prove.</p>
           ) : (
             <ul className={styles.reveals}>
               {reveals.map((r) => (
@@ -195,7 +195,7 @@ function Summary({ progress, chapterId }: { progress: Progress; chapterId: Progr
           </PixelButton>
         ) : !next ? (
           <PixelButton variant="candle" size="sm" autoFocus onClick={() => goTo('ending')}>
-            Midwinter morning
+            See the ending
           </PixelButton>
         ) : null}
       </footer>

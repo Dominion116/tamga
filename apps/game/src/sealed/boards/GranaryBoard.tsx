@@ -14,9 +14,9 @@ const SEATS: readonly Seat[] = [{ name: 'Wren', kind: 'player', npc: 'wren' }, .
 const NPC_DELAY = 900;
 
 const BAND_WORDS: Record<StockBand, string> = {
-  plenty: 'The granary glows full.',
-  low: 'The granary’s light is low.',
-  critical: 'The granary’s light gutters.',
+  plenty: 'The bell says: plenty of food left.',
+  low: 'The bell says: food is low.',
+  critical: 'The bell says: almost nothing left!',
 };
 
 /**
@@ -63,7 +63,7 @@ function GranaryTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: (
   const band = table.mornings.at(-1)?.band ?? 'plenty';
   const waiting = table.phase !== 'take' || table.sealedTonight.includes(0);
   const turnText =
-    table.phase === 'done' ? 'The nights are over.' : waiting ? 'The households take, in the dark.' : `Night ${table.night + 1} of ${table.nights}: how much will you take?`;
+    table.phase === 'done' ? 'The five nights are over.' : waiting ? 'The other families are taking food…' : `Night ${table.night + 1} of ${table.nights}: how many sacks will you take?`;
 
   const seal = () => {
     setTaken((list) => [...list, sacks]);
@@ -91,7 +91,7 @@ function GranaryTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: (
       </div>
 
       <div className={styles.lantern}>
-        <div className={styles.granary} data-band={band} role="img" aria-label={`The glass granary, sealed. ${BAND_WORDS[band]}`} />
+        <div className={styles.granary} data-band={band} role="img" aria-label={`The food store, sealed. ${BAND_WORDS[band]}`} />
         <div className={styles.lanternText}>
           <ol className={styles.bells} aria-label="The morning bells">
             {Array.from({ length: table.nights }, (_, i) => {
@@ -103,24 +103,24 @@ function GranaryTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: (
               );
             })}
           </ol>
-          <p className={styles.text}>{table.mornings.length ? BAND_WORDS[band] : 'Nobody can see how much is left. Nobody can race for it.'}</p>
+          <p className={styles.text}>{table.mornings.length ? BAND_WORDS[band] : 'Nobody can see how much food is left, so nobody needs to panic.'}</p>
           <MoonWellDraw block={table.drawBlock} />
         </div>
       </div>
 
       {final ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>{table.result === 'won' ? 'Spring, and everyone in it.' : table.result === 'hungry' ? 'The village lived. Your own house went hungry.' : 'The granary ran dry.'}</p>
+          <p className={styles.kicker}>{table.result === 'won' ? 'You did it! Everyone had enough to eat.' : table.result === 'hungry' ? 'The village survived, but your own home went hungry. Take a little more next time.' : 'The food ran out. Take a little less next time.'}</p>
           <p className={styles.text}>{final.value}.</p>
           <div className={styles.actions}>
             {table.result === 'won' ? (
               <PixelButton variant="candle" size="sm" autoFocus onClick={finish}>
-                Ring the last bell
+                Continue the story
               </PixelButton>
             ) : (
               <>
                 <PixelButton variant="candle" size="sm" autoFocus onClick={onRetry}>
-                  Start the nights again
+                  Try again
                 </PixelButton>
                 <PixelButton variant="glass" size="sm" onClick={finish}>
                   Leave for now
@@ -135,27 +135,27 @@ function GranaryTable({ onFinish, onRetry }: { onFinish: FinishTable; onRetry: (
         <div className={styles.pack}>
           <PixelSlider label="Sacks to take tonight" value={sacks} min={0} max={MAX_TAKE} onChange={setSacks} />
           <p className={styles.note}>
-            Your household eats {HOUSEHOLD_NEEDS} a night. Take too little and they go hungry; take too much and the village might.
+            Your home needs {HOUSEHOLD_NEEDS} sacks a night. If you take too much, the village may run out.
           </p>
           <PixelButton variant="candle" size="sm" disabled={!idle(t)} onClick={seal}>
-            Seal tonight’s take
+            Take the food
           </PixelButton>
         </div>
       ) : (
-        <p className={styles.flash}>Lamps go out across the Millreach.</p>
+        <p className={styles.flash}>It’s night in the village.</p>
       )}
 
       <div className={styles.seats}>
         <TableSeat seat={table.seats[0] ?? SEATS[0]!} active={!waiting && table.phase === 'take'}>
-          <SealedHand label="Your takes" items={taken.map((n, i) => ({ label: `Night ${i + 1}`, state: 'sealed' as const, note: `${n} sacks` }))} />
+          <SealedHand label="What you took" items={taken.map((n, i) => ({ label: `Night ${i + 1}`, state: 'sealed' as const, note: `${n} sacks` }))} />
         </TableSeat>
         {table.seats.slice(1).map((seat, i) => (
           <TableSeat key={seat.name} seat={seat} active={table.phase === 'take' && table.sealedTonight.includes(0) && !table.sealedTonight.includes(i + 1)}>
-            <span className={styles.tell}>{table.sealedTonight.includes(i + 1) ? 'Take sealed' : '…'}</span>
+            <span className={styles.tell}>{table.sealedTonight.includes(i + 1) ? 'Has taken food' : '…'}</span>
           </TableSeat>
         ))}
       </div>
-      <LampReading what="your pantry" read={async () => `${String((await t.readOwn('pantry')) ?? 0n)} sacks put by`} disabled={!idle(t)} moment={table.txs.length} />
+      <LampReading what="Check your food at home" read={async () => `${String((await t.readOwn('pantry')) ?? 0n)} sacks saved at home`} disabled={!idle(t)} moment={table.txs.length} />
       <UnderTheHood contract={table.contract} functions={['take(sacks, inputProof)', 'npcTakes()', 'dawn()', 'finalize(revealId, cleartexts, proof)']} handles={table.handles} txs={table.txs} />
     </div>
   );
