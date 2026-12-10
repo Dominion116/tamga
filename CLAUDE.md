@@ -1,10 +1,21 @@
 # Tamga — project rules
 
-## Running things locally
-The user lifted the old "nothing heavy runs locally" restrictions on 2026-12-08. Dependencies are installed (the global "reuse before downloading" rule applies to new ones), and dev servers, builds, tests, Hardhat and Playwright may run here. Pick dependency versions that are known to exist, and never guess a version number. Each package has its own install: the workspace root (`apps/game`, `packages/content`, `packages/shared`), and the standalone `apps/api`, `e2e` and `packages/contracts`. The `tsconfig.local.json` files and `local-types/` stubs from the restricted days are no longer needed for checks: use each package's own `npm run typecheck` / `build` / `test`.
+These rules override the global "reuse before downloading" dependency rule for this project.
+
+## The machine is slow: nothing heavy runs locally
+1. **No local dependency installs.** Never run `npm install`, `npm ci`, `pnpm`/`yarn` installs, and never copy packages into a `node_modules` folder in this repo. When a dependency is needed, add it to the right `package.json` with a version range and stop there. Vercel installs dependencies when it builds.
+2. **Never run a dev server, a build, a preview, tests, Hardhat or any other long-running process.** That includes `vite`, `vite build`, `npm run dev/build/test`, `hardhat test/node/compile` and Playwright.
+3. **The only allowed check is a typecheck**, using a TypeScript compiler that is already installed in a sibling project:
+   ```sh
+   node ../Relay/node_modules/typescript/bin/tsc -p apps/game/tsconfig.local.json
+   ```
+   `tsconfig.local.json` resolves type packages (for example `@types/react`) from sibling projects' existing `node_modules` (read-only) instead of this repo. When a new package's types are needed and no sibling has them, say so, and let Vercel's build (`tsc` runs before `vite build`) be the check.
+4. Pick dependency versions that are known to exist: prefer the versions already installed in sibling projects under `C:\Users\USER\mynuclearcode\`, and never guess a version number.
+
+**The exception: `packages/contracts`.** By the user's decision in Phase 11, Hardhat runs on this machine there: `npx hardhat compile`, `npx hardhat test` and `npm run coverage`. Its own `node_modules` is installed with `npm install --prefer-offline` (it is a standalone package, outside the workspaces). There is no GitHub Actions workflow for it. Every other rule above still holds everywhere else.
 
 ## Pace
-1. **Work one PRD phase at a time.** At the end of each phase, report what was built, the typecheck result and what's left, then stop and wait for the user before starting the next.
+5. **Work one PRD phase at a time.** At the end of each phase, report what was built, the typecheck result and what's left, then stop and wait for the user before starting the next.
 
 ## Status (2026-12-08)
 Phase 1 is done and deployed at https://tamgagame.vercel.app (Vercel Root Directory = `apps/game`, config in `apps/game/vercel.json`).
