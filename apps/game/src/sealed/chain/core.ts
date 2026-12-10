@@ -19,16 +19,16 @@ import { NotGranted } from '../engine';
 
 /** The contracts' custom errors, in the world's words. */
 const REVERTS: Record<string, string> = {
-  RevealPending: 'The bell is still ringing for the last seal. Wait for it.',
-  WrongPhase: 'Not yet: the table is waiting on something else.',
-  NotHost: 'Only the one who called the table may do that.',
+  RevealPending: 'The last result is still being checked. Please wait.',
+  WrongPhase: 'You can’t do that yet.',
+  NotHost: 'Only the person who started this game can do that.',
   NotYourTurn: 'It is not your turn.',
-  NotYourSeat: 'That seat is not yours.',
-  NotTheInspector: 'Only the inspector may open a crate.',
-  TableIsClosed: 'This table is finished.',
-  AlreadyFinalized: 'That seal was already opened.',
-  SeatTaken: 'Someone already sits there.',
-  TooSoon: 'Your purse was filled today already.',
+  NotYourSeat: 'That is not your place in this game.',
+  NotTheInspector: 'Only the inspector can check a crate.',
+  TableIsClosed: 'This game is finished.',
+  AlreadyFinalized: 'That result was already revealed.',
+  SeatTaken: 'Someone has already joined.',
+  TooSoon: 'You already topped up today.',
 };
 
 /** Any failure on the way to the chain, as a SealError the frame can show. */
@@ -36,16 +36,16 @@ export function toChainError(error: unknown): Error {
   if (error instanceof SealError || error instanceof NotGranted) return error;
   if (error instanceof BaseError) {
     if (error.walk((e) => e instanceof UserRejectedRequestError)) {
-      return new SealError('You lifted your seal away. Nothing was sent.', 'SIGNING_REJECTED', error);
+      return new SealError('You cancelled. Nothing was sent.', 'SIGNING_REJECTED', error);
     }
     const reverted = error.walk((e) => e instanceof ContractFunctionRevertedError);
     if (reverted instanceof ContractFunctionRevertedError) {
       const name = reverted.data?.errorName ?? '';
-      return new SealError(REVERTS[name] ?? 'Ledger refused the seal.', name || 'TRANSACTION_REVERTED', error);
+      return new SealError(REVERTS[name] ?? 'That move was not accepted.', name || 'TRANSACTION_REVERTED', error);
     }
     if (/insufficient funds/i.test(error.message)) return toSealError(error);
     if (/HTTP request failed|timed out|fetch failed|Failed to fetch/i.test(error.message)) {
-      return new SealError('The roads to the Square are closed. Try again in a moment.', 'NETWORK', error);
+      return new SealError('The network can’t be reached. Try again in a moment.', 'NETWORK', error);
     }
   }
   return toSealError(error);
@@ -58,7 +58,7 @@ function asBigint(value: ClearValue): bigint {
   if (typeof value === 'boolean') return value ? 1n : 0n;
   if (typeof value === 'bigint') return value;
   if (typeof value === 'string') return BigInt(value);
-  throw new SealError('The bell rang but no value came. Try again.', 'NO_CIPHERTEXT', null);
+  throw new SealError('No result came back. Try again.', 'NO_CIPHERTEXT', null);
 }
 
 /** Looks a handle up in a result keyed by handles, whatever their case. */
@@ -113,7 +113,7 @@ export class ChainTable<S extends TableCommon> {
 
   /** Runs one call at a time, and always leaves the table ready again. Errors come out in the world's words. */
   async run<T>(work: () => Promise<T>): Promise<T> {
-    if (this.busy) throw new SealError('The table is busy. Wait for the bell.', 'BUSY', null);
+    if (this.busy) throw new SealError('Please wait for the last move to finish.', 'BUSY', null);
     this.busy = true;
     try {
       return await work();
@@ -133,7 +133,7 @@ export class ChainTable<S extends TableCommon> {
   /** Sends a transaction from the player's seal and waits for it to be mined. */
   async send(label: string, functionName: string, args: readonly unknown[], handles = 0): Promise<Sent> {
     const signer = getSigner();
-    if (!signer) throw new SealError('No seal is in your hand. Choose how you play first.', 'no_wallet', null);
+    if (!signer) throw new SealError('You are not signed in. Choose “Play as guest” or sign in first.', 'no_wallet', null);
     const wallet = await signer.walletClient();
     this.stage('sending');
     const hash = await wallet.writeContract({
@@ -146,7 +146,7 @@ export class ChainTable<S extends TableCommon> {
     } as never);
     this.stage('confirming');
     const receipt = await publicClient().waitForTransactionReceipt({ hash, timeout: 240_000 });
-    if (receipt.status !== 'success') throw new SealError('Ledger refused the seal.', 'TRANSACTION_REVERTED', receipt);
+    if (receipt.status !== 'success') throw new SealError('That move was not accepted.', 'TRANSACTION_REVERTED', receipt);
     const tx: TxRecord = { label, fn: `${functionName}()`, hash, block: Number(receipt.blockNumber), mock: false };
     this.set({ txs: [...this.state.txs, tx], handles: this.state.handles + handles });
     return { receipt, tx };

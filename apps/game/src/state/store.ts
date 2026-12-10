@@ -24,6 +24,7 @@ export type ScreenId = 'boot' | 'menu' | 'chapterSelect' | 'worldMap' | 'gamepla
 export type OverlayId =
   | 'settings'
   | 'judgeIntro'
+  | 'howToPlay'
   | 'devMenu'
   | 'pause'
   | 'dialogue'

@@ -18,7 +18,7 @@ interface TamgaTokenProps {
  * it by your own lamp warms it; revealing it breaks the wax and shows the value.
  */
 export function TamgaToken({ state, label, value, size = 'md' }: TamgaTokenProps) {
-  const spoken = state === 'revealed' ? `${label}: ${typeof value === 'string' ? value : 'unsealed'}` : `${label}: sealed`;
+  const spoken = state === 'revealed' ? `${label}: ${typeof value === 'string' ? value : 'revealed'}` : `${label}: hidden`;
   return (
     <span className={styles.token} data-state={state} data-size={size} role="img" aria-label={spoken}>
       {state === 'revealed' ? <span className={styles.tokenValue}>{value}</span> : <Glyph name="tamgaSmall" />}

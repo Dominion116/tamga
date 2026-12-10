@@ -86,6 +86,16 @@
   white-space: nowrap;
 }
 
+/* The next step, under the chapter's name. */
+.next {
+  display: block;
+  margin-top: var(--s-2);
+  overflow: hidden;
+  color: var(--glass-100);
+  font-family: var(--font-body);
+  text-overflow: ellipsis;
+}
+
 .zoom {
   position: absolute;
   bottom: var(--s-4);

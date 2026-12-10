@@ -54,7 +54,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
         if (s.phase !== 'forming') throw new Error('The ring is formed');
         await table.stage('sending');
         const batch = s.batches + 1;
-        const tx = table.tx(`The Well turns: batch ${batch} of ${s.batchesNeeded}`, batch === 1 ? 'joinAndDraw()' : 'sortBatch(k)', batch === 1 ? n : 4);
+        const tx = table.tx(`The Moon Well matches names: batch ${batch} of ${s.batchesNeeded}`, batch === 1 ? 'joinAndDraw()' : 'sortBatch(k)', batch === 1 ? n : 4);
         await table.stage('confirming');
         if (batch === s.batchesNeeded) {
           // The sealed keys, sorted: a single cycle by construction.
@@ -68,7 +68,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
         if (s.phase !== 'gifts' || s.gifted.includes(0)) throw new Error('Not giving now');
         await table.stage('sealing');
         await table.stage('sending');
-        const tx = table.tx('Wren seals a gift of Wax', 'confidentialTransfer(to, amount, inputProof)', 1);
+        const tx = table.tx('Wren seals a gift', 'confidentialTransfer(to, amount, inputProof)', 1);
         await table.stage('confirming');
         secret.gifts[0] = Math.max(1, Math.min(MAX_GIFT, Math.round(action.amount)));
         table.set({ gifted: [0] });
@@ -78,7 +78,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
         if (s.phase !== 'gifts' || !s.gifted.includes(0)) throw new Error('Wren gives first');
         await table.stage('sending');
         for (let i = 1; i < n; i += 1) secret.gifts[i] = 1 + table.draw(MAX_GIFT);
-        const tx = table.tx('The other seats seal their gifts', 'npcGifts()', n - 1);
+        const tx = table.tx('The others seal their gifts', 'npcGifts()', n - 1);
         await table.stage('confirming');
         table.set({ gifted: s.seats.map((_, i) => i), phase: 'night' });
         return { tx };
@@ -102,7 +102,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
           }
           secret.guesses[i] = guess;
         }
-        table.tx('The other seats seal their guesses', 'npcGuesses()', n - 1);
+        table.tx('The others seal their guesses', 'npcGuesses()', n - 1);
         await table.stage('confirming');
         table.set({ guessed: s.seats.map((_, i) => i), phase: 'unsealing' });
         return { tx };
@@ -116,7 +116,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
         const label = `${s.seats[giver]?.name ?? '?'} gives to ${s.seats[receiver]?.name ?? '?'}`;
         const tx = table.tx(label, 'finalize(revealId, cleartexts, proof)');
         table.set({ links: [...s.links, { giver, receiver }] });
-        return { tx, reveal: { label: 'Around the tree, one link', value: label.toUpperCase(), tx } };
+        return { tx, reveal: { label: 'Who gave to whom', value: label.toUpperCase(), tx } };
       }
       case 'score': {
         if (s.phase !== 'unsealing' || s.links.length < n) throw new Error('The ring is not unsealed');
@@ -128,7 +128,7 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
           if (secret.guesses[i] === giver) scores[i]! += 1;
           else scores[giver]! += 1;
         });
-        const tx = table.tx('The guesses are unsealed and scored', 'score(revealId, cleartexts, proof)');
+        const tx = table.tx('The guesses are revealed and scored', 'score(revealId, cleartexts, proof)');
         table.set({ guesses: s.seats.map((_, i) => secret.guesses[i] ?? null), scores, phase: 'done' });
         return { tx };
       }
@@ -148,6 +148,6 @@ export const giftRingRules: MockRules<'giftRing', RingSecret> = {
     if (!s.scores) throw new Error('Not scored yet');
     await table.stage('unsealing');
     const tx = table.tx('The Gift Ring is proven', 'checkSignatures(revealId, proof)');
-    return { label: 'The Gift Ring', value: `${s.links.length} links unsealed · Wren scored ${s.scores[0] ?? 0}`, tx };
+    return { label: 'The Gift Ring', value: `${s.links.length} presents revealed. You scored ${s.scores[0] ?? 0}`, tx };
   },
 };

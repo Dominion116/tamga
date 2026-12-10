@@ -76,6 +76,9 @@ export function MainMenu() {
                 </PixelButton>
               </Tooltip>
             )}
+            <PixelButton variant="glass" size="sm" onClick={() => openOverlay('howToPlay')}>
+              How to Play
+            </PixelButton>
             <PixelButton variant="glass" size="sm" onClick={() => goTo('chapterSelect')}>
               Chapter Select
             </PixelButton>
@@ -103,7 +106,7 @@ export function MainMenu() {
           startNewGame();
         }}
       >
-        Your save from {save ? formatAgo(Date.parse(save.lastPlayed)) : 'earlier'} will be replaced, with every chapter and seal. The Prologue begins again.
+        Your save from {save ? formatAgo(Date.parse(save.lastPlayed)) : 'earlier'} will be deleted, and the story will start again from the beginning.
       </ConfirmDialog>
     </div>
   );

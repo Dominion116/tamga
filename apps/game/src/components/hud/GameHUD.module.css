@@ -104,10 +104,10 @@
 }
 
 .hint {
-  color: var(--glass-300);
+  color: var(--glass-200);
+  font-size: var(--size-label);
 }
 
-.hintToggle,
 .shortcut {
   display: inline-flex;
   align-items: center;
@@ -120,13 +120,11 @@
   cursor: pointer;
 }
 
-.hintToggle:hover,
 .shortcut:hover {
   border-color: var(--candle-300);
   color: var(--candle-100);
 }
 
-.hintToggle:focus-visible,
 .shortcut:focus-visible {
   outline: var(--edge) solid var(--focus-color);
   outline-offset: var(--px);

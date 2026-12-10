@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import type { Objective } from '@tamga/content';
-import { LOCATIONS, objectivesFor } from '@tamga/content';
+import { requiredObjectives } from '@tamga/content';
 import type { InputDevice, Zone } from '../../phaser/bridge';
+import { nextStep } from '../../state/guide';
 import { MAX_NERVE, MAX_OIL } from '../../state/player';
 import type { PlayerState } from '../../state/player';
 import type { Progress } from '../../state/progress';
@@ -19,10 +19,9 @@ interface GameHUDProps {
   onShortcut: (action: Exclude<ControlAction, 'interact'>) => void;
 }
 
-/** The objective to show: the first required one not done, then the first optional one. */
+/** The goal to show: the chapter's first required objective not done. */
 function currentObjective(progress: Progress): Objective | null {
-  const open = objectivesFor(progress.currentChapter).filter((o) => !progress.completedObjectives.includes(o.id));
-  return open.find((o) => o.required) ?? open[0] ?? null;
+  return requiredObjectives(progress.currentChapter).find((o) => !progress.completedObjectives.includes(o.id)) ?? null;
 }
 
 /**
@@ -31,15 +30,14 @@ function currentObjective(progress: Progress): Objective | null {
  * bottom. Toasts are the app's own, top-centre.
  */
 export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDProps) {
-  const [hint, setHint] = useState(false);
   const objective = currentObjective(progress);
-  const where = objective ? LOCATIONS.find((l) => l.objectives.includes(objective.id)) : undefined;
+  const next = nextStep(progress);
   const oilShare = player.oil / MAX_OIL;
 
   return (
     <div className={styles.hud} data-device={device}>
       <div className={styles.vitals}>
-        <div className={styles.nerve} role="img" aria-label={`Nerve ${player.nerve} of ${MAX_NERVE}`}>
+        <div className={styles.nerve} role="img" aria-label={`Lives: ${player.nerve} of ${MAX_NERVE}`}>
           {Array.from({ length: MAX_NERVE }, (_, i) => (
             <span key={i} className={styles.pip} data-full={i < player.nerve || undefined}>
               <Glyph name={i < player.nerve ? 'pip' : 'pipEmpty'} />
@@ -62,29 +60,11 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
         </div>
       </div>
 
-      <section className={styles.tracker} aria-label="Objective" aria-live="polite">
-        {objective ? (
-          <>
-            <p className={styles.objective}>
-              <Glyph name="drop" /> {objective.title}
-            </p>
-            {hint && where && (
-              <p className={styles.hint}>
-                {where.id === progress.currentLocation ? 'Here, in ' : 'Look in '}
-                {where.name}.
-              </p>
-            )}
-            {where && (
-              <button type="button" className={styles.hintToggle} aria-pressed={hint} onClick={() => setHint((h) => !h)}>
-                {hint ? 'Hide hint' : 'Hint'}
-              </button>
-            )}
-          </>
-        ) : (
-          <p className={styles.objective}>
-            <Glyph name="check" /> Everything here is done.
-          </p>
-        )}
+      <section className={styles.tracker} aria-label="Goal" aria-live="polite">
+        <p className={styles.objective}>
+          <Glyph name={objective || next ? 'drop' : 'check'} /> {objective?.title ?? (next ? 'Finish the chapter' : 'Chapter finished')}
+        </p>
+        {next && <p className={styles.hint}>Next: {next.text}</p>}
       </section>
 
       {zone && (
@@ -98,7 +78,7 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
         {(
           [
             ['inventory', 'Bag'],
-            ['codex', 'Codex'],
+            ['codex', 'Notes'],
             ['map', 'Map'],
             ['pause', 'Pause'],
           ] as const

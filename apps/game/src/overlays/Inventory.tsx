@@ -19,7 +19,7 @@ const RAIL: readonly { id: ItemCategory; label: string }[] = [
   { id: 'letter', label: 'Letters' },
   { id: 'tool', label: 'Tools' },
   { id: 'collectible', label: 'Collectibles' },
-  { id: 'wax', label: 'Wax' },
+  { id: 'wax', label: 'Coins' },
 ];
 
 /**
@@ -40,7 +40,7 @@ export function Inventory({ onClose }: OverlayProps) {
   };
 
   return (
-    <Modal open onClose={onClose} title="Satchel" width={300}>
+    <Modal open onClose={onClose} title="Your bag" width={300}>
       <div className={styles.inventory}>
         <div className={styles.rail} role="group" aria-label="Show">
           {RAIL.map((r) => (
@@ -64,7 +64,7 @@ export function Inventory({ onClose }: OverlayProps) {
             <WaxPurse />
           </div>
         ) : entries.length === 0 ? (
-          <p className={`${styles.empty} ${styles.wide}`}>Your satchel is empty. Couriers travel light.</p>
+          <p className={`${styles.empty} ${styles.wide}`}>Your bag is empty.</p>
         ) : (
           <>
             <div className={styles.gridColumn}>

@@ -5,7 +5,7 @@ import { topUp } from '../wallet/account';
 import styles from './JudgeIntro.module.css';
 
 /**
- * The Judge's Path explainer card (PRD §5.3): Take a seat opens Chapter I's sealed game directly,
+ * The Judge's Path explainer card (PRD §5.3): Play now opens Chapter I's sealed game directly,
  * with a guest purse and Under the hood on.
  */
 export function JudgeIntro({ onClose }: OverlayProps) {
@@ -32,18 +32,18 @@ export function JudgeIntro({ onClose }: OverlayProps) {
               void topUp({ quiet: true });
             }}
           >
-            Take a seat
+            Play now
           </PixelButton>
         </>
       }
     >
       <div className={styles.body}>
-        <p>Skip the story and sit straight down at Chapter I’s sealed table.</p>
+        <p>Short on time? Skip the story and play the first game, the Long Wick. It takes about three minutes.</p>
         <p>
-          Every move you make there is sealed with wax: no one can read it, not the other players and not us, until the
-          bell rings in the Square.
+          Everyone burns a wick whose length is hidden. Nobody can see it until the game ends: not you, not the other players, and not us. That is
+          what makes the game fair, and it is the idea behind all of Tamga.
         </p>
-        <p className={styles.small}>You play with a guest purse, and the table shows what happens under the hood.</p>
+        <p className={styles.small}>You get free coins to play with. Open “Technical details” in the game to see what happens on the blockchain.</p>
       </div>
     </Modal>
   );

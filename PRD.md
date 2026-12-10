@@ -341,10 +341,13 @@ Phaser never touches game state directly. This is the integration boundary the o
 - **Effect:** completing the chapter writes progress and unlocks the next chapter (§7.4).
 
 ### 5.14 Copy rules
-- Use the in-world vocabulary: seal, tamga, Moon Well, read by your own lamp, unsealing, letter of passage.
-- The words FHE, ciphertext, handle, relayer and KMS appear only in the codex footnotes, the Under the hood drawer, the README and docs.
-- Chain waits are named as world events: "The wax is cooling…" (transaction pending), "The bell-ringer climbs…" (reveal pending), "Ledger checks the seal…" (finalize pending).
-- Errors are honest and in-world, with the real reason one tap away: "The Well is busy. Try again." (relayer error), "Your purse is empty — top up?" (insufficient gas).
+*Changed on 10 December 2026, by the user's decision: plain language everywhere. These rules replace any older wording quoted elsewhere in this PRD.*
+- **Plain, everyday English.** Short, natural sentences that a new player or a non-native speaker understands the first time. No riddles, no clipped lines, no old-fashioned words.
+- **Invented words are few, and explained when they first appear:** Vitrea, the Glass Law (all privacy is banned), the Bureau (it enforces the law), seal (hides something from everyone), tamga (the mark on a seal), Moon Well (gives random results nobody can choose or see). Characters and places keep their names.
+- **One word per idea, everywhere:** "coins" (not Wax), "lives" (not Nerve), "reveal" (not unseal), "look privately" (not read by your own lamp), "guards" (not wardens), "the Governor" (not the Glazier), "practice mode" (not stand-in), "test funds" (not purse, when it means Sepolia ETH).
+- **The player always knows what to do.** Each scene ends by pointing to the next step, the HUD and map show it (`state/guide.ts`), and each game shows its goal, its rules and what stays hidden before it starts (`sealed/rules.ts`).
+- The words FHE, ciphertext, handle, relayer and KMS appear only in the notes' "How it really works" lines, the Technical details drawer, the README and docs.
+- Waits and errors say what is happening and what to do: "Waiting for confirmation", "The network is busy. Wait a moment, then try again."
 
 ### 5.15 Responsive targets
 

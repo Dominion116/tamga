@@ -61,7 +61,7 @@ export function LocationPanel({ marker, progress, block, onTravel, onEnter, onCl
             {WARD_NAMES[location.ward]}
             {elsewhere && <> · {numeral ? `Chapter ${numeral}` : 'Prologue'}</>}
           </p>
-          <p className={styles.blurb}>{locked ? `Through the frost: ${chapter.title}.` : location.blurb}</p>
+          <p className={styles.blurb}>{locked ? `You will visit this place in “${chapter.title}”.` : location.blurb}</p>
 
           {!locked && objectives.length > 0 && (
             <ul className={styles.objectives} aria-label="Objectives here">
@@ -78,7 +78,7 @@ export function LocationPanel({ marker, progress, block, onTravel, onEnter, onCl
           )}
           {!locked && location.sealedGame && (
             <p className={styles.game}>
-              <Glyph name="tamgaSmall" /> Sealed game: {GAME_NAMES[location.sealedGame]}
+              <Glyph name="tamgaSmall" /> Game: {GAME_NAMES[location.sealedGame]}
             </p>
           )}
           {!locked && location.collectibles.length > 0 && (

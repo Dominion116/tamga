@@ -24,26 +24,26 @@ export class SealError extends Error {
 }
 
 const WORDS: Record<string, string> = {
-  RELAYER_REQUEST_FAILED: 'The Well is busy. Try again.',
-  ENCRYPTION_FAILED: 'The wax would not take the seal. Try again.',
-  ENCRYPT_OFFLOAD_UNAVAILABLE: 'The wax would not take the seal. Try again.',
-  DECRYPTION_FAILED: 'Your lamp could not read the seal. Try again.',
+  RELAYER_REQUEST_FAILED: 'The server is busy. Try again.',
+  ENCRYPTION_FAILED: 'Your move could not be sealed. Try again.',
+  ENCRYPT_OFFLOAD_UNAVAILABLE: 'Your move could not be sealed. Try again.',
+  DECRYPTION_FAILED: 'That could not be opened. Try again.',
   NOT_ENTITLED: 'This seal is not addressed to you.',
-  NO_CIPHERTEXT: 'There is nothing under this seal yet.',
-  SIGNING_REJECTED: 'You lifted your seal away. Nothing was sent.',
-  SIGNING_FAILED: 'Your seal slipped. Try again.',
-  KEYPAIR_EXPIRED: 'Your lamp needs relighting. Try again.',
-  INVALID_KEYPAIR: 'Your lamp needs relighting. Try again.',
-  TRANSPORT_KEY_PAIR_CHANGED: 'Your lamp needs relighting. Try again.',
-  RPC_RATE_LIMITED: 'The roads are crowded. Wait a moment, then try again.',
-  TRANSACTION_REVERTED: 'Ledger refused the seal.',
-  TRANSACTION_OUTCOME_UNKNOWN: 'The wax is cooling longer than it should. Look again in a moment.',
-  WALLET_NOT_CONNECTED: 'No seal is in your hand. Choose how you play first.',
-  SIGNER_NOT_CONFIGURED: 'No seal is in your hand. Choose how you play first.',
-  CHAIN_MISMATCH: 'Your seal is set for another road. Switch to Sepolia.',
-  CONFIGURATION: 'The Well is not set up on this build.',
-  no_wallet: 'No seal is in your hand. Choose how you play first.',
-  insufficient_funds: 'Your purse is empty — top up?',
+  NO_CIPHERTEXT: 'There is nothing to show yet.',
+  SIGNING_REJECTED: 'You cancelled. Nothing was sent.',
+  SIGNING_FAILED: 'Your move could not be signed. Try again.',
+  KEYPAIR_EXPIRED: 'Your private view has expired. Try again.',
+  INVALID_KEYPAIR: 'Your private view has expired. Try again.',
+  TRANSPORT_KEY_PAIR_CHANGED: 'Your private view has expired. Try again.',
+  RPC_RATE_LIMITED: 'The network is busy. Wait a moment, then try again.',
+  TRANSACTION_REVERTED: 'That move was not accepted.',
+  TRANSACTION_OUTCOME_UNKNOWN: 'This is taking longer than usual. Check again in a moment.',
+  WALLET_NOT_CONNECTED: 'You are not signed in. Choose “Play as guest” or sign in first.',
+  SIGNER_NOT_CONFIGURED: 'You are not signed in. Choose “Play as guest” or sign in first.',
+  CHAIN_MISMATCH: 'Your wallet is on the wrong network. Switch to Sepolia.',
+  CONFIGURATION: 'This is not set up in this version of the game.',
+  no_wallet: 'You are not signed in. Choose “Play as guest” or sign in first.',
+  insufficient_funds: 'You have no test funds left. Top up in Settings → Account.',
 };
 
 const looksPoor = (error: unknown): boolean =>
@@ -53,5 +53,5 @@ export function toSealError(error: unknown): SealError {
   if (error instanceof SealError) return error;
   if (looksPoor(error)) return new SealError(WORDS.insufficient_funds as string, 'insufficient_funds', error);
   const code = typeof (error as { code?: unknown })?.code === 'string' ? (error as { code: string }).code : 'unknown';
-  return new SealError(WORDS[code] ?? 'Something went wrong at the Well. Try again.', code, error);
+  return new SealError(WORDS[code] ?? 'Something went wrong. Try again.', code, error);
 }

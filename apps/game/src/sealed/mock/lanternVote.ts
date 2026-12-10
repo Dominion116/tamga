@@ -45,7 +45,7 @@ export const lanternVoteRules: MockRules<'lanternVote', VoteSecret> = {
         if (s.phase !== 'ballot') throw new Error('Wren has voted');
         await table.stage('sealing');
         await table.stage('sending');
-        const tx = table.tx('Wren casts a sealed ballot', 'castBallot(vote, inputProof)', 1);
+        const tx = table.tx('Wren votes in secret', 'castBallot(vote, inputProof)', 1);
         await table.stage('confirming');
         secret.ballots[0] = action.yes;
         table.set({ cast: [0], phase: 'casting' });
@@ -54,7 +54,7 @@ export const lanternVoteRules: MockRules<'lanternVote', VoteSecret> = {
       case 'villager': {
         if (s.phase !== 'casting' || s.cast.includes(action.seat)) throw new Error('Not their turn');
         await table.stage('sending');
-        const tx = table.tx(`${s.seats[action.seat]?.name ?? 'A villager'} casts a sealed ballot`, 'npcBallot(seat)', 1);
+        const tx = table.tx(`${s.seats[action.seat]?.name ?? 'A villager'} votes in secret`, 'npcBallot(seat)', 1);
         await table.stage('confirming');
         secret.ballots[action.seat] = table.draw(16) < secret.trust;
         const cast = [...s.cast, action.seat];
@@ -64,14 +64,14 @@ export const lanternVoteRules: MockRules<'lanternVote', VoteSecret> = {
       case 'count': {
         if (s.phase !== 'counting') throw new Error('Not every ballot is in');
         await table.stage('sending');
-        const tx = table.tx('The ballots are added under seal', 'tally()', 1);
+        const tx = table.tx('The sealed votes are added up', 'tally()', 1);
         await table.stage('confirming');
         await table.stage('unsealing');
         const yes = secret.ballots.filter(Boolean).length;
         const finalize = table.tx(`The count: ${yes} of ${s.seats.length}`, 'finalize(revealId, cleartexts, proof)');
         const result = yes >= s.needed ? 'passed' : 'failed';
         table.set({ yes, phase: 'done', result });
-        return { tx, reveal: { label: 'The Lantern Vote: how many said yes?', value: `${yes} OF ${s.seats.length}`, tx: finalize } };
+        return { tx, reveal: { label: 'How many people voted yes?', value: `${yes} OF ${s.seats.length}`, tx: finalize } };
       }
     }
   },
@@ -87,6 +87,6 @@ export const lanternVoteRules: MockRules<'lanternVote', VoteSecret> = {
     if (s.phase !== 'done' || s.yes === null) throw new Error('The count is not in');
     await table.stage('unsealing');
     const tx = table.tx('The count is proven', 'checkSignatures(revealId, proof)');
-    return { label: 'The Lantern Vote', value: `${s.yes} of ${s.seats.length} said yes · the petition ${s.result}`, tx };
+    return { label: 'The Lantern Vote', value: `${s.yes} of ${s.seats.length} people voted yes, so the petition ${s.result}`, tx };
   },
 };

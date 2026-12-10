@@ -5,7 +5,7 @@ import { useStore } from '../../state/store';
 import styles from './kit.module.css';
 
 interface LampReadingProps {
-  /** What is read ("the wick", "your purse"). */
+  /** The button's words ("Look at his card", "Count your coins"). */
   what: string;
   /** Lamp oil it costs, if the rules say so. */
   cost?: number;
@@ -40,15 +40,15 @@ export function LampReading({ what, cost = 0, disabled = false, read, moment }: 
   return (
     <div className={styles.lamp}>
       <PixelButton variant="glass" size="sm" disabled={disabled || busy || short} onClick={() => void onRead()}>
-        <Glyph name="lamp" /> Read {what} by your own lamp{cost > 0 ? ` · ${cost} oil` : ''}
+        <Glyph name="lamp" /> {what} (only you see it){cost > 0 ? ` · ${cost} lamp oil` : ''}
       </PixelButton>
-      {busy && <span className={styles.lampGlow}>Your lamp warms…</span>}
+      {busy && <span className={styles.lampGlow}>Looking…</span>}
       {!busy && current && (
         <span className={styles.lampGlow} role="status">
           {current}
         </span>
       )}
-      {!busy && !current && short && <span className={styles.note}>Not enough oil. Rest, or wait for the lamp.</span>}
+      {!busy && !current && short && <span className={styles.note}>Not enough lamp oil. It refills slowly by itself.</span>}
     </div>
   );
 }

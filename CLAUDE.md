@@ -46,6 +46,8 @@ Phase 12 (chain integration) added:
 - README: architecture, what's encrypted and why, how to verify a reveal, setup.
 - Still to do, all the user's: the Sepolia deploy and scripted rounds, `WAX_ADDRESS` and the faucet key on Render, the Vercel env vars, the playthrough on Sepolia, the team names (PRD Q6), the video, the X post and the submission.
 
+Plain-language rewrite (2026-12-10, by the user's decision): all story and interface text is in simple, natural English. PRD §5.14 holds the rules and the word list ("the Glass Law", "the Governor", "coins", "lives", "reveal", "practice mode"); older terms in the notes above (Decree, Glazier, Nerve, stand-in) survive only as code names and comments. `sealed/rules.ts` + `kit/RulesCard.tsx` show each game's rules before it starts; `state/guide.ts` (`nextStep`) works out the next step for the HUD and map; `overlays/HowToPlay.tsx` opens from the main menu. Three optional objectives that nothing could complete were removed.
+
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
 - Commit only when the user asks.

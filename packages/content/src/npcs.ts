@@ -2,16 +2,16 @@ import type { NpcId } from './types';
 
 /** What a character says once their scenes are done, or before the story reaches them. */
 export const NPC_IDLE: Record<NpcId, string> = {
-  wren: 'Deliver it on the Longest Night. Not before.',
+  wren: 'I have to deliver this letter on Midwinter’s Eve.',
   ledger: 'Noted.',
-  tamsin: 'Mind the Ring. It remembers everything it has sealed, and tells no one.',
-  orrin: 'Everything should be seen. Then nothing can hide.',
-  silas: 'Early, as ever. One sees so much more that way.',
-  ossery: 'Bring the market back, little courier. Then we’ll talk.',
-  marrow: 'Mind the ice on the gangplank.',
-  grell: 'Declare it, or don’t bring it.',
-  hesper: 'The granary keeps no secrets. That is rather the trouble.',
-  pell: 'Rules are rules. Somebody has to read them.',
-  tuck: 'Noodles, hot! Only customer this week was the snow.',
-  nell: 'Chestnuts! Two for a chip, three if you smile.',
+  tamsin: 'Look after the ring, Wren. It can keep any secret.',
+  orrin: 'If everyone can see everything, nobody can be cheated. That’s what I believed.',
+  silas: 'I’m always early. You learn so much more that way.',
+  ossery: 'Help the market, and I’ll help you. That’s our deal.',
+  marrow: 'Careful on the ramp. It’s icy.',
+  grell: 'Nothing leaves these docks until I’ve checked it.',
+  hesper: 'We’ll get through the winter, as long as we look after each other.',
+  pell: 'Rules are rules. But it doesn’t hurt to read them carefully.',
+  tuck: 'Hot noodles! The best in the city. Also the only ones open.',
+  nell: 'Hot chestnuts! Two for a coin, three if you smile.',
 };

@@ -58,14 +58,14 @@ export const longWickRules: MockRules<'longWick', WickSecret> = {
 
     const name = s.seats[action.seat]?.name ?? 'Someone';
     await table.stage('sending');
-    const spark = table.tx(`${name} buys a spark`, 'spark()', 2);
+    const spark = table.tx(`${name} takes a turn`, 'spark()', 2);
     await table.stage('confirming');
     const burn = 1 + table.draw(64);
     secret.remaining -= burn;
     secret.burns.push({ seat: action.seat, burn });
     const burst = secret.remaining <= 0;
     await table.stage('unsealing');
-    const finalize = table.tx(burst ? 'The wick bursts' : 'Still burning', 'finalize(revealId, cleartexts, proof)');
+    const finalize = table.tx(burst ? 'The wick burns out' : 'Still burning', 'finalize(revealId, cleartexts, proof)');
     table.set({
       sparks: s.sparks + 1,
       pot: s.pot + 1,
@@ -74,7 +74,7 @@ export const longWickRules: MockRules<'longWick', WickSecret> = {
       winner: burst ? action.seat : null,
       turn: burst ? s.turn : next,
     });
-    return { tx: spark, reveal: { label: `${name}’s spark`, value: burst ? 'BURST' : 'Still burning', tx: finalize } };
+    return { tx: spark, reveal: { label: `${name}’s turn`, value: burst ? 'BURNED OUT' : 'Still burning', tx: finalize } };
   },
 
   async readOwn(table, secret) {
@@ -87,8 +87,8 @@ export const longWickRules: MockRules<'longWick', WickSecret> = {
     await table.stage('sending');
     await table.stage('confirming');
     await table.stage('unsealing');
-    const tx = table.tx('The burn log is unsealed', 'revealLog(revealId, cleartexts, proof)');
+    const tx = table.tx('Every turn is revealed', 'revealLog(revealId, cleartexts, proof)');
     table.set({ log: [...secret.burns] });
-    return { label: 'The wick', value: `${secret.wick} long, burned out in ${secret.burns.length} sparks`, tx };
+    return { label: 'The wick', value: `The wick was ${secret.wick} long and burned out in ${secret.burns.length} turns`, tx };
   },
 };

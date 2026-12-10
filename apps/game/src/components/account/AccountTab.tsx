@@ -8,11 +8,11 @@ import { ConsentDialog } from './ConsentDialog';
 import styles from './AccountTab.module.css';
 
 const SYNC_WORDS = {
-  online: 'Your saves sync to the post office.',
-  connecting: 'Reaching the post office…',
-  offline: 'Saves stay on this device.',
+  online: 'Your progress is saved online.',
+  connecting: 'Connecting…',
+  offline: 'Your progress is saved on this device only.',
   signedOut: 'Signed out on this device.',
-  failed: 'The post office cannot be reached.',
+  failed: 'The server can’t be reached.',
 } as const;
 
 /** Settings → Account (PRD §11.2): who is playing, the purse, and the guest's way to an account. */
@@ -33,7 +33,7 @@ export function AccountTab() {
     setAskExport(false);
     const found = await exportGuestKey();
     if (found) setKey(found);
-    else toast.show({ tone: 'warning', title: 'No key in this browser', body: 'This browser has no guest seal-key to export.' });
+    else toast.show({ tone: 'warning', title: 'No key in this browser', body: 'There is no guest key in this browser.' });
   };
 
   const copy = async () => {
@@ -64,7 +64,7 @@ export function AccountTab() {
   return (
     <div className={styles.tab}>
       <p className={styles.line}>
-        {guest ? 'Playing as a guest' : 'Signed in'}: <strong>{account.displayName ?? 'Courier'}</strong>
+        {guest ? 'Playing as a guest' : 'Signed in'}: <strong>{account.displayName ?? 'Player'}</strong>
         {account.address && (
           <>
             {' · '}
@@ -78,20 +78,20 @@ export function AccountTab() {
 
       <div className={styles.row}>
         <span className={styles.purse}>
-          Purse: {purse.wei === null ? '—' : `${formatPurse(BigInt(purse.wei))} Sepolia ETH`}
+          Test funds: {purse.wei === null ? '—' : `${formatPurse(BigInt(purse.wei))} Sepolia ETH`}
         </span>
         <PixelButton variant="candle" size="sm" disabled={!online || purse.toppingUp} onClick={() => void topUp()}>
-          {purse.toppingUp ? 'Sending…' : 'Top up your purse'}
+          {purse.toppingUp ? 'Sending…' : 'Get free test funds'}
         </PixelButton>
       </div>
-      <p className={styles.note}>Test coin for the sealed tables&rsquo; fees. It has no value, and comes once a day.</p>
+      <p className={styles.note}>Test funds pay the network fees for the games. They are free, have no real value, and can be requested once a day.</p>
 
       {guest ? (
         <>
-          <p className={styles.warning}>Guest progress lives on this device. Upgrade to keep it if this browser is cleared.</p>
+          <p className={styles.warning}>Guest progress is kept in this browser. Create an account so you don’t lose it.</p>
           <div className={styles.buttons}>
             <PixelButton variant="candle" size="sm" onClick={() => withConsent('upgrade')}>
-              Upgrade to an account
+              Create an account
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => setAskExport(true)}>
               Export key
@@ -135,12 +135,12 @@ export function AccountTab() {
       <ConfirmDialog
         open={askExport}
         tone="danger"
-        title="Show your seal-key?"
+        title="Show your private key?"
         confirmLabel="Show it"
         onCancel={() => setAskExport(false)}
         onConfirm={() => void reveal()}
       >
-        Anyone who sees this key can play as you and spend your purse. Show it only to copy it somewhere safe.
+        Anyone who has this key can play as you and use your test funds. Only show it to copy it somewhere safe.
       </ConfirmDialog>
     </div>
   );

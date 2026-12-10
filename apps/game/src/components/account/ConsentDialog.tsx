@@ -15,8 +15,8 @@ interface ConsentDialogProps {
 export function ConsentDialog({ open, action, onConfirm, onCancel }: ConsentDialogProps) {
   return (
     <ConfirmDialog open={open} title="Before you sign in" confirmLabel={action} cancelLabel="Not now" onConfirm={onConfirm} onCancel={onCancel}>
-      Tamga will sign game moves for you on Sepolia testnet. Your account gets a wallet that seals your moves without asking each time.
-      It holds only test coin, which has no value. Privy keeps your sign-in; the game keeps only an id.
+      Tamga will sign game moves for you on Sepolia testnet. Your account gets a wallet that confirms your moves, so you aren’t asked each time.
+      It holds only test funds, which have no real value. Privy keeps your sign-in; the game keeps only an id.
     </ConfirmDialog>
   );
 }

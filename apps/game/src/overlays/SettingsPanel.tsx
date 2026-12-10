@@ -88,11 +88,11 @@ function DisplayTab() {
       <PixelToggle label="Screen shake" checked={display.screenShake} onChange={(screenShake) => patchSettings('display', { screenShake })} />
       <PixelChoice label="Reduced motion" options={MOTION} value={motion} onChange={(mode) => patchSettings('motion', { mode })} />
       <PixelToggle
-        label="Under the hood"
+        label="Technical details"
         checked={underTheHood}
         onChange={(on) => patchSettings('advanced', { underTheHood: on })}
       />
-      <p className={styles.note}>Shows small transaction links and contract names on the sealed tables.</p>
+      <p className={styles.note}>Shows blockchain transactions and contract names during the games.</p>
     </div>
   );
 }
@@ -103,7 +103,7 @@ function TextTab() {
     <div className={styles.fields}>
       <PixelChoice label="Text size" options={TEXT_SIZES} value={text.size} onChange={(size) => patchSettings('text', { size })} />
       <PixelChoice label="Text speed" options={TEXT_SPEEDS} value={text.speed} onChange={(speed) => patchSettings('text', { speed })} />
-      <p className={styles.sample}>“Carry this to the Square, and let no one read it but the bell.”</p>
+      <p className={styles.sample}>“Take this letter to Orrin Vale, the Governor, on Midwinter’s Eve.”</p>
     </div>
   );
 }

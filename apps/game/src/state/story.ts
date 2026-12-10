@@ -102,7 +102,7 @@ export function applyEffects(progress: Progress, effects: readonly Effect[] = []
         out.progress = rules.giveItem(out.progress, effect.item, effect.qty);
         if (out.progress !== before) {
           const qty = effect.qty ?? 1;
-          out.notices.push({ title: 'Into the satchel', body: `${itemFor(effect.item)?.name ?? 'Something'}${qty > 1 ? ` ×${qty}` : ''} (I)` });
+          out.notices.push({ title: 'Added to your bag', body: `${itemFor(effect.item)?.name ?? 'Something'}${qty > 1 ? ` ×${qty}` : ''} (I)` });
         }
         break;
       case 'take':
@@ -114,19 +114,19 @@ export function applyEffects(progress: Progress, effects: readonly Effect[] = []
       case 'objective':
         out.progress = rules.completeObjective(out.progress, effect.objective);
         if (out.progress !== before) {
-          out.notices.push({ title: 'Objective complete', body: objectiveFor(effect.objective)?.title ?? '' });
+          out.notices.push({ title: 'Goal complete', body: objectiveFor(effect.objective)?.title ?? '' });
         }
         break;
       case 'codex':
         out.progress = rules.notePage(out.progress, effect.page);
-        if (out.progress !== before) out.notices.push({ title: 'Noted', body: 'Ledger added a page to the Codex (C).' });
+        if (out.progress !== before) out.notices.push({ title: 'New note', body: 'Ledger explains it in his notes (C).' });
         break;
       case 'camera':
         out.cues.push(effect);
         break;
       case 'wax':
         out.progress = rules.addWax(out.progress, effect.amount);
-        out.notices.push({ title: 'Into the purse', body: `${effect.amount} sealed Wax` });
+        out.notices.push({ title: 'Coins received', body: `+${effect.amount} coins` });
         break;
       default:
         out.world.push(effect);

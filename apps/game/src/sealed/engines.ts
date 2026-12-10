@@ -58,9 +58,9 @@ async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words
   if (forceStandIn) return { mode: 'standIn', words: null };
   if (!contractsDeployed) return { mode: 'standIn', words: null };
   const signer = getSigner();
-  if (!signer) return { mode: 'standIn', words: 'Nobody holds a seal yet, so this table is played on the stand-in. Choose how you play to play on Sepolia.' };
+  if (!signer) return { mode: 'standIn', words: 'You are playing in practice mode. To play on the live network, choose “Play as guest” or sign in.' };
   const { chainReachable } = await import('./chain');
-  if (!(await chainReachable())) return { mode: 'offline', words: 'The roads to the Square are closed, so this table is played on the stand-in. Nothing here is on Sepolia.' };
+  if (!(await chainReachable())) return { mode: 'offline', words: 'The network can’t be reached, so you are playing in practice mode.' };
   const need = await purseNeed(game);
   const short = (wei: bigint | null) => wei === null || wei < need;
   let wei = await balanceOf(signer.address).catch(() => null);
@@ -68,7 +68,7 @@ async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words
     // A fresh guest (the Judge's Path), or a purse run low: the faucet's drip may still be on the
     // road. Ask once, quietly, and wait for it rather than falling back at once. (The faucet gives
     // once a day, so a refused ask just ends the wait sooner.)
-    reportTrouble({ words: 'A courier brings coin for the road…', detail: 'waiting for the faucet' });
+    reportTrouble({ words: 'Getting free test funds for you. This can take a minute…', detail: 'waiting for the faucet' });
     let refused = false;
     void topUp({ quiet: true }).then(
       (sent) => (refused = !sent),
@@ -80,10 +80,10 @@ async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words
     }
   }
   if (wei === 0n || wei === null) {
-    return { mode: 'offline', words: 'Your purse is empty, so this table is played on the stand-in. Top up to play on Sepolia.' };
+    return { mode: 'offline', words: 'You have no test funds, so you are playing in practice mode. Top up in Settings → Account to play on the live network.' };
   }
   if (wei < need) {
-    return { mode: 'offline', words: 'Your purse is too light for a whole table of this game, so it is played on the stand-in. Top up to play it on Sepolia.' };
+    return { mode: 'offline', words: 'You don’t have enough test funds for this game, so you are playing in practice mode. Top up in Settings → Account.' };
   }
   return null;
 }

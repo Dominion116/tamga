@@ -26,19 +26,19 @@ const READ_COST = 30;
 const NPC_DELAY = 900;
 
 const BAND_WORDS: Record<WickBand, string> = {
-  long: 'Long. Plenty of wick left.',
-  low: 'Burning low.',
-  embers: 'Embers. The next spark could be the last.',
+  long: 'Long. More than half is left.',
+  low: 'Low. Less than half is left.',
+  embers: 'Almost gone. Any turn could be the last.',
 };
 
 /** Under glass, the way it was: the wick in plain sight, and the Bureau's runner sniping the end. */
 const GLASS_STEPS = [
-  { left: 100, text: 'Under glass the wick is in plain sight. Anyone can measure it: 100 lengths.' },
-  { left: 69, text: 'Nell buys a spark. It burns 31. Everyone can see 69 left.' },
-  { left: 42, text: 'Tuck buys a spark. It burns 27. 42 left.' },
-  { left: 12, text: 'A stall-keeper buys a spark. It burns 30. 12 left. Nobody else moves.' },
-  { left: 12, text: 'A Bureau queue-runner steps up. He has been watching the glass all night.' },
-  { left: 0, text: 'His spark burns the last 12. The Bureau takes the pot, as it has 412 times.' },
+  { left: 100, text: 'Everyone can see the wick. It is 100 long.' },
+  { left: 69, text: 'Nell pays a coin and burns 31. Everyone can see that 69 is left.' },
+  { left: 42, text: 'Tuck pays a coin and burns 27. Now 42 is left.' },
+  { left: 12, text: 'A neighbour pays a coin and burns 30. Only 12 is left.' },
+  { left: 12, text: 'Now a Bureau player steps in. He was waiting for this moment.' },
+  { left: 0, text: 'He pays one coin, burns the last 12 and takes the whole pot. That isn’t fair.' },
 ] as const;
 
 /**
@@ -62,8 +62,8 @@ function GlassRound({ onSeal }: { onSeal: () => void }) {
 
   return (
     <div className={styles.board}>
-      <p className={styles.kicker}>Round one: under glass</p>
-      <div className={styles.glassWick} role="img" aria-label={`The wick: ${now.left} of 100 left, in plain sight`}>
+      <p className={styles.kicker}>Round 1: a wick everyone can see (just watch)</p>
+      <div className={styles.glassWick} role="img" aria-label={`The wick: ${now.left} of 100 left, visible to everyone`}>
         <span className={styles.glassFill} style={{ width: `${now.left}%` }} />
       </div>
       <ol className={styles.glassLog} aria-live="polite">
@@ -74,11 +74,11 @@ function GlassRound({ onSeal }: { onSeal: () => void }) {
       <div className={styles.actions}>
         {last ? (
           <PixelButton variant="candle" size="sm" autoFocus onClick={onSeal}>
-            Round two: seal a wick from the Moon Well
+            Round 2: play with a hidden wick
           </PixelButton>
         ) : (
           <PixelButton variant="glass" size="sm" onClick={() => setStep(GLASS_STEPS.length - 1)}>
-            Skip ahead
+            Skip
           </PixelButton>
         )}
       </div>
@@ -123,8 +123,8 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
     try {
       if (seat === 0) changeWax(-SPARK_COST);
       const result = await engine.act(ref, { type: 'spark', seat });
-      if (result.reveal?.value === 'BURST') setBurst(result.reveal);
-      else if (result.reveal) setFlash(`${result.reveal.label}: still burning…`);
+      if (result.reveal?.value === 'BURNED OUT') setBurst(result.reveal);
+      else if (result.reveal) setFlash(`${result.reveal.label}: the wick is still burning.`);
     } catch (error) {
       // Shown on the table's frame; the spark can be tried again.
       if (seat === 0) changeWax(SPARK_COST);
@@ -136,7 +136,7 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
 
   const hold = async () => {
     if (!ref) return;
-    setFlash('Wren holds. Her chip stays in her pocket.');
+    setFlash('You skipped this turn.');
     await engine.act(ref, { type: 'hold', seat: 0 }).catch((error: unknown) => console.warn(error));
   };
 
@@ -169,17 +169,17 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
   const winner = table.winner === null ? null : table.seats[table.winner];
   const yourTurn = table.burning && table.turn === 0 && table.stage === 'ready' && !busy;
   const turnText = !table.burning
-    ? 'The wick has burst.'
+    ? 'The wick has burned out.'
     : table.turn === 0
-      ? 'Your turn: buy a spark, or hold.'
-      : `${table.seats[table.turn]?.name ?? 'Someone'} is choosing…`;
+      ? 'Your turn: pay to burn some wick, or skip.'
+      : `${table.seats[table.turn]?.name ?? 'Someone'} is taking a turn…`;
 
   const finish = () => {
     const txs = [burst?.tx, log?.tx].filter((t) => t !== undefined);
     onFinish(true, {
       game: 'longWick',
       table: table.id,
-      outcome: `${winner?.name ?? 'Someone'}’s spark burst the wick after ${table.sparks} sparks`,
+      outcome: `${winner?.name ?? 'Someone'}burned the last piece of the wick, on turn ${table.sparks}`,
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -189,13 +189,13 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
     <div className={styles.board}>
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
-        <span className={styles.stat}>Pot · {table.pot} Wax</span>
-        <span className={styles.stat}>Purse · {wax} Wax</span>
+        <span className={styles.stat}>Pot: {table.pot} {table.pot === 1 ? 'coin' : 'coins'}</span>
+        <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>
 
       {log ? (
         <div className={styles.scroll}>
-          <p className={styles.kicker}>The burn log, unsealed</p>
+          <p className={styles.kicker}>{table.winner === 0 ? 'You won!' : `${winner?.name ?? 'Someone'} won this time.`}</p>
           <ol className={styles.logList}>
             {(table.log ?? []).map((entry, i) => (
               <li key={i}>
@@ -204,14 +204,14 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
             ))}
           </ol>
           <p className={styles.text}>
-            {log.value}. {winner?.name}’s spark burst it{table.winner === 0 ? `: the pot of ${table.pot} Wax is yours.` : `, and takes the pot of ${table.pot} Wax.`}
+            {log.value}. {table.winner === 0 ? `You burned the last piece, so the ${table.pot} coins are yours.` : `${winner?.name ?? 'Someone'} burned the last piece and takes the ${table.pot} coins.`}
           </p>
           <PixelButton variant="candle" size="sm" autoFocus onClick={finish}>
-            Leave the table
+            Continue the story
           </PixelButton>
         </div>
       ) : burst ? (
-        <UnsealCeremony reveal={burst} doneLabel="Unseal the burn log" onDone={() => void afterBurst()} />
+        <UnsealCeremony reveal={burst} doneLabel="Show every turn" onDone={() => void afterBurst()} />
       ) : (
         <>
           <div className={styles.lantern}>
@@ -219,7 +219,7 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
               <TamgaToken size="lg" state="sealed" label="The wick" />
             </div>
             <div className={styles.lanternText}>
-              <p className={styles.text}>The great lantern burns a sealed wick. Nobody knows how long it is.</p>
+              <p className={styles.text}>The wick is hidden. Nobody knows how long it is.</p>
               <MoonWellDraw block={table.drawBlock} />
               {flash && (
                 <p className={styles.flash} role="status">
@@ -230,13 +230,13 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
           </div>
           <div className={styles.actions}>
             <PixelButton variant="candle" size="sm" disabled={!yourTurn || wax < SPARK_COST} onClick={() => void spark(0)}>
-              Buy a spark · {SPARK_COST} Wax
+              Burn some wick · {SPARK_COST} coin
             </PixelButton>
             <PixelButton variant="glass" size="sm" disabled={!yourTurn} onClick={() => void hold()}>
-              Hold
+              Skip turn
             </PixelButton>
             <LampReading
-              what="the wick"
+              what="Get a hint"
               cost={READ_COST}
               disabled={!table.burning || table.stage !== 'ready' || busy}
               moment={table.sparks}
@@ -246,7 +246,7 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
                 return BAND_WORDS[band];
               }}
             />
-            {yourTurn && wax < SPARK_COST && <span className={styles.note}>Your purse is empty: hold, and watch.</span>}
+            {yourTurn && wax < SPARK_COST && <span className={styles.note}>You have no coins left. You can still skip and watch.</span>}
           </div>
         </>
       )}

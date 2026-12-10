@@ -50,7 +50,7 @@ function answer(zone: Zone): void {
     }
     case 'rest':
       rest();
-      toast.show({ tone: 'success', title: 'Wren rests', body: 'Nerve and lamp oil restored.', duration: TOAST_MS });
+      toast.show({ tone: 'success', title: 'Wren rests', body: 'Lives and lamp oil are full again.', duration: TOAST_MS });
       break;
   }
 }

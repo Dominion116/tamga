@@ -39,7 +39,7 @@ function drawCall(table: MockTable<TidegateState>, piecesThrough: number): { cal
   return { call, twitch };
 }
 
-const CALL_WORDS: Record<GateCall, string> = { wave: 'WAVES YOU ON', toll: 'ASKS A TOLL', inspect: 'INSPECTS' };
+const CALL_WORDS: Record<GateCall, string> = { wave: 'LETS YOU PASS', toll: 'ASKS FOR A FEE', inspect: 'CHECKS YOUR CRATE' };
 
 /** Settles the current gate and opens the next, or ends the run. */
 function settle(table: MockTable<TidegateState>, secret: GateSecret, outcome: GateOutcome): void {
@@ -103,7 +103,7 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
         if (s.phase !== 'pack') throw new Error('Not packing now');
         await table.stage('sealing');
         await table.stage('sending');
-        const tx = table.tx(`${gate}: crate sealed, declared ${action.count} ${action.goods}`, 'packCrate(goods, count, piece, inputProof)', 3);
+        const tx = table.tx(`${gate}: crate sealed, labelled ${action.count} ${action.goods}`, 'packCrate(goods, count, piece, inputProof)', 3);
         await table.stage('confirming');
         secret.crates[s.gate] = { goods: action.goods, count: action.count, piece: action.piece };
         table.set({ declarations: [...s.declarations, { goods: action.goods, count: action.count }], phase: 'inspector' });
@@ -112,10 +112,10 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
       case 'inspector': {
         if (s.phase !== 'inspector') throw new Error('Not the inspector’s turn');
         await table.stage('sending');
-        const tx = table.tx(`${gate}: the inspector makes his call`, 'inspectorMove()', 1);
+        const tx = table.tx(`${gate}: the inspector decides`, 'inspectorMove()', 1);
         await table.stage('confirming');
         await table.stage('unsealing');
-        const finalize = table.tx(`${gate}: the call is unsealed`, 'finalize(revealId, cleartexts, proof)');
+        const finalize = table.tx(`${gate}: the decision is revealed`, 'finalize(revealId, cleartexts, proof)');
         const call = secret.call;
         table.set({ call, phase: call === 'toll' ? 'toll' : call === 'inspect' ? 'inspect' : s.phase });
         if (call === 'wave') settle(table, secret, 'waved');
@@ -124,7 +124,7 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
       case 'pay': {
         if (s.phase !== 'toll') throw new Error('No toll asked');
         await table.stage('sending');
-        const tx = table.tx(`${gate}: toll paid`, 'payToll()');
+        const tx = table.tx(`${gate}: fee paid`, 'payToll()');
         await table.stage('confirming');
         settle(table, secret, 'tolled');
         return { tx };
@@ -136,13 +136,13 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
       case 'ask': {
         if (s.phase !== 'inspect') throw new Error('No inspection now');
         await table.stage('sending');
-        const tx = table.tx(`${gate}: the crate is asked`, 'inspect()', 1);
+        const tx = table.tx(`${gate}: the crate is checked`, 'inspect()', 1);
         await table.stage('confirming');
         await table.stage('unsealing');
         const honest = !secret.crates[s.gate]?.piece;
         const finalize = table.tx(`${gate}: ${honest ? 'honest' : 'lied'}`, 'finalize(revealId, cleartexts, proof)');
         settle(table, secret, honest ? 'honest' : 'lied');
-        return { tx, reveal: { label: `${gate}: does the crate match its slate?`, value: honest ? 'HONEST' : 'LIED', tx: finalize } };
+        return { tx, reveal: { label: `${gate}: is the label true?`, value: honest ? 'YES, IT IS TRUE' : 'NO, IT IS FALSE', tx: finalize } };
       }
     }
   },
@@ -158,10 +158,10 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
     await table.stage('sending');
     await table.stage('confirming');
     await table.stage('unsealing');
-    const tx = table.tx('The gates are settled', 'settle(revealId, cleartexts, proof)');
+    const tx = table.tx('The gates are settled and checked', 'settle(revealId, cleartexts, proof)');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} pieces through · fines ${s.fines} · compensation ${s.compensation}`,
+      value: `${s.piecesThrough} of ${s.piecesNeeded} machine parts got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx,
     };
   },

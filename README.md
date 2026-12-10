@@ -16,33 +16,36 @@
 
 </div>
 
-In the winter city of Vitrea, a grieving ruler has made everything glass: purses, crates, dice,
-ballots, gift boxes. Nobody can bluff, surprise anyone or keep anything private. Wren, a
-seventeen-year-old courier, inherits the Tamga Ring, whose mark turns wax into a cipher seal.
-Anything under it can be played with, added up and compared without being opened, and when it is
-broken in public, anyone can check the result is genuine.
+Tamga is a story game about privacy. In Vitrea, a city made of glass, the law says that nobody may
+keep anything private. You are Wren, a 17-year-old courier. Tamsin, the inventor who raised you, is
+arrested for making a wax seal that hides a value from everyone and still proves it is honest. You
+carry her letter across the city to the Governor, and change his mind on the way.
 
-The city is a public blockchain, and the tamga is fully homomorphic encryption. Each of the five
-chapters brings back one kind of game that glass destroyed, and each of those games runs on
+Along the way you play seven short games. In each one, something stays hidden from everyone, and
+that is what makes it fair.
+
+The city stands for a public blockchain, where everyone can see everything, and the seal (the tamga)
+stands for fully homomorphic encryption. Each game is built to run on
 **Zama's FHEVM on Sepolia**: its hidden state is encrypted onchain, its chance is drawn onchain, and
 its reveals are verified onchain. *Nothing peeked, everything proven.*
 
 > [!TIP]
 > **Judging?** Open the [Judge's Path](https://tamgagame.vercel.app/?judge=1) (`?judge=1`, or the button on the main menu).
-> It creates a guest wallet, asks the faucet for Sepolia ETH and seats you at Chapter I's sealed
-> game within a minute. No browser extension, no sign-up, and no wallet popup on every move.
+> It creates a guest wallet, asks the faucet for Sepolia ETH and opens the first game
+> within a minute, rules included. No browser extension, no sign-up, and no wallet popup on every move.
 
 ## Overview
 
 - **A whole story.** A prologue and five chapters, playable from New Game to the Midwinter ending in
-  45–75 minutes, with dialogue, a satchel, a codex, a world map and saves.
+  45–75 minutes, with dialogue, items, notes, a world map and saves. The screen always shows your
+  goal and your next step, and every game explains its rules before it starts.
 - **Seven sealed games, six contracts.** Each chapter's game is a contract on Sepolia that keeps its
   secrets as ciphertexts, computes on them under seal and grants each value only to whoever the
   rules say may read it.
-- **Encryption that feels physical.** The story never says "FHE": values are sealed with wax, read by
-  your own lamp, drawn from a Moon Well and unsealed in a public ceremony that ends with a
-  VERIFIED stamp and a transaction link. An "under the hood" drawer on each table shows the real
-  calls for anyone who wants them.
+- **Encryption without jargon.** The story never says "FHE". It talks about sealing something, looking
+  at it privately and revealing the result, which ends with a VERIFIED stamp and a transaction link.
+  "Technical details" under each game shows the real contract calls, and Ledger's notes explain how
+  each idea really works.
 - **Onchain opponents.** Story mode plays against NPCs whose secrets and choices are drawn inside
   the contracts, so not even the developers can peek. The Tidegate also lets a friend take the
   inspector's seat from an invite link.
@@ -51,19 +54,19 @@ its reveals are verified onchain. *Nothing peeked, everything proven.*
 
 ## The sealed games
 
-| Chapter | Game | What stays sealed | Why the game breaks under glass |
+| Chapter | Game and goal | What stays hidden | Why it has to be hidden |
 |---|---|---|---|
-| I · The Lamplit Market | **The Long Wick** | the wick's length, each spark's burn | if the length showed, nobody would ever be the one to burst it |
-| II · Brinehook Docks | **The Tidegate** | the piece in each crate, the inspector's draw | a bluff that can be read isn't a bluff |
-| III · The Millreach | **Granary Nights** | every household's take, the stock | the point is that nobody can see who took more |
-| III · The Millreach | **The Lantern Vote** | every ballot | only the count is public, so nobody can be punished for a vote |
-| IV · The Glass Spire | **Lanternfall** | Wren's place and every step | the wardens hunt her; a visible position ends the game |
-| IV · The Glass Spire | **The Appraisal** | both cards, each readable only by the opponent | you must play the card you cannot see |
-| V · The Longest Night | **The Gift Ring** | the ring, the gifts, the guesses | each giver learns only their own receiver until morning |
-| all | **Wax** (ERC-7984) | every balance | your purse is yours alone |
+| I · The Lamplit Market | **The Long Wick**: burn the last piece of a wick to win the pot | the wick's length, how much each turn burns | if people could see it, they would wait for the last turn and steal the pot |
+| II · Brinehook Docks | **The Tidegates**: get two machine parts past a customs inspector | what is in each crate, the inspector's plan | you can't bluff if the inspector can see inside |
+| III · The Millreach | **Granary Nights**: make a village's food last five nights | what each family takes, how much is left | when people see food running out, they panic and take too much |
+| III · The Millreach | **The Lantern Vote**: pass a petition in a secret vote | every vote | only the total is public, so nobody can be punished for a vote |
+| IV · The Glass Spire | **Lanternfall**: cross three guarded floors without being caught | where Wren is, every move | guards are looking for her, so a visible position ends the game |
+| IV · The Glass Spire | **The Appraisal**: beat Silas with a card you can't see | both cards; each player sees only the other's | the whole game is not knowing your own card |
+| V · The Longest Night | **The Gift Ring**: a secret gift exchange, then guess your giver | who gives to whom, the gifts, the guesses | a surprise only works if nobody knows |
+| all | **Wax** (ERC-7984) | every balance | how much money you have is your business |
 
-Each game unseals only what its rules say must be shown: a burst or not after each spark, a crate
-only when inspected, the count of a vote, warm or cold for each lit lantern. The last seal in
+Each game reveals only what its rules need: whether the wick burned out after each turn, whether a
+checked label is true, the total of a vote, warm or cold for each guard's lantern. The last seal in
 Chapter V is never granted to the player: opening it is a real decryption request that the network
 refuses (*"This seal is not addressed to you"*). Full details are in [docs/contracts.md](docs/contracts.md).
 
@@ -71,8 +74,8 @@ refuses (*"This seal is not addressed to you"*). Full details are in [docs/contr
 
 | Criterion | Where to look |
 |---|---|
-| **Gameplay and UX** | A story people want to finish, encryption told through seals, lamps and wells, a one-click guest start, and the Judge's Path. Every table also plays offline on a labelled stand-in, so the story never waits on the chain. |
-| **Confidentiality design** | [The table above](#the-sealed-games): every game states what is sealed and why it breaks under glass. Access is granted per value with FHEVM's ACL ([docs/contracts.md](docs/contracts.md)). |
+| **Gameplay and UX** | A story people want to finish, plain-language rules before every game, a next step always on screen, a one-click guest start, and the Judge's Path. Every game can also be played offline in a labelled practice mode, so the story never waits on the chain. |
+| **Confidentiality design** | [The table above](#the-sealed-games): every game states what is sealed and why it has to be. Access is granted per value with FHEVM's ACL ([docs/contracts.md](docs/contracts.md)). |
 | **Fairness** | Every random draw is `FHE.randEuint8/16` inside a transaction (the Moon Well), including NPC choices. Every reveal is a `finalize` call checked with `FHE.checkSignatures`, linked from the VERIFIED stamp. |
 | **Functionality** | A full round of every game plays on Sepolia from the browser. `npm run rounds:sepolia` plays one scripted round of each and records every transaction in [docs/tx-hashes.md](docs/tx-hashes.md). |
 | **Demo quality** | A 3-minute video told through the story, pitched in person. |
@@ -109,7 +112,7 @@ Every sealed action links its own transaction too, so a whole round can be follo
 git clone https://github.com/Dominion116/tamga.git
 cd tamga
 npm install
-npm run dev -w @tamga/game     # the game, on the stand-in until contracts are deployed
+npm run dev -w @tamga/game     # the game, in practice mode until contracts are deployed
 npm test                       # content checks (schemas and cross-references)
 npm run build                  # typecheck and production build (what Vercel runs)
 ```
@@ -118,9 +121,9 @@ Open `/#dev` in a development build for the design-system page, and press the ba
 for the dev menu.
 
 > [!NOTE]
-> Without any settings the game plays offline as a guest, and every sealed table runs on the
-> **stand-in** (`MockEngine`), the same rules in the browser. The frame under each board says
-> whether a table is on Sepolia or on the stand-in, and why.
+> Without any settings the game plays offline as a guest, and every game runs in
+> **practice mode** (`MockEngine`), the same rules in the browser. A line under each board says
+> whether the game is live on Sepolia or in practice mode, and why.
 
 ### Test the contracts
 
@@ -166,7 +169,7 @@ The faucet gives each player 0.05 Sepolia ETH a day, sized from the measured gas
  │ React screens and overlays · Phaser city (src/phaser)               │
  │ sealed boards (src/sealed/boards) ── one SealedGameEngine interface │
  │      ├─ ChainEngine (src/sealed/chain): viem + the Zama SDK         │
- │      └─ MockEngine  (src/sealed/mock): the stand-in, same rules     │
+ │      └─ MockEngine  (src/sealed/mock): practice, same rules     │
  │ wallet (src/wallet): guest key in IndexedDB, or Privy               │
  └──────────┬───────────────────────────────┬──────────────────────────┘
             │ HTTPS (token)                 │ transactions, reads,
@@ -178,8 +181,8 @@ The faucet gives each player 0.05 Sepolia ETH a day, sized from the measured gas
 ```
 
 - **One interface, two engines.** Every board talks to `SealedGameEngine` (`open`, `act`, `readOwn`,
-  `reveal`, `subscribe`), and [`engines.ts`](apps/game/src/sealed/engines.ts) picks Sepolia or the
-  stand-in per table.
+  `reveal`, `subscribe`), and [`engines.ts`](apps/game/src/sealed/engines.ts) picks Sepolia or
+  practice mode per table.
 - **A sealed action** encrypts its input in the browser, sends it with its proof and waits for the
   receipt. **A reveal** reads the handles the contract made public, fetches their cleartexts and the
   KMS proof from the relayer, and sends `finalize`. Anyone may finalize, so a table never waits on its host.

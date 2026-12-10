@@ -53,7 +53,7 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
       case 'form': {
         if (s.phase !== 'forming') throw new Error('The ring is formed');
         const batch = s.batches + 1;
-        const { tx } = await table.send(`The Well turns: batch ${batch} of ${s.batchesNeeded}`, 'form', [id], batch === 1 ? 2 * n : 0);
+        const { tx } = await table.send(`The Moon Well matches names: batch ${batch} of ${s.batchesNeeded}`, 'form', [id], batch === 1 ? 2 * n : 0);
         table.set({ batches: batch, phase: batch === s.batchesNeeded ? 'gifts' : 'forming' });
         return { tx };
       }
@@ -61,13 +61,13 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
         if (s.phase !== 'gifts' || s.gifted.includes(0)) throw new Error('Not giving now');
         const amount = Math.max(1, Math.min(MAX_GIFT, Math.round(action.amount)));
         const sealed = await table.seal([{ type: 'euint8', value: BigInt(amount) }]);
-        const { tx } = await table.send('Wren seals a gift of Wax', 'gift', [id, sealed.handles[0], sealed.inputProof], 1);
+        const { tx } = await table.send('Wren seals a gift', 'gift', [id, sealed.handles[0], sealed.inputProof], 1);
         table.set({ gifted: [0] });
         return { tx };
       }
       case 'others': {
         if (s.phase !== 'gifts' || !s.gifted.includes(0)) throw new Error('Wren gives first');
-        const { tx } = await table.send('The other seats seal their gifts', 'npcGifts', [id], n - 1);
+        const { tx } = await table.send('The others seal their gifts', 'npcGifts', [id], n - 1);
         table.set({ gifted: s.seats.map((_, i) => i), phase: 'night' });
         return { tx };
       }
@@ -81,15 +81,15 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
         if (s.phase !== 'guess' || action.seat === 0 || action.seat >= n) throw new Error('Not a guess');
         const sealed = await table.seal([{ type: 'euint8', value: BigInt(action.seat) }]);
         const { tx } = await table.send('Wren seals her guess', 'guess', [id, sealed.handles[0], sealed.inputProof], 1);
-        await table.send('The other seats seal their guesses', 'npcGuesses', [id], n - 1);
+        await table.send('The others seal their guesses', 'npcGuesses', [id], n - 1);
         table.set({ guessed: s.seats.map((_, i) => i), phase: 'unsealing' });
         return { tx };
       }
       case 'unsealLink': {
         if (s.phase !== 'unsealing' || s.links.length >= n) throw new Error('No link to unseal');
         if (!local.proof) {
-          await table.send('The ring and the guesses are asked for', 'unsealRing', [id]);
-          const opened = await table.mustFinalize('The ring and the guesses are unsealed');
+          await table.send('Asking for the matches and the guesses', 'unsealRing', [id]);
+          const opened = await table.mustFinalize('The matches and the guesses are proven');
           local.order = opened.values.slice(0, n).map(Number);
           local.guesses = opened.values.slice(n, 2 * n).map(Number);
           local.proof = opened.tx;
@@ -98,7 +98,7 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
         const receiver = local.order[(s.links.length + 1) % n]!;
         const label = `${s.seats[giver]?.name ?? '?'} gives to ${s.seats[receiver]?.name ?? '?'}`;
         table.set({ links: [...s.links, { giver, receiver }] });
-        return { tx: null, reveal: { label: 'Around the tree, one link', value: label.toUpperCase(), tx: local.proof } };
+        return { tx: null, reveal: { label: 'Who gave to whom', value: label.toUpperCase(), tx: local.proof } };
       }
       case 'score': {
         if (s.phase !== 'unsealing' || s.links.length < n) throw new Error('The ring is not unsealed');
@@ -127,7 +127,7 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
     const right = local.guesses[0] === giverOf(local.order, 0);
     return {
       label: 'The Gift Ring',
-      value: `${s.links.length} links unsealed · Wren scored ${s.scores[0] ?? 0}${right ? ' · she named her giver' : ''}`,
+      value: `${s.links.length} presents revealed. You scored ${s.scores[0] ?? 0}${right ? ', and your guess was right' : ''}`,
       tx: local.proof,
     };
   },

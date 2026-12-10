@@ -14,6 +14,7 @@ import { NightCounter } from '../components/map/NightCounter';
 import { PixelButton } from '../components/ui';
 import { goTo, travelTo } from '../state/actions';
 import { markerFor, nightsToMidwinter, travelBlock, visibleMarkers } from '../state/map';
+import { nextStep } from '../state/guide';
 import { newProgress } from '../state/progress';
 import { useStore } from '../state/store';
 import styles from './WorldMap.module.css';
@@ -100,6 +101,7 @@ export function WorldMap() {
 
   const here = locationFor(progress.currentLocation);
   const chapter = chapterFor(progress.currentChapter);
+  const next = nextStep(progress);
   const numeral = chapterNumeral(chapter);
   const lit = progress.currentChapter === 'ch5';
   const completed = progress.completedChapters.filter((c) => c !== 'prologue').length;
@@ -350,6 +352,7 @@ export function WorldMap() {
         </PixelButton>
         <h1 className={styles.title}>
           {numeral ? `Chapter ${numeral}` : 'Prologue'} · {chapter.title}
+          {next && <span className={styles.next}>Next: {next.text}</span>}
         </h1>
         <NightCounter nights={nightsToMidwinter(progress)} />
       </header>

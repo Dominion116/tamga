@@ -27,7 +27,7 @@ function silasPolicy(table: MockTable<AppraisalState>, cards: Cards): SilasMove 
   return 'hold';
 }
 
-const SILAS_WORDS: Record<SilasMove, string> = { offer: 'OFFERS A TRADE', hold: 'HOLDS', blind: 'SWAPS BLIND' };
+const SILAS_WORDS: Record<SilasMove, string> = { offer: 'OFFERS A TRADE', hold: 'KEEPS HIS CARD', blind: 'DRAWS A NEW CARD' };
 
 export const appraisalRules: MockRules<'appraisal', Cards> = {
   game: 'appraisal',
@@ -60,7 +60,7 @@ export const appraisalRules: MockRules<'appraisal', Cards> = {
       case 'silas': {
         if (s.phase !== 'silas') throw new Error('Not Silas’s turn');
         await table.stage('sending');
-        const tx = table.tx(`${round}: Silas’s sealed policy runs`, 'silasMove()', 1);
+        const tx = table.tx(`${round}: Silas chooses his move`, 'silasMove()', 1);
         await table.stage('confirming');
         await table.stage('unsealing');
         const move = silasPolicy(table, cards);
@@ -74,7 +74,7 @@ export const appraisalRules: MockRules<'appraisal', Cards> = {
         await table.stage('sealing');
         await table.stage('sending');
         const move: AppraisalMove = action.move;
-        const tx = table.tx(`${round}: Wren ${move === 'trade' ? 'offers a trade' : move === 'blind' ? 'swaps blind' : 'refuses'}`, `${move}()`, move === 'refuse' ? 0 : 2);
+        const tx = table.tx(`${round}: Wren ${move === 'trade' ? 'asks to trade' : move === 'blind' ? 'draws a new card' : 'keeps her card'}`, `${move}()`, move === 'refuse' ? 0 : 2);
         await table.stage('confirming');
         let swapped = false;
         if (move === 'trade' && s.silas[s.round] === 'offer') {
@@ -97,10 +97,10 @@ export const appraisalRules: MockRules<'appraisal', Cards> = {
         await table.stage('sending');
         await table.stage('confirming');
         await table.stage('unsealing');
-        const finalize = table.tx(`Both cards unsealed: Wren ${cards.wren}, Silas ${cards.silas}`, 'finalize(revealId, cleartexts, proof)');
+        const finalize = table.tx(`Both cards are revealed: Wren ${cards.wren}, Silas ${cards.silas}`, 'finalize(revealId, cleartexts, proof)');
         const result = cards.wren > cards.silas ? 'won' : cards.wren < cards.silas ? 'lost' : 'tied';
         table.set({ cards: { ...cards }, phase: 'done', result });
-        return { tx: finalize, reveal: { label: 'Both cards, together', value: `WREN ${cards.wren} · SILAS ${cards.silas}`, tx: finalize } };
+        return { tx: finalize, reveal: { label: 'Both cards', value: `WREN ${cards.wren} · SILAS ${cards.silas}`, tx: finalize } };
       }
     }
   },
@@ -116,7 +116,7 @@ export const appraisalRules: MockRules<'appraisal', Cards> = {
     const s = table.state;
     if (!s.cards) throw new Error('The cards are sealed');
     await table.stage('unsealing');
-    const tx = table.tx('Neither player was ever granted their own card', 'checkSignatures(revealId, proof)');
-    return { label: 'The Appraisal', value: `Wren ${s.cards.wren} against Silas ${s.cards.silas}`, tx };
+    const tx = table.tx('Neither player could see their own card', 'checkSignatures(revealId, proof)');
+    return { label: 'The Appraisal', value: `You had ${s.cards.wren}, and Silas had ${s.cards.silas}`, tx };
   },
 };

@@ -198,8 +198,8 @@ export function notePage(progress: Progress, id: CodexId): Progress {
 
 /** The achievements there are. Never Peeked is hidden until earned (PRD §5.11, Board 5). */
 export const ACHIEVEMENTS = {
-  'never-peeked': { title: 'Never Peeked', body: 'You carried the last seal to the door without once trying to open it.', hidden: true },
-  'curtains-up': { title: 'Curtains Up', body: 'Midwinter came back to Vitrea.', hidden: false },
+  'never-peeked': { title: 'Never Peeked', body: 'You delivered the letter without ever trying to open the last seal.', hidden: true },
+  'curtains-up': { title: 'Curtains Up', body: 'You brought Midwinter back to Vitrea.', hidden: false },
 } as const;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 const isAchievement = (v: unknown): v is AchievementId => typeof v === 'string' && v in ACHIEVEMENTS;
