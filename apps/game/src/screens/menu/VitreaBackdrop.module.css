@@ -25,7 +25,7 @@
 
 .moon {
   position: absolute;
-  top: calc(18 * var(--px));
+  top: calc(34 * var(--px));
   left: calc(232 * var(--px));
   width: calc(14 * var(--px));
   height: calc(14 * var(--px));

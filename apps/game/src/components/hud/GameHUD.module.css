@@ -134,10 +134,11 @@
   outline-offset: var(--px);
 }
 
+/* Bottom left, clear of the shortcuts on the right. */
 .prompt {
   position: absolute;
-  bottom: var(--s-6);
-  left: 50%;
+  bottom: var(--s-4);
+  left: var(--s-4);
   display: flex;
   align-items: center;
   gap: var(--s-2);
@@ -146,7 +147,6 @@
   background: var(--ink-950);
   color: var(--candle-100);
   white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 .promptName {
@@ -161,7 +161,7 @@
   gap: var(--s-2);
 }
 
-/* On touch, the thumbs own the bottom corners: shortcuts sit under the vitals, the prompt rises. */
+/* On touch, the thumbs own the bottom corners: shortcuts sit under the vitals, and the prompt goes between the thumbs. */
 .hud[data-device='touch'] .shortcuts {
   top: calc(30 * var(--px));
   right: auto;
@@ -170,5 +170,7 @@
 }
 
 .hud[data-device='touch'] .prompt {
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(14 * var(--px));
 }

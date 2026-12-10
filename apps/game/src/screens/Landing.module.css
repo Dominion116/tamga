@@ -182,17 +182,15 @@
 .tagline {
   max-width: 34ch;
   line-height: 1.35;
-  /* A sky-coloured edge, so stars and snow never touch the letters. */
-  text-shadow:
-    var(--px) 0 0 var(--glass-900),
-    calc(-1 * var(--px)) 0 0 var(--glass-900),
-    0 var(--px) 0 var(--glass-900),
-    0 calc(-1 * var(--px)) 0 var(--glass-900),
-    var(--px) var(--px) 0 var(--glass-900),
-    calc(-1 * var(--px)) var(--px) 0 var(--glass-900),
-    var(--px) calc(-1 * var(--px)) 0 var(--glass-900),
-    calc(-1 * var(--px)) calc(-1 * var(--px)) 0 var(--glass-900);
   text-wrap: balance;
+}
+
+/* Sky behind each line, so no star or snowflake sits among the letters. */
+.tagline > span {
+  padding: var(--s-1) var(--s-4);
+  background: var(--glass-900);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .page .start {

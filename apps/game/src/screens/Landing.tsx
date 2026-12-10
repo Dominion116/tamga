@@ -66,7 +66,9 @@ export function Landing() {
             <Glyph name="tamga" scale={2} className={styles.mark} />
             TAMGA
           </h1>
-          <p className={styles.tagline}>In a city of glass, privacy is against the law. Deliver one sealed letter and change that.</p>
+          <p className={styles.tagline}>
+            <span>In a city of glass, privacy is against the law. Deliver one sealed letter and change that.</span>
+          </p>
           <PixelButton className={styles.start} onClick={start}>
             Start the game
           </PixelButton>

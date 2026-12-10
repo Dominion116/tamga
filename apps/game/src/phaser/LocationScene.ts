@@ -4,9 +4,9 @@ import {
   backdropArt,
   benchArt,
   bubbleArt,
-  CANDLE,
   collectibleArt,
   GLASS,
+  INK,
   lanternArt,
   npcArt,
   tableArt,
@@ -189,7 +189,8 @@ export class LocationScene extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.startFollow(this.wren, true, 0.2, 0.2);
     camera.setRoundPixels(true);
-    camera.setBackgroundColor(PLACE_ART[d.location]?.interior ? CANDLE[800] : GLASS[950]);
+    // Above the painted backdrop: the dark of the ceiling indoors, the night sky outside.
+    camera.setBackgroundColor(PLACE_ART[d.location]?.interior ? INK[800] : GLASS[950]);
     this.fitView();
     this.scale.on('resize', this.fitView, this);
 
