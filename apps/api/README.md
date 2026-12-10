@@ -44,7 +44,7 @@ nonces, one user per address, last writer wins, unique codes, expiry), instead o
    id and the app secret.
 4. Render → New → Blueprint → this repo. Set `MONGODB_URI`, `SEPOLIA_RPC_URL`,
    `FAUCET_PRIVATE_KEY`, `PRIVY_APP_ID` and `PRIVY_APP_SECRET`; `JWT_SECRET` is generated.
-5. Cloudflare Pages (the game): set `VITE_API_URL` to the Render URL and `VITE_PRIVY_APP_ID` to the app id,
+5. Cloudflare Pages (the game): set `VITE_API_URL` to `/api` (`functions/api` forwards it to Render) and `VITE_PRIVY_APP_ID` to the app id,
    then redeploy (see `apps/game/.env.example`).
 6. Check `https://<service>.onrender.com/health`. The free plan sleeps after 15 idle minutes, so
    the first request after a pause takes up to a minute.
