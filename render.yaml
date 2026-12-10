@@ -1,5 +1,5 @@
 # Render blueprint for the Tamga API (PRD Phase 9). New → Blueprint, pick this repo, and fill in
-# the variables marked sync: false. The game stays on Vercel; only changes under apps/api redeploy.
+# the variables marked sync: false. The game is on Cloudflare Pages; only changes under apps/api redeploy.
 services:
   - type: web
     name: tamga-api
@@ -17,7 +17,7 @@ services:
         - apps/api/**
     envVars:
       - key: NODE_VERSION
-        value: 22.12.0
+        value: 24.22.1
       - key: NODE_ENV
         value: production
       - key: MONGODB_URI
@@ -27,9 +27,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://tamgagame.vercel.app
+        value: https://tamgagame.pages.dev,https://tamgagame.vercel.app
       - key: GAME_URL
-        value: https://tamgagame.vercel.app
+        value: https://tamgagame.pages.dev
       - key: SEPOLIA_RPC_URL
         sync: false
       - key: FAUCET_PRIVATE_KEY

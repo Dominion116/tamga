@@ -25,7 +25,7 @@ const schema = z.object({
   /** Comma-separated origins allowed by CORS. */
   CORS_ORIGINS: z
     .string()
-    .default('https://tamgagame.vercel.app')
+    .default('https://tamgagame.pages.dev,https://tamgagame.vercel.app')
     .transform((v) =>
       v
         .split(',')
@@ -33,7 +33,7 @@ const schema = z.object({
         .filter(Boolean),
     ),
   /** Where invite links point. */
-  GAME_URL: z.url().default('https://tamgagame.vercel.app'),
+  GAME_URL: z.url().default('https://tamgagame.pages.dev'),
   SEPOLIA_RPC_URL: z.url().optional(),
   /** Without it the faucet is off: /faucet/drip answers 503 and /health says so. */
   FAUCET_PRIVATE_KEY: z
@@ -57,9 +57,10 @@ const schema = z.object({
 
 export type Config = z.output<typeof schema>;
 
-/** Reads and checks the environment; throws one readable error listing every problem. */
+/** Reads and checks the environment; throws one readable error listing every problem. A blank
+ *  variable counts as unset: .env.example and Render's form both leave optional ones empty. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = schema.safeParse(env);
+  const parsed = schema.safeParse(Object.fromEntries(Object.entries(env).filter(([, v]) => v?.trim())));
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  ${i.path.join('.') || '(env)'}: ${i.message}`);
     throw new Error(`Invalid environment:\n${lines.join('\n')}`);

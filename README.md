@@ -5,7 +5,7 @@
 
 *A pixel-art story game in a city of glass, where every secret is sealed with Zama FHEVM on Sepolia.*
 
-[![Play](https://img.shields.io/badge/Play-tamgagame.vercel.app-c8873a?style=flat-square)](https://tamgagame.vercel.app/?judge=1)
+[![Play](https://img.shields.io/badge/Play-tamgagame.pages.dev-c8873a?style=flat-square)](https://tamgagame.pages.dev/?judge=1)
 [![Sepolia](https://img.shields.io/badge/Network-Sepolia-6b7fd7?style=flat-square&logo=ethereum)](https://sepolia.etherscan.io)
 [![Zama FHEVM](https://img.shields.io/badge/Zama-FHEVM%200.11-ffd208?style=flat-square)](https://docs.zama.org/protocol)
 [![Node version](https://img.shields.io/badge/Node.js-%3E%3D20.19-3c873a?style=flat-square&logo=node.js)](https://nodejs.org)
@@ -30,7 +30,7 @@ stands for fully homomorphic encryption. Each game is built to run on
 its reveals are verified onchain. *Nothing peeked, everything proven.*
 
 > [!TIP]
-> **Judging?** Open the [Judge's Path](https://tamgagame.vercel.app/?judge=1) (`?judge=1`, or the button on the main menu).
+> **Judging?** Open the [Judge's Path](https://tamgagame.pages.dev/?judge=1) (`?judge=1`, or the button on the main menu).
 > It creates a guest wallet, asks the faucet for Sepolia ETH and opens the first game
 > within a minute, rules included. No browser extension, no sign-up, and no wallet popup on every move.
 
@@ -149,8 +149,8 @@ npm run coverage
 2. **The API on Render** ([apps/api](apps/api/README.md), [`render.yaml`](render.yaml)). Set the variables in
    [`apps/api/.env.example`](apps/api/.env.example): `MONGODB_URI`, `JWT_SECRET`, `FAUCET_PRIVATE_KEY`,
    `WAX_ADDRESS`, and `PRIVY_APP_ID` / `PRIVY_APP_SECRET` for accounts.
-3. **The game on Vercel.** The project's Root Directory is `apps/game` (settings in
-   [`apps/game/vercel.json`](apps/game/vercel.json)). Set `VITE_API_URL` and `VITE_PRIVY_APP_ID`
+3. **The game on Cloudflare Pages.** Root directory empty, build command `npm run build`, output directory
+   `apps/game/dist`, and `NODE_VERSION` = `24.22.1`. Set `VITE_API_URL` and `VITE_PRIVY_APP_ID`
    ([`apps/game/.env.example`](apps/game/.env.example)).
 
 > [!IMPORTANT]

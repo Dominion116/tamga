@@ -370,5 +370,9 @@ describe('the edges', () => {
     const { loadConfig } = await import('../src/config.js');
     expect(() => loadConfig({ MONGODB_URI: 'postgres://x', JWT_SECRET: 'short' })).toThrow(/MONGODB_URI[\s\S]*JWT_SECRET/);
     expect(() => loadConfig({ MONGODB_URI: 'mongodb://x', JWT_SECRET: 'x'.repeat(32), FAUCET_PRIVATE_KEY: `0x${'1'.repeat(64)}` })).toThrow(/SEPOLIA_RPC_URL/);
+    // Blank optional variables count as unset.
+    const blank = loadConfig({ MONGODB_URI: 'mongodb://x', JWT_SECRET: 'x'.repeat(32), FAUCET_PRIVATE_KEY: '', WAX_ADDRESS: '', PRIVY_APP_ID: '', PRIVY_APP_SECRET: '' });
+    expect(blank.FAUCET_PRIVATE_KEY).toBeUndefined();
+    expect(blank.WAX_ADDRESS).toBeUndefined();
   });
 });
