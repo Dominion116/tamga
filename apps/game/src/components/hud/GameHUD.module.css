@@ -144,7 +144,8 @@
   gap: var(--s-2);
   margin: 0;
   padding: var(--s-2) var(--s-3);
-  background: var(--ink-950);
+  /* Not quite solid: without a graphics card, Chrome cuts a hole in the canvas behind a solid box, in the wrong place. */
+  background: rgb(7 6 10 / 0.92);
   color: var(--candle-100);
   white-space: nowrap;
 }
