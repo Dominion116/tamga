@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e1a2b" />
+    <meta name="robots" content="noindex" />
+    <title>Page not found · Tamga</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap" />
+    <style>
+      /* A page of its own, so it works whatever went wrong: the game's colours, inline. */
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 24px;
+        padding: 24px;
+        background: #0a1320;
+        color: #eaf5fa;
+        font-family: 'Pixelify Sans', ui-monospace, monospace;
+        font-size: 18px;
+        line-height: 1.5;
+        text-align: center;
+      }
+      svg { width: 78px; height: 78px; color: #f2b950; filter: drop-shadow(4px 4px 0 #4a1712); }
+      h1 {
+        margin: 0;
+        color: #f2b950;
+        font-size: clamp(32px, 6vw, 48px);
+        font-weight: 600;
+        line-height: 1.1;
+        text-shadow: 3px 3px 0 #4a1712;
+      }
+      p { max-width: 36ch; margin: 0; color: #cfe4ef; }
+      nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 24px; }
+      a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        color: #f2b950;
+        font-family: 'Silkscreen', ui-monospace, monospace;
+        font-size: 15px;
+        text-transform: uppercase;
+        text-underline-offset: 3px;
+      }
+      a.play {
+        padding: 0 24px;
+        border: 2px solid #07060a;
+        background: #f2b950;
+        color: #0b0a10;
+        text-decoration: none;
+        box-shadow: inset 2px 2px 0 #fcefc4, inset -2px -2px 0 #d0662a, 4px 4px 0 #07060a;
+      }
+      a:focus-visible { outline: 4px dashed #f2b950; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 13 13" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+      <path d="M4 0h5v1H4zM2 1h2v1H2zM9 1h2v1H9zM1 2h1v2H1zM4 2h1v3H4zM8 2h1v3H8zM11 2h1v2h-1zM0 4h1v5H0zM12 4h1v5h-1zM5 5h1v1H5zM7 5h1v1H7zM6 6h1v4H6zM1 9h1v2H1zM11 9h1v2h-1zM5 10h3v1H5zM2 11h2v1H2zM9 11h2v1H9zM4 12h5v1H4z" />
+    </svg>
+    <h1>This page doesn’t exist</h1>
+    <p>Nothing is hidden here. The address may be mistyped, or the page may have moved.</p>
+    <nav aria-label="Tamga">
+      <a class="play" href="/">Go to the game</a>
+      <a href="/docs">Read the docs</a>
+    </nav>
+  </body>
+</html>

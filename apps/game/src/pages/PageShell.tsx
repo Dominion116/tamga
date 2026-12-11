@@ -10,14 +10,41 @@ const LINKS = [
   { href: '/terms', label: 'Terms' },
 ] as const;
 
-/** The header links, the footer and the scrolling page that Tamga's documents share. */
-export function PageShell({ title, current, children }: { title: string; current: string; children: ReactNode }) {
+const SITE = 'https://tamgagame.pages.dev';
+
+/** Sets a <head> tag's attribute for as long as the page is open, then puts the old value back. */
+function useHeadTag(selector: string, attribute: string, value: string) {
   useEffect(() => {
+    const tag = document.head.querySelector(selector);
+    if (!tag) return;
+    const before = tag.getAttribute(attribute);
+    tag.setAttribute(attribute, value);
+    return () => {
+      if (before !== null) tag.setAttribute(attribute, before);
+    };
+  }, [selector, attribute, value]);
+}
+
+interface PageShellProps {
+  title: string;
+  /** The page's own description, for search results. */
+  description: string;
+  /** Its address, such as "/docs". */
+  current: string;
+  children: ReactNode;
+}
+
+/** The header links, the footer and the scrolling page that Tamga's documents share. */
+export function PageShell({ title, description, current, children }: PageShellProps) {
+  useEffect(() => {
+    const before = document.title;
     document.title = `${title} · Tamga`;
     return () => {
-      document.title = 'Tamga';
+      document.title = before;
     };
   }, [title]);
+  useHeadTag('meta[name="description"]', 'content', description);
+  useHeadTag('link[rel="canonical"]', 'href', SITE + current);
 
   return (
     <div className={styles.page} data-page data-scroll-top>

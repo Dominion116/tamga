@@ -1,0 +1,5 @@
+# Cloudflare Pages: the three documents are pages of the app (src/pages).
+# Anything else that is not a file gets 404.html, with a real 404 status.
+/docs     /index.html  200
+/privacy  /index.html  200
+/terms    /index.html  200
