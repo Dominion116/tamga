@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import type { OverlayProps } from '../app/OverlayStack';
+import { followLink } from '../app/route';
 import { Modal, PixelButton } from '../components/ui';
 import styles from './JudgeIntro.module.css';
 
@@ -28,6 +29,13 @@ export function HowToPlay({ onClose }: OverlayProps) {
         <p>
           <strong>What you do.</strong> Walk around, talk to people and play seven short games. In each one, something stays hidden from
           everyone, and that is what makes it fair. The rules are shown before each game.
+        </p>
+        <p>
+          <strong>Built on Zama.</strong> The hidden values are encrypted on the Sepolia test network with Zama’s FHEVM. The contracts work on
+          them without ever seeing them, and every reveal is checked on the blockchain.{' '}
+          <a href="/docs#zama" onClick={followLink}>
+            How Tamga uses Zama
+          </a>
         </p>
         <p>
           <strong>Where to go.</strong> Your goal and your next step are always in the top right corner. Open the map to travel.

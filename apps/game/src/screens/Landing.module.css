@@ -195,6 +195,20 @@
   box-decoration-break: clone;
 }
 
+.builtOn {
+  max-width: 40ch;
+  color: var(--glass-200);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  animation: appear 600ms steps(4, end) 1.3s backwards;
+}
+
+.builtOn a,
+.footer p a {
+  color: var(--candle-300);
+  text-underline-offset: 3px;
+}
+
 .page .start {
   min-height: max(44px, calc(18 * var(--px)));
   padding-inline: var(--s-12);
@@ -545,6 +559,7 @@
 :root[data-motion='reduced'] .logo,
 :root[data-motion='reduced'] .mark,
 :root[data-motion='reduced'] .tagline,
+:root[data-motion='reduced'] .builtOn,
 :root[data-motion='reduced'] .intro > .start,
 :root[data-motion='reduced'] .lives > svg,
 :root[data-motion='reduced'] .person,

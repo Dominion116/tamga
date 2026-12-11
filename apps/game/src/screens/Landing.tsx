@@ -73,6 +73,13 @@ export function Landing() {
           <PixelButton className={styles.start} onClick={start}>
             Start the game
           </PixelButton>
+          <p className={styles.builtOn}>
+            Every secret is encrypted with{' '}
+            <a href="/docs#zama" onClick={followLink}>
+              Zama’s FHEVM
+            </a>{' '}
+            on the Sepolia test network.
+          </p>
         </div>
 
         <div className={styles.cast}>
@@ -103,7 +110,8 @@ export function Landing() {
           </h2>
           <p className={styles.lead}>
             You are Wren, a young courier. Walk around the city, talk to people and play seven short games. In each one, something stays hidden
-            from everyone, and that is what makes it fair.
+            from everyone, and that is what makes it fair. The hidden values are kept encrypted on the blockchain with Zama’s FHEVM, so nobody
+            can peek, not even us.
           </p>
         </div>
 
@@ -129,7 +137,13 @@ export function Landing() {
       </section>
 
       <footer className={styles.footer}>
-        <p>A free story game on the Sepolia test network. Test funds only, never real money.</p>
+        <p>
+          A free story game built on{' '}
+          <a href="https://www.zama.org" target="_blank" rel="noreferrer">
+            Zama
+          </a>{' '}
+          FHEVM, on the Sepolia test network. Test funds only, never real money.
+        </p>
         <nav aria-label="About Tamga" className={styles.footerLinks}>
           <a href="/docs" onClick={followLink}>
             Docs

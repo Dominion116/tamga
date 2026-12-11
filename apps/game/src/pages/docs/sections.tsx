@@ -5,6 +5,7 @@ import { CONTRACT_NAMES, contractAddress } from '@tamga/shared';
 import { BINDINGS } from '../../app/controls';
 import { followLink } from '../../app/route';
 import { GAME_RULES, MORNING_RULES } from '../../sealed/rules';
+import { ZAMA_SECTION } from './zama';
 import styles from '../Pages.module.css';
 
 /*
@@ -144,7 +145,8 @@ export const SECTIONS: Section[] = [
         body: (
           <p>
             The city stands for a public blockchain, where everyone can see everything. The seal stands for fully homomorphic encryption (FHE),
-            which lets a computer work with numbers it cannot read. Each game runs on <strong>Zama’s FHEVM on Sepolia</strong>: its hidden
+            which lets a computer work with numbers it cannot read. Tamga is built on <Doc href="/docs#zama">Zama’s FHEVM</Doc>, which brings
+            FHE to Ethereum smart contracts. Each game runs on <strong>Zama’s FHEVM on Sepolia</strong>: its hidden
             values are encrypted on the blockchain, its chance is drawn there, and its results are checked there. The game’s motto says it:{' '}
             <em>Nothing peeked, everything proven.</em>
           </p>
@@ -377,6 +379,7 @@ export const SECTIONS: Section[] = [
       },
     ],
   },
+  ZAMA_SECTION,
   {
     id: 'sealing',
     title: 'How sealing works',

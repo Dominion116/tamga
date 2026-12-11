@@ -11,3 +11,9 @@
 .small {
   color: var(--candle-200);
 }
+
+/* Links on parchment: the dark candle, underlined. */
+.body a {
+  color: var(--candle-700);
+  text-underline-offset: 3px;
+}
