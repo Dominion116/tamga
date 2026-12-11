@@ -60,7 +60,11 @@ export default function DocsPage() {
   ));
 
   return (
-    <PageShell title="Docs" current="/docs">
+    <PageShell
+      title="Docs"
+      description="How to play Tamga, the rules of all seven games, how sealing works on Zama FHEVM, how to verify a reveal, and the contract addresses on Sepolia."
+      current="/docs"
+    >
       <div className={styles.docs}>
         <nav className={styles.sidebar} aria-label="Docs sections">
           {contents}

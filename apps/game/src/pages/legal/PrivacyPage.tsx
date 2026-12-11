@@ -6,6 +6,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
+      description="What Tamga keeps about you, where it goes and how to have it deleted. No advertising, no tracking, and test funds only."
       current="/privacy"
       lead={
         <p>

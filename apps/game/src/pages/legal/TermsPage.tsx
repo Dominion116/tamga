@@ -6,6 +6,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
+      description="The terms for playing Tamga: a free game on the Sepolia test network, with test funds that have no value, provided as it is."
       current="/terms"
       lead={
         <p>

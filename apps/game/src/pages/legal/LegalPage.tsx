@@ -25,9 +25,21 @@ export function PageLink({ href, children }: { href: string; children: ReactNode
 }
 
 /** One column of plain text for the privacy policy and the terms. */
-export function LegalPage({ title, current, lead, children }: { title: string; current: string; lead: ReactNode; children: ReactNode }) {
+export function LegalPage({
+  title,
+  description,
+  current,
+  lead,
+  children,
+}: {
+  title: string;
+  description: string;
+  current: string;
+  lead: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <PageShell title={title} current={current}>
+    <PageShell title={title} description={description} current={current}>
       <main id="content" tabIndex={-1} className={styles.legal}>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.updated}>Last updated {UPDATED}</p>
