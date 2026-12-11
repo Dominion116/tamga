@@ -1,0 +1,51 @@
+/* Along the bottom of the screen, over the landing page, the menus and the documents. */
+.notice {
+  position: fixed;
+  right: max(12px, var(--safe-right));
+  bottom: max(12px, var(--safe-bottom));
+  left: max(12px, var(--safe-left));
+  z-index: 150;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  border: 1px solid var(--glass-300);
+  background: var(--glass-900);
+  color: var(--glass-100);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-700),
+    4px 4px 0 0 var(--ink-950);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  animation: rise 360ms steps(3, end);
+}
+
+.text {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+.text strong {
+  color: var(--candle-200);
+}
+
+.text a {
+  color: var(--candle-300);
+  text-underline-offset: 3px;
+}
+
+/* The dialogue box's rise. */
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+:root[data-motion='reduced'] .notice {
+  animation: none;
+}
