@@ -72,16 +72,18 @@
 }
 
 .city {
+  --city-x: 50%;
+
   bottom: 0;
   height: calc(112 * var(--px));
-  background-position: 50% 0;
+  background-position: var(--city-x) 0;
   background-repeat: repeat-x;
   background-size: calc(640 * var(--px)) calc(112 * var(--px));
 }
 
 /* On narrow windows the Spire goes in the middle, between Tamsin and Wren. */
 .hero .city {
-  background-position-x: calc(50% - 52 * var(--px));
+  --city-x: calc(50% - 52 * var(--px));
 }
 
 .journey .city {
@@ -365,7 +367,7 @@
   }
 
   .hero .city {
-    background-position-x: 50%;
+    --city-x: 50%;
   }
 
   .intro {
@@ -391,7 +393,139 @@
   }
 }
 
+/*
+ * ── Motion ──────────────────────────────────────────────────────────────────
+ * Only the game's own animations, each borrowed from where it already plays: the wipe between
+ * screens (cover), the Modal's drop-in, the dialogue box's rise and bob, Chapter Complete's appear,
+ * the loading mark's pulse, the menu city's drift and Chapter Select's candle glow. CSS modules keep
+ * keyframe names to their own file, so they are repeated at the end of this one.
+ */
+
+/* Arriving: the top bar drops in, the title is wiped on, then the line, the button and the two of them. */
+.top {
+  animation: drop-in 360ms steps(3, end) backwards;
+}
+
+.logo {
+  animation: cover 480ms steps(7, end) 150ms backwards;
+}
+
+.mark {
+  animation: pulse 1s steps(2, jump-none) 700ms infinite alternate;
+}
+
+.tagline {
+  animation: appear 600ms steps(4, end) 600ms backwards;
+}
+
+.intro > .start {
+  animation: rise 360ms steps(3, end) 1s backwards;
+}
+
+/* The three lives flicker one after another, like the lamp on the loading screen. */
+.lives > svg {
+  animation: pulse 1s steps(2, jump-none) infinite alternate;
+}
+
+.lives > svg:nth-child(2) {
+  animation-delay: 330ms;
+}
+
+.lives > svg:nth-child(3) {
+  animation-delay: 660ms;
+}
+
+/* Tamsin and Wren step up, then their words are wiped on and bob like a line waiting to be read. */
+.person {
+  animation: rise 360ms steps(3, end) 1.2s backwards;
+}
+
+.person + .person {
+  animation-delay: 1.35s;
+}
+
+.page .bubble {
+  animation:
+    cover 480ms steps(7, end) 1.7s backwards,
+    bob 1.2s steps(2, end) 2.4s infinite;
+}
+
+.person + .person .bubble {
+  animation:
+    cover 480ms steps(7, end) 2.3s backwards,
+    bob 1.2s steps(2, end) 3s infinite;
+}
+
+/* The city drifts behind them, slowly, as it does behind the Main Menu. */
+.hero .city,
+.journey .city {
+  animation: drift 140s steps(320, end) infinite;
+}
+
+.journey .city {
+  animation-duration: 200s;
+}
+
+/* The chapters light one after another, like candles down a street. */
+.card {
+  animation: glow 1.6s steps(2, jump-none) infinite alternate;
+}
+
+.chapters > li:nth-child(2) .card {
+  animation-delay: 400ms;
+}
+
+.chapters > li:nth-child(3) .card {
+  animation-delay: 800ms;
+}
+
+.chapters > li:nth-child(4) .card {
+  animation-delay: 1.2s;
+}
+
+.chapters > li:nth-child(5) .card {
+  animation-delay: 1.6s;
+}
+
+/* Further down, each part arrives as it scrolls into view: wiped on, faded in, or risen. */
+@supports (animation-timeline: view()) {
+  .heading {
+    animation: cover steps(7, end) both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 90%;
+  }
+
+  .lead {
+    animation: appear steps(4, end) both;
+    animation-timeline: view();
+    animation-range: entry 20% entry 100%;
+  }
+
+  .chapters > li,
+  .journey > .start {
+    animation:
+      rise steps(3, end) both,
+      appear steps(4, end) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+}
+
 /* Reduced motion stops idle animation (PRD §5.1); Wren then stands in the street. */
+:root[data-motion='reduced'] .top,
+:root[data-motion='reduced'] .logo,
+:root[data-motion='reduced'] .mark,
+:root[data-motion='reduced'] .tagline,
+:root[data-motion='reduced'] .intro > .start,
+:root[data-motion='reduced'] .lives > svg,
+:root[data-motion='reduced'] .person,
+:root[data-motion='reduced'] .page .bubble,
+:root[data-motion='reduced'] .city,
+:root[data-motion='reduced'] .card,
+:root[data-motion='reduced'] .heading,
+:root[data-motion='reduced'] .lead,
+:root[data-motion='reduced'] .chapters > li,
+:root[data-motion='reduced'] .journey > .start,
 :root[data-motion='reduced'] .snow,
 :root[data-motion='reduced'] .tamsin,
 :root[data-motion='reduced'] .wren,
@@ -438,5 +572,74 @@
   }
   to {
     transform: translateX(100%);
+  }
+}
+
+/* Borrowed from app/Wipe.module.css. */
+@keyframes cover {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Borrowed from components/ui/Modal.module.css. */
+@keyframes drop-in {
+  from {
+    transform: translateY(calc(-6 * var(--px)));
+  }
+}
+
+/* Borrowed from components/dialogue/DialogueBox.module.css. */
+@keyframes rise {
+  from {
+    transform: translateY(calc(6 * var(--px)));
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(var(--px));
+  }
+}
+
+/* Borrowed from screens/ChapterComplete.module.css. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Borrowed from screens/BootLoader.module.css. */
+@keyframes pulse {
+  to {
+    color: var(--candle-200);
+  }
+}
+
+/* Borrowed from screens/menu/VitreaBackdrop.module.css, moving the tile instead of the layer. */
+@keyframes drift {
+  from {
+    background-position-x: var(--city-x);
+  }
+  to {
+    background-position-x: calc(var(--city-x) - 640 * var(--px));
+  }
+}
+
+/* Borrowed from components/chapters/ChapterCard.module.css. */
+@keyframes glow {
+  from {
+    box-shadow:
+      inset 0 0 0 var(--px) rgb(207 228 239 / 0.12),
+      var(--drop);
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 var(--px) rgb(242 185 80 / 0.35),
+      0 0 0 var(--px) var(--candle-600),
+      var(--drop);
   }
 }
