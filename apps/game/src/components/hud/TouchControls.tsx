@@ -31,7 +31,8 @@ export function TouchControls() {
     const raw = (pointOf(event).x - (box.left + box.width / 2)) / (box.width / 2);
     const x = Math.max(-1, Math.min(1, raw));
     const dx = Math.abs(x) < DEAD ? 0 : Math.sign(x);
-    setKnob(Math.round(x * 14));
+    // The knob is 42% of the pad, so 69% of its own width takes its edge to the rim.
+    setKnob(Math.round(x * 69));
     send(dx, Math.abs(x) >= RUN || running.current);
   };
 
@@ -62,7 +63,7 @@ export function TouchControls() {
         onPointerUp={release}
         onPointerCancel={release}
       >
-        <span className={styles.knob} style={{ transform: `translateX(calc(${knob} * var(--px)))` }} />
+        <span className={styles.knob} style={{ transform: `translateX(${knob}%)` }} />
       </div>
       <div className={styles.buttons}>
         <button

@@ -16,23 +16,27 @@
   pointer-events: auto;
 }
 
+/* A round pad under the left thumb, with a round knob that slides as far as the rim. */
 .stick {
   position: relative;
   display: grid;
   place-items: center;
-  width: max(calc(52 * var(--px)), 110px);
-  height: max(calc(24 * var(--px)), 52px);
-  border: var(--edge) solid var(--glass-400);
+  width: max(calc(64 * var(--px)), 132px);
+  height: max(calc(64 * var(--px)), 132px);
+  border: calc(2 * var(--px)) solid var(--glass-400);
+  border-radius: 50%;
   background: rgb(14 26 43 / 0.55);
+  box-shadow: inset 0 0 0 var(--px) var(--glass-700);
   touch-action: none;
 }
 
 .knob {
-  width: calc(14 * var(--px));
-  height: calc(14 * var(--px));
-  border: var(--edge) solid var(--ink-950);
+  width: 42%;
+  height: 42%;
+  border: calc(2 * var(--px)) solid var(--ink-950);
+  border-radius: 50%;
   background: var(--glass-300);
-  box-shadow: inset 0 calc(-2 * var(--px)) 0 var(--glass-500);
+  box-shadow: inset 0 calc(-3 * var(--px)) 0 var(--glass-500);
 }
 
 .buttons {
