@@ -109,7 +109,7 @@ export function Landing() {
         <ol className={styles.chapters}>
           {CHAPTERS.filter((c) => c.number > 0).map((c) => (
             <li key={c.id}>
-              <PixelPanel title={`Chapter ${c.number}`}>
+              <PixelPanel title={`Chapter ${c.number}`} className={styles.card}>
                 <h3 className={styles.chapterTitle}>{c.title}</h3>
                 <p className={styles.chapterText}>{c.description}</p>
               </PixelPanel>
