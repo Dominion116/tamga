@@ -69,7 +69,13 @@ export function PageShell({ title, description, current, children }: PageShellPr
       </header>
       {children}
       <footer className={styles.footer}>
-        <p>Tamga is a free story game on the Sepolia test network. It uses test funds only, never real money.</p>
+        <p>
+          Tamga is a free story game built on{' '}
+          <a href="/docs#zama" onClick={followLink}>
+            Zama’s FHEVM
+          </a>
+          , on the Sepolia test network. It uses test funds only, never real money.
+        </p>
         <nav aria-label="Footer" className={styles.footerLinks}>
           <a href="/" onClick={followLink}>
             Play
