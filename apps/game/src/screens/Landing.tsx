@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { CHAPTERS } from '@tamga/content';
+import { enterLandscape } from '../app/landscape';
+import { MotionButton } from '../components/shell/MotionButton';
 import { Glyph, PixelButton, PixelPanel } from '../components/ui';
 import { CANDLE, GLASS, INK } from '../phaser/art';
 import { goTo } from '../state/actions';
@@ -28,15 +30,19 @@ function Sky({ bands }: { bands: readonly string[] }) {
  */
 export function Landing() {
   const art = landingArt();
-  const pageRef = useRef<HTMLElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   // So the arrow keys and Page Down scroll the page straight away.
   useEffect(() => pageRef.current?.focus({ preventScroll: true }), []);
 
-  const start = () => goTo('menu');
+  // The game is played sideways: on a phone, starting it turns the screen.
+  const start = () => {
+    enterLandscape();
+    goTo('menu');
+  };
 
   return (
-    <main ref={pageRef} className={styles.page} data-page tabIndex={-1}>
+    <div ref={pageRef} className={styles.page} data-page tabIndex={-1}>
       <section className={styles.hero} aria-labelledby="landing-title">
         <Sky bands={NIGHT} />
         <div className={styles.stars} style={{ backgroundImage: art.stars }} aria-hidden="true" />
@@ -45,10 +51,13 @@ export function Landing() {
 
         <div className={styles.top}>
           <span>A story game</span>
-          <span className={styles.lives} aria-hidden="true">
-            <Glyph name="pip" scale={2} />
-            <Glyph name="pip" scale={2} />
-            <Glyph name="pip" scale={2} />
+          <span className={styles.topRight}>
+            <span className={styles.lives} aria-hidden="true">
+              <Glyph name="pip" scale={2} />
+              <Glyph name="pip" scale={2} />
+              <Glyph name="pip" scale={2} />
+            </span>
+            <MotionButton />
           </span>
         </div>
 
@@ -57,7 +66,9 @@ export function Landing() {
             <Glyph name="tamga" scale={2} className={styles.mark} />
             TAMGA
           </h1>
-          <p className={styles.tagline}>In a city of glass, privacy is against the law. Deliver one sealed letter and change that.</p>
+          <p className={styles.tagline}>
+            <span>In a city of glass, privacy is against the law. Deliver one sealed letter and change that.</span>
+          </p>
           <PixelButton className={styles.start} onClick={start}>
             Start the game
           </PixelButton>
@@ -115,6 +126,6 @@ export function Landing() {
         </div>
         <div className={styles.street} style={{ backgroundImage: art.street }} aria-hidden="true" />
       </section>
-    </main>
+    </div>
   );
 }

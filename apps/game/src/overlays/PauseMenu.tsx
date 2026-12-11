@@ -49,18 +49,18 @@ export function PauseMenu({ onClose }: OverlayProps) {
   const save = (n: SlotNumber) => {
     if (saveToSlot(n, getWrenX())) {
       refresh();
-      toast.show({ tone: 'success', title: `Saved to slot ${n}`, duration: 3000 });
+      toast.show({ tone: 'success', title: `Saved to slot ${n}` });
     } else {
-      toast.show({ tone: 'warning', title: 'Nothing to save yet', duration: 3000 });
+      toast.show({ tone: 'warning', title: 'Nothing to save yet' });
     }
   };
 
   const load = (n: SlotNumber) => {
     if (!loadSlot(n)) {
-      toast.show({ tone: 'warning', title: `Slot ${n} could not be read`, duration: 3000 });
+      toast.show({ tone: 'danger', title: `Slot ${n} could not be read` });
       return;
     }
-    toast.show({ tone: 'success', title: `Loaded slot ${n}`, duration: 3000 });
+    toast.show({ tone: 'success', title: `Loaded slot ${n}` });
     closeOverlay('pause');
   };
 
@@ -82,7 +82,7 @@ export function PauseMenu({ onClose }: OverlayProps) {
 
   const saveAndLeave = () => {
     const slot = leaving?.slot ?? 1;
-    if (saveToSlot(slot, getWrenX())) toast.show({ tone: 'success', title: `Saved to slot ${slot}`, duration: 3000 });
+    if (saveToSlot(slot, getWrenX())) toast.show({ tone: 'success', title: `Saved to slot ${slot}` });
     setLeaving(null);
     leave();
   };
@@ -104,7 +104,7 @@ export function PauseMenu({ onClose }: OverlayProps) {
               Resume
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('inventory')}>
-              Inventory
+              Bag
             </PixelButton>
             <PixelButton
               variant="parchment"
@@ -114,22 +114,22 @@ export function PauseMenu({ onClose }: OverlayProps) {
                 goTo('worldMap');
               }}
             >
-              World Map
+              World map
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('codex')}>
-              Codex
+              Notes
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => openOverlay('settings')}>
               Settings
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => setView('save')}>
-              Save Game
+              Save game
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={() => setView('load')}>
-              Load Game
+              Load game
             </PixelButton>
             <PixelButton variant="parchment" size="sm" onClick={askLeave}>
-              Main Menu
+              Main menu
             </PixelButton>
           </div>
         ) : (

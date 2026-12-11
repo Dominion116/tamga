@@ -21,6 +21,13 @@
   width: calc(80 * var(--px));
 }
 
+/* On a phone the text is larger for its size: full width keeps the Prologue as short as the others. */
+@media (pointer: coarse) {
+  .card[data-compact] {
+    width: calc(104 * var(--px));
+  }
+}
+
 /* Available: a gentle candle glow, a hard ring that pulses in two steps. */
 .card[data-status='available'] {
   --rim: var(--candle-300);
@@ -115,25 +122,17 @@
 
 .title {
   margin: 0;
-  overflow: hidden;
   font-family: var(--font-display);
   font-size: var(--size-body);
   font-weight: 600;
   line-height: 1.25;
-  white-space: nowrap;
-  text-overflow: clip;
 }
 
 .description {
-  display: -webkit-box;
   margin: 0;
-  overflow: hidden;
   min-height: calc(2.5 * var(--size-body));
   color: var(--glass-200);
   line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .meta {

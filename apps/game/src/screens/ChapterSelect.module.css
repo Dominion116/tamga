@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-6);
-  padding: 0 var(--s-6);
+  padding: 0 calc(var(--s-6) + var(--safe-right)) 0 calc(var(--s-6) + var(--safe-left));
 }
 
 .title {
@@ -30,10 +30,10 @@
 /* One continuous strip: cards and path segments in a row, scrolled sideways. */
 .strip {
   display: flex;
-  align-items: center;
+  align-items: safe center;
   min-height: 0;
   overflow: auto;
-  padding: var(--s-2) var(--s-8) var(--s-4);
+  padding: var(--s-2) calc(var(--s-8) + var(--safe-right)) var(--s-4) calc(var(--s-8) + var(--safe-left));
   scroll-padding-inline: var(--s-8);
   scrollbar-width: thin;
 }

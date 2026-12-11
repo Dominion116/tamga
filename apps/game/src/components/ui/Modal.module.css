@@ -18,7 +18,7 @@
   --focus-color: var(--candle-600);
 
   display: grid;
-  max-height: calc(100dvh - 8 * var(--px));
+  max-height: calc(var(--screen-h, 100dvh) - 8 * var(--px));
   overflow: auto;
   border: var(--edge) solid var(--ink-950);
   background: var(--bg);
@@ -68,12 +68,18 @@
   padding: var(--s-6);
 }
 
+/* The buttons stay in reach while a long dialog scrolls behind them. */
 .footer {
+  position: sticky;
+  bottom: var(--px);
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s-4);
-  padding: 0 var(--s-6) var(--s-6);
+  margin: 0 var(--px) var(--px);
+  padding: var(--s-2) var(--s-6) var(--s-6);
+  background: var(--bg);
 }
 
 @keyframes fade {

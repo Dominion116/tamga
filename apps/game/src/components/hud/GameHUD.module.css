@@ -1,7 +1,7 @@
 /* The HUD covers only the edges of the view (PRD §5.6): corners and the bottom strip. */
 .hud {
   position: absolute;
-  inset: 0;
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   z-index: 10;
   pointer-events: none;
   font-family: var(--font-label);
@@ -76,8 +76,8 @@
   display: grid;
   justify-items: end;
   gap: var(--s-2);
-  /* Narrow enough to clear the top-centre toasts. */
-  max-width: calc(84 * var(--px));
+  /* Narrow enough to clear the top-centre toasts; a wider stage gives it more. */
+  max-width: max(calc(84 * var(--px)), calc(50% - 82 * var(--px)));
   padding: var(--s-2) var(--s-3);
   background: rgb(7 6 10 / 0.6);
   color: var(--glass-100);
@@ -112,6 +112,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
+  min-width: var(--tap);
+  min-height: var(--tap);
   padding: var(--s-1) var(--s-2);
   border: var(--edge) solid var(--glass-600);
   background: var(--glass-950);
@@ -120,9 +122,11 @@
   cursor: pointer;
 }
 
-.shortcut:hover {
-  border-color: var(--candle-300);
-  color: var(--candle-100);
+@media (hover: hover) {
+  .shortcut:hover {
+    border-color: var(--candle-300);
+    color: var(--candle-100);
+  }
 }
 
 .shortcut:focus-visible {
@@ -130,19 +134,20 @@
   outline-offset: var(--px);
 }
 
+/* Bottom left, clear of the shortcuts on the right. */
 .prompt {
   position: absolute;
-  bottom: var(--s-6);
-  left: 50%;
+  bottom: var(--s-4);
+  left: var(--s-4);
   display: flex;
   align-items: center;
   gap: var(--s-2);
   margin: 0;
   padding: var(--s-2) var(--s-3);
-  background: var(--ink-950);
+  /* Not quite solid: without a graphics card, Chrome cuts a hole in the canvas behind a solid box, in the wrong place. */
+  background: rgb(7 6 10 / 0.92);
   color: var(--candle-100);
   white-space: nowrap;
-  transform: translateX(-50%);
 }
 
 .promptName {
@@ -157,7 +162,7 @@
   gap: var(--s-2);
 }
 
-/* On touch, the thumbs own the bottom corners: shortcuts sit under the vitals, the prompt rises. */
+/* On touch, the thumbs own the bottom corners: shortcuts sit under the vitals, and the prompt goes between the thumbs. */
 .hud[data-device='touch'] .shortcuts {
   top: calc(30 * var(--px));
   right: auto;
@@ -166,5 +171,7 @@
 }
 
 .hud[data-device='touch'] .prompt {
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(14 * var(--px));
 }

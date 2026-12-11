@@ -128,7 +128,7 @@ tamga/
 
 ### 5.1 Visual identity
 
-**Canvas and scaling.** All pixel art is authored for a 320×180 canvas. The game picks the largest whole-number scale that fits the window (2× = 640×360, 4× = 1280×720, 6× = 1920×1080) and letterboxes the rest with the current ward's backdrop colour. Use CSS `image-rendering: pixelated`, and Phaser `pixelArt: true` and `roundPixels: true`. Art is never scaled by a fraction.
+**Canvas and scaling.** All pixel art is authored for a 320×180 canvas. The game picks the largest scale at which 320×180 fits the window, and fills the rest of the window with more view (up to 640×360), not a border. Settings can fix a whole-number scale for sharper pixels. Use CSS `image-rendering: pixelated`, and Phaser `pixelArt: true` and `roundPixels: true`.
 
 **Two palettes.** ⏳ STYLE: final hex values are fixed in Phase 1 from the recoloured packs.
 
@@ -357,12 +357,16 @@ Phaser never touches game state directly. This is the integration boundary the o
 | Desktop ≥ 1280 px | 4×–6× | Full map with a side panel; inventory at grid 6×4 plus a detail pane |
 | Tablet 768–1279 px | 3×–4× | Map with a bottom sheet; the HUD compacts to icons with values |
 | Phone landscape | 2× | Touch controls; dialogue covers the bottom 40%; the inventory grid is 4×6 with details in a sheet |
-| Phone portrait | — | Menus, Chapter Select and the map work. Gameplay shows a "rotate" card. |
+| Phone portrait | 2× | Only the landing page is read upright. **Start the game** goes fullscreen and locks landscape where the browser allows it (Android); elsewhere (iPhone) the whole game is drawn turned a quarter clockwise. |
+
+On touch screens every control is at least 44 px (map pins 34 px when zoomed out), and controls keep clear of the notch.
 
 ### 5.16 Accessibility
 - Every interactive element can be reached by keyboard and controller, and focus is always visible.
 - States never depend on colour alone (icons and patterns, §5.1).
-- Text size, text speed and reduced-motion settings (§5.10).
+- Text size, text speed and reduced-motion settings (§5.10). A pause button stops the motion on the landing page, the Main Menu and the ending.
+- Messages stay for at least 5 seconds, longer while pointed at; problems stay until closed.
+- Text is at least 4.5:1 against its background and is never cut off.
 - Captions for all sound cues that carry meaning (bell = reveal, gong = capture).
 - No timers on choices, except where a sealed game's rules require one, and those can be paused in story mode.
 

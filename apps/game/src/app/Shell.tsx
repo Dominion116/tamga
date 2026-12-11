@@ -2,15 +2,17 @@ import { useEffect } from 'react';
 import { openOverlay } from '../state/actions';
 import { getState, useStore } from '../state/store';
 import { OverlayStack } from './OverlayStack';
-import { useIntegerScale } from './scale';
+import { useStageFit } from './scale';
 import { ScreenRouter } from './ScreenRouter';
 import { useGamepadNav } from './useGamepadNav';
 import { Stage } from './Stage';
 
-/** The game: the scaled 320×180 stage with the current screen, and the overlays above it. */
+/** The game: the stage, fitted to the screen, with the current screen in it and the overlays above. */
 export function Shell() {
   const scaleSetting = useStore((s) => s.settings.display.scale);
-  const scale = useIntegerScale(scaleSetting === 'auto' ? undefined : scaleSetting);
+  // The loading and landing pages read well upright; everything after them is played in landscape.
+  const upright = useStore((s) => s.session.screen === 'boot' || s.session.screen === 'landing');
+  const fit = useStageFit(scaleSetting === 'auto' ? undefined : scaleSetting, !upright);
   useGamepadNav();
 
   // The dev menu opens with the backquote key (PRD Phase 3), when nothing else is open.
@@ -27,7 +29,7 @@ export function Shell() {
   }, []);
   return (
     <>
-      <Stage scale={scale}>
+      <Stage fit={fit}>
         <ScreenRouter />
       </Stage>
       <OverlayStack />

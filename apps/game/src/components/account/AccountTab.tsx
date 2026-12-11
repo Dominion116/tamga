@@ -40,9 +40,9 @@ export function AccountTab() {
     if (!key) return;
     try {
       await navigator.clipboard.writeText(key);
-      toast.show({ tone: 'success', title: 'Key copied', body: 'Keep it somewhere only you can read.', duration: 3000 });
+      toast.show({ tone: 'success', title: 'Key copied', body: 'Keep it somewhere only you can read.' });
     } catch {
-      toast.show({ tone: 'warning', title: 'Could not copy', body: 'Select the key and copy it by hand.' });
+      toast.show({ tone: 'danger', title: 'Could not copy', body: 'Select the key and copy it by hand.' });
     }
   };
 

@@ -1,12 +1,12 @@
 /* Toasts stack top-centre (PRD §5.6), clear of the HUD's corners. */
 .viewport {
   position: fixed;
-  top: var(--s-4);
+  top: calc(var(--s-4) + var(--safe-top));
   left: 50%;
   z-index: 200;
   display: grid;
   gap: var(--s-3);
-  width: min(calc(150 * var(--px)), calc(100vw - 8 * var(--px)));
+  width: min(calc(150 * var(--px)), calc(var(--screen-w, 100vw) - 8 * var(--px)));
   pointer-events: none;
   transform: translateX(-50%);
 }
@@ -74,16 +74,18 @@
 .close {
   display: grid;
   place-items: center;
-  width: calc(12 * var(--px));
-  height: calc(12 * var(--px));
+  width: max(calc(12 * var(--px)), var(--tap));
+  height: max(calc(12 * var(--px)), var(--tap));
   padding: 0;
   border: 0;
   background: none;
   color: var(--glass-300);
 }
 
-.close:hover {
-  color: var(--glass-100);
+@media (hover: hover) {
+  .close:hover {
+    color: var(--glass-100);
+  }
 }
 
 @keyframes slide-in {

@@ -58,9 +58,9 @@ export function ScreenRouter() {
   const Screen = SCREENS[shown];
   return (
     <>
-      <div key={shown} className={styles.screen}>
+      <main key={shown} className={styles.screen}>
         <Screen />
-      </div>
+      </main>
       <Wipe phase={phase} onDone={onWipeDone} />
     </>
   );

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { useMemo } from 'react';
 import { BASE_HEIGHT, BASE_WIDTH } from '@tamga/shared';
 import { between, rng } from '../../art/rng';
@@ -7,8 +7,8 @@ import styles from './VitreaBackdrop.module.css';
 /*
  * Placeholder parallax for the Main Menu (PRD §5.3): Vitrea at night in three layers, slow
  * snowfall and the Spire glinting. Drawn as SVG rects from fixed seeds until the recoloured
- * background art replaces it. Each layer tile is 320 art px wide and drawn twice, so a 320-px
- * drift loops without a seam. Curtains go up in the windows as chapters complete (PRD §7.4).
+ * background art replaces it. Each layer tile is 320 art px wide and drawn three times, so a
+ * 320-px drift loops without a seam on a stage up to 640 wide. Curtains go up in the windows as chapters complete (PRD §7.4).
  */
 
 interface LayerSpec {
@@ -93,41 +93,40 @@ function Layer({ rects, className }: { rects: Rect[]; className: string }) {
   return (
     <svg
       className={`${styles.layer} ${styles[className] ?? ''}`}
-      viewBox={`0 0 ${BASE_WIDTH * 2} ${BASE_HEIGHT}`}
+      viewBox={`0 0 ${BASE_WIDTH * 3} ${BASE_HEIGHT}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
       {draw(0)}
       {draw(BASE_WIDTH)}
+      {draw(BASE_WIDTH * 2)}
     </svg>
   );
 }
 
-/** One-pixel points as box-shadows, x y in art pixels. `copies` repeats them a screen lower. */
-function pixels(seed: number, count: number, height: number, colours: readonly string[], copies = 1): string {
+/** One-pixel points scattered over a 320-wide tile, as a background image that repeats to fill any stage. */
+function specks(seed: number, count: number, height: number, colours: readonly string[]): string {
   const random = rng(seed);
-  const out: string[] = [];
-  for (let i = 0; i < count; i++) {
+  const rects = Array.from({ length: count }, (_, i) => {
     const x = Math.floor(random() * BASE_WIDTH);
     const y = Math.floor(random() * height);
-    const c = colours[i % colours.length] ?? '#fff';
-    for (let k = 0; k < copies; k++) out.push(`calc(${x} * var(--px)) calc(${y + k * BASE_HEIGHT} * var(--px)) ${c}`);
-  }
-  return out.join(', ');
+    return `<rect x="${x}" y="${y}" width="1" height="1" fill="${colours[i % colours.length] ?? '#fff'}"/>`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${BASE_WIDTH}" height="${height}" viewBox="0 0 ${BASE_WIDTH} ${height}" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
 const SNOW = ['#eaf5fa', '#cfe4ef', '#a6c9de'] as const;
-const STARS = pixels(5, 46, 100, ['#cfe4ef', '#78a3c2', '#a6c9de']);
-// Snow is drawn over two stacked screen heights, so a one-screen fall loops without a seam.
-const SNOW_NEAR = pixels(71, 36, BASE_HEIGHT, SNOW, 2);
-const SNOW_FAR = pixels(83, 52, BASE_HEIGHT, SNOW, 2);
+const STARS = specks(5, 46, 100, ['#cfe4ef', '#78a3c2', '#a6c9de']);
+const SNOW_NEAR = specks(71, 36, BASE_HEIGHT, SNOW);
+const SNOW_FAR = specks(83, 52, BASE_HEIGHT, SNOW);
 
 export function VitreaBackdrop({ warmth = 0 }: { warmth?: number }) {
   const layers = useMemo(() => LAYER_RECTS.map((l) => ({ ...l, rects: warmed(l.rects, warmth) })), [warmth]);
   const [far, mid, near] = layers;
   return (
     <div className={styles.backdrop} aria-hidden="true">
-      <div className={styles.stars} style={{ boxShadow: STARS } as CSSProperties} />
+      <div className={styles.stars} style={{ backgroundImage: STARS }} />
       <div className={styles.moon} />
       {far && <Layer {...far} />}
       <svg className={styles.spire} viewBox="0 0 24 150" shapeRendering="crispEdges">
@@ -140,9 +139,9 @@ export function VitreaBackdrop({ warmth = 0 }: { warmth?: number }) {
         <rect className={styles.glint} x={11} y={6} width={2} height={2} fill="#fff8e6" />
       </svg>
       {mid && <Layer {...mid} />}
-      <div className={`${styles.snow} ${styles.snowFar}`} style={{ boxShadow: SNOW_FAR } as CSSProperties} />
+      <div className={`${styles.snow} ${styles.snowFar}`} style={{ backgroundImage: SNOW_FAR }} />
       {near && <Layer {...near} />}
-      <div className={`${styles.snow} ${styles.snowNear}`} style={{ boxShadow: SNOW_NEAR } as CSSProperties} />
+      <div className={`${styles.snow} ${styles.snowNear}`} style={{ backgroundImage: SNOW_NEAR }} />
     </div>
   );
 }

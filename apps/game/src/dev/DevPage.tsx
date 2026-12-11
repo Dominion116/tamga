@@ -6,7 +6,7 @@ import { ChapterCard } from '../components/chapters/ChapterCard';
 import { LetterSealStrip } from '../components/chapters/LetterSealStrip';
 import { WaxSeal } from '../components/chapters/WaxSeal';
 import type { ChapterStatus } from '../state/progress';
-import { useIntegerScale } from '../app/scale';
+import { usePageScale } from '../app/scale';
 import { patchSettings } from '../state/actions';
 import type { TextSize } from '../state/settings';
 import { TEXT_SIZES } from '../state/settings';
@@ -87,7 +87,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 export default function DevPage() {
   const [fixedScale, setFixedScale] = useState<number | undefined>(undefined);
   // A preview scale may exceed the window here: the page scrolls.
-  const scale = useIntegerScale(fixedScale, true);
+  const scale = usePageScale(fixedScale);
   const textScale = useStore((s) => s.settings.text.size);
   const setTextScale = (size: TextSize) => patchSettings('text', { size });
   const [choice, setChoice] = useState<'slow' | 'normal' | 'instant'>('normal');

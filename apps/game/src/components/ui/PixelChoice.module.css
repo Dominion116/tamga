@@ -20,7 +20,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: calc(12 * var(--px));
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: max(calc(12 * var(--px)), var(--tap));
   padding: var(--s-1) var(--s-3);
   border: var(--edge) solid var(--ink-950);
   background: var(--ink-200);
@@ -32,8 +34,10 @@
   box-shadow: inset var(--px) var(--px) 0 0 var(--ink-100);
 }
 
-.option:hover {
-  background: var(--ink-100);
+@media (hover: hover) {
+  .option:hover {
+    background: var(--ink-100);
+  }
 }
 
 .option[aria-checked='true'] {

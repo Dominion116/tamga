@@ -17,7 +17,6 @@ import { applyEffects, choiceOpen, endsScene, enterScene, talkScene } from './st
  */
 
 const MAX_LOG = 80;
-const TOAST_MS = 3200;
 
 /** The node on screen: a scene's, or the idle line dressed as one. */
 export function nodeOf(dialogue: DialogueState): DialogueNode | undefined {
@@ -48,7 +47,7 @@ function commit(applied: Applied): void {
       session: dialogue ? { ...s.session, dialogue: { ...dialogue, pending: [...dialogue.pending, ...applied.world] } } : s.session,
     };
   });
-  applied.notices.forEach((n) => toast.show({ tone: 'success', title: n.title, body: n.body, duration: TOAST_MS }));
+  applied.notices.forEach((n) => toast.show({ tone: 'success', title: n.title, body: n.body }));
   const shake = getState().settings.display.screenShake;
   applied.cues.forEach((c) => toPhaser.emit('camera:cue', { cue: c.cue, shake }));
 }
@@ -147,7 +146,7 @@ function runWorldEffect(effect: WorldEffect): void {
       break;
     case 'completeChapter': {
       const refused = finishChapter(effect.chapter);
-      if (refused) toast.show({ tone: 'warning', title: 'Not yet', body: refused, duration: TOAST_MS });
+      if (refused) toast.show({ tone: 'warning', title: 'Not yet', body: refused });
       break;
     }
   }
@@ -187,7 +186,7 @@ export function finishTable(won: boolean, result: Omit<SealedResult, 'chapter' |
     if (objective) next = rules.completeObjective(next, objective);
     return { ...s, progress: { current: next } };
   });
-  if (objective) toast.show({ tone: 'success', title: 'Goal complete', body: objectiveFor(objective)?.title ?? '', duration: TOAST_MS });
+  if (objective) toast.show({ tone: 'success', title: 'Goal complete', body: objectiveFor(objective)?.title ?? '' });
   if (open.then && !progressNow().seenScenes.includes(open.then)) playScene(open.then);
 }
 

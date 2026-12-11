@@ -11,6 +11,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden auto;
+  scrollbar-color: var(--glass-500) var(--glass-950);
   background: var(--glass-950);
   color: var(--glass-100);
   font-size: var(--size-body);
@@ -78,6 +79,11 @@
   background-size: calc(640 * var(--px)) calc(112 * var(--px));
 }
 
+/* On narrow windows the Spire goes in the middle, between Tamsin and Wren. */
+.hero .city {
+  background-position-x: calc(50% - 52 * var(--px));
+}
+
 .journey .city {
   bottom: calc(32 * var(--px));
 }
@@ -132,6 +138,12 @@
   text-transform: uppercase;
 }
 
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+}
+
 .lives {
   display: flex;
   gap: var(--s-3);
@@ -171,6 +183,14 @@
   max-width: 34ch;
   line-height: 1.35;
   text-wrap: balance;
+}
+
+/* Sky behind each line, so no star or snowflake sits among the letters. */
+.tagline > span {
+  padding: var(--s-1) var(--s-4);
+  background: var(--glass-900);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .page .start {
@@ -342,6 +362,10 @@
   /* Room for the two of them on either side of the title. */
   .hero {
     min-height: max(calc(100svh - 20 * var(--px)), calc(184 * var(--px)));
+  }
+
+  .hero .city {
+    background-position-x: 50%;
   }
 
   .intro {

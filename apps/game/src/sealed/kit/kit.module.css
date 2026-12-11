@@ -146,8 +146,8 @@
 
 .stamp {
   padding: var(--px) var(--s-3);
-  border: var(--edge) solid var(--state-verified);
-  color: var(--state-verified);
+  border: var(--edge) solid var(--state-verified-ink);
+  color: var(--state-verified-ink);
   background: var(--ink-100);
   font-family: var(--font-label);
   font-size: var(--size-label);
@@ -280,6 +280,8 @@
 }
 
 .hood summary {
+  min-height: max(24px, var(--tap));
+  line-height: max(24px, var(--tap));
   cursor: pointer;
   color: var(--glass-300);
 }
@@ -312,6 +314,7 @@
 /* The table's frame (sealed/trouble.ts): where it is played, and what went wrong. */
 .frame {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(4 * var(--px));
   margin-top: calc(2 * var(--px));

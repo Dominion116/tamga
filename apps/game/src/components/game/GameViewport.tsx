@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
-import { useStageScale } from '../../app/Stage';
+import { useStage } from '../../app/Stage';
 import type { SceneData } from '../../phaser/bridge';
 import { fromPhaser, toPhaser } from '../../phaser/bridge';
 import { PixelButton } from '../ui';
@@ -15,7 +15,7 @@ interface GameViewportProps {
 type Status = 'loading' | 'ready' | 'failed';
 
 /**
- * The Phaser host (PRD §5.6): a 320×180 canvas at the stage's whole-number scale. Phaser is loaded
+ * The Phaser host (PRD §5.6): a canvas that fills the stage, at the stage's scale. Phaser is loaded
  * on first use, in its own chunk. Scenes after the first are sent over the bridge.
  */
 export function GameViewport({ scene, sceneKey }: GameViewportProps) {
@@ -24,9 +24,12 @@ export function GameViewport({ scene, sceneKey }: GameViewportProps) {
   const engine = useRef<typeof import('../../phaser/createGame') | null>(null);
   const latest = useRef(scene);
   latest.current = scene;
-  const scale = useStageScale();
-  const scaleRef = useRef(scale);
-  scaleRef.current = scale;
+  const { scale: zoom, width: stageWidth, height: stageHeight } = useStage();
+  // Rounded up to whole art pixels; the stage cuts off the part of a pixel left over.
+  const width = Math.ceil(stageWidth / zoom);
+  const height = Math.ceil(stageHeight / zoom);
+  const view = useRef({ width, height, zoom });
+  view.current = { width, height, zoom };
   const [status, setStatus] = useState<Status>('loading');
   const [attempt, setAttempt] = useState(0);
 
@@ -39,7 +42,7 @@ export function GameViewport({ scene, sceneKey }: GameViewportProps) {
       .then((mod) => {
         if (cancelled || !hostRef.current) return;
         engine.current = mod;
-        gameRef.current = mod.createGame(hostRef.current, latest.current, scaleRef.current);
+        gameRef.current = mod.createGame(hostRef.current, latest.current, view.current);
       })
       .catch(() => {
         if (!cancelled) setStatus('failed');
@@ -61,8 +64,8 @@ export function GameViewport({ scene, sceneKey }: GameViewportProps) {
   }, [sceneKey]);
 
   useEffect(() => {
-    if (gameRef.current && engine.current) engine.current.setZoom(gameRef.current, scale);
-  }, [scale]);
+    if (gameRef.current && engine.current) engine.current.setView(gameRef.current, { width, height, zoom });
+  }, [width, height, zoom]);
 
   return (
     <div className={styles.viewport}>

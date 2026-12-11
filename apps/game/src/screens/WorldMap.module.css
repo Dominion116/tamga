@@ -57,9 +57,9 @@
 
 .header {
   position: absolute;
-  top: var(--s-4);
-  right: var(--s-4);
-  left: var(--s-4);
+  top: calc(var(--s-4) + var(--safe-top));
+  right: calc(var(--s-4) + var(--safe-right));
+  left: calc(var(--s-4) + var(--safe-left));
   z-index: 5;
   display: flex;
   align-items: center;
@@ -75,31 +75,26 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
   color: var(--candle-200);
   font-family: var(--font-label);
   font-size: var(--size-label);
   font-weight: 400;
-  line-height: 1;
-  text-overflow: ellipsis;
+  line-height: 1.25;
   text-shadow: var(--px) var(--px) 0 var(--ink-950);
-  white-space: nowrap;
 }
 
-/* The next step, under the chapter's name. */
+/* The next step, under the chapter's name. It wraps rather than being cut short. */
 .next {
   display: block;
-  margin-top: var(--s-2);
-  overflow: hidden;
+  margin-top: var(--s-1);
   color: var(--glass-100);
   font-family: var(--font-body);
-  text-overflow: ellipsis;
 }
 
 .zoom {
   position: absolute;
-  bottom: var(--s-4);
-  left: var(--s-4);
+  bottom: calc(var(--s-4) + var(--safe-bottom));
+  left: calc(var(--s-4) + var(--safe-left));
   z-index: 5;
   display: flex;
   gap: var(--s-2);

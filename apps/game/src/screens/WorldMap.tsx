@@ -2,7 +2,9 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LocationId } from '@tamga/content';
 import { chapterFor, chapterNumeral, locationFor, MAP_HEIGHT, MAP_WIDTH } from '@tamga/content';
+import { coarsePointer } from '../app/landscape';
 import { useReducedMotion } from '../app/motion';
+import { boxOf, pointOf } from '../app/scale';
 import { useEscapeKey } from '../app/useEscapeKey';
 import { VitreaMap } from '../art/VitreaMap';
 import type { CourierPhase } from '../components/map/CourierWipe';
@@ -64,8 +66,7 @@ function zoomAt(cam: Camera, z: Zoom, at: { x: number; y: number }, view: Size):
 
 /** The part of the viewport the location panel leaves uncovered: left of the side panel, or above the sheet. */
 function clearArea(view: Size): Size {
-  const sheet = window.matchMedia('(pointer: coarse)').matches;
-  return sheet ? { w: view.w, h: Math.round(view.h * 0.4) } : { w: view.w - 124, h: view.h };
+  return coarsePointer() ? { w: view.w, h: Math.round(view.h * 0.4) } : { w: view.w - 124, h: view.h };
 }
 
 /** Pans, if needed, so a place sits in the uncovered part of the map. */
@@ -119,7 +120,8 @@ export function WorldMap() {
       view.current = { w: el.clientWidth / px, h: el.clientHeight / px };
       if (!centred.current && here) {
         centred.current = true;
-        setCam(centredOn(1, here.mapPos, view.current));
+        // Close up on a touch screen, where the places need room between them for a finger.
+        setCam(centredOn(coarsePointer() ? 2 : 1, here.mapPos, view.current));
       } else {
         setCam((c) => clamp(c, view.current));
       }
@@ -138,11 +140,11 @@ export function WorldMap() {
     setCam((c) => zoomAt(c, z, at ?? { x: view.current.w / 2, y: view.current.h / 2 }, view.current));
   }, []);
 
-  /** A client point as viewport art pixels. */
-  const toView = (clientX: number, clientY: number) => {
-    const rect = viewportRef.current?.getBoundingClientRect();
+  /** A point on the screen as viewport art pixels. */
+  const toView = (point: { x: number; y: number }) => {
+    const box = viewportRef.current ? boxOf(viewportRef.current) : { left: 0, top: 0 };
     const px = readPx();
-    return { x: (clientX - (rect?.left ?? 0)) / px, y: (clientY - (rect?.top ?? 0)) / px };
+    return { x: (point.x - box.left) / px, y: (point.y - box.top) / px };
   };
 
   // The wheel zooms around the cursor. Registered by hand: React's wheel listener is passive.
@@ -152,9 +154,7 @@ export function WorldMap() {
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       if (event.deltaY === 0) return;
-      const rect = el.getBoundingClientRect();
-      const px = readPx();
-      const at = { x: (event.clientX - rect.left) / px, y: (event.clientY - rect.top) / px };
+      const at = toView(pointOf(event));
       setCam((c) => zoomAt(c, event.deltaY < 0 ? 2 : 1, at, view.current));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
@@ -168,7 +168,7 @@ export function WorldMap() {
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    pointers.current.set(event.pointerId, pointOf(event));
     if (pointers.current.size === 1) drag.current = { travelled: 0, dragging: false, pinch: 0 };
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
@@ -180,7 +180,7 @@ export function WorldMap() {
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const last = pointers.current.get(event.pointerId);
     if (!last) return;
-    const now = { x: event.clientX, y: event.clientY };
+    const now = pointOf(event);
     pointers.current.set(event.pointerId, now);
 
     if (pointers.current.size >= 2) {
@@ -188,7 +188,7 @@ export function WorldMap() {
       const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
       const ratio = distance / (drag.current.pinch || distance);
       if (ratio > 1.3 || ratio < 0.77) {
-        const mid = toView((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
+        const mid = toView({ x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 });
         zoomTo(ratio > 1 ? 2 : 1, mid);
         drag.current.pinch = distance;
       }
