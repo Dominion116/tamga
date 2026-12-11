@@ -1,0 +1,469 @@
+/*
+ * Tamga's documents: the docs, the privacy policy and the terms. Long reading, so the text is set in
+ * CSS pixels at a comfortable size, and the frame (buttons, borders, shadows) keeps the game's art
+ * pixels through data-page (tokens.css).
+ */
+.page[data-page] {
+  --px: 2px;
+  --size-label: 14px;
+  --header-h: 64px;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  scrollbar-color: var(--glass-500) var(--glass-950);
+  background: var(--glass-950);
+  color: var(--glass-100);
+  font-family: var(--font-body);
+  font-size: calc(17px * var(--text-scale));
+  line-height: 1.6;
+}
+
+.page a {
+  color: var(--candle-300);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .page a:hover {
+    color: var(--candle-200);
+  }
+}
+
+/* The first thing a keyboard reaches: straight past the header to the text. */
+.skip {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 30;
+  padding: 8px 16px;
+  background: var(--candle-300);
+  color: var(--ink-900) !important;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+/* ── Header and footer ───────────────────────────────────────────────────── */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--header-h);
+  padding: 8px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left));
+  border-bottom: var(--edge) solid var(--glass-700);
+  background: var(--glass-900);
+}
+
+.page .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.brandMark {
+  flex: none;
+}
+
+.nav {
+  display: flex;
+  gap: 20px;
+}
+
+.page .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(32px, var(--tap));
+  padding: 0 4px;
+  border-bottom: 2px solid transparent;
+  color: var(--glass-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* The page you are on: underlined in candle, as well as brighter. */
+.page .nav a[aria-current='page'] {
+  border-bottom-color: var(--candle-300);
+  color: var(--candle-100);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 32px max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  border-top: var(--edge) solid var(--glass-700);
+  background: var(--glass-900);
+  color: var(--glass-300);
+  font-size: 15px;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.page .footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(24px, var(--tap));
+}
+
+/* ── Shared text ─────────────────────────────────────────────────────────── */
+
+.title {
+  margin: 0 0 8px;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 var(--candle-800);
+}
+
+.lead {
+  margin: 0 0 24px;
+  color: var(--glass-200);
+  font-size: calc(19px * var(--text-scale));
+}
+
+.lead p {
+  margin: 0;
+}
+
+.updated {
+  margin: 0 0 24px;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  text-transform: uppercase;
+}
+
+.meta {
+  color: var(--glass-300);
+  font-size: 15px;
+}
+
+.note {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: var(--edge) solid var(--glass-700);
+  background: var(--glass-900);
+}
+
+.article h2,
+.prose h2 {
+  margin: 48px 0 12px;
+  color: var(--candle-300);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.article h3 {
+  margin: 32px 0 8px;
+  color: var(--candle-100);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+.article p,
+.prose p,
+.article ul,
+.article ol,
+.prose ul {
+  margin: 0 0 16px;
+}
+
+.article li,
+.prose li {
+  margin-bottom: 8px;
+}
+
+.article ul,
+.article ol,
+.prose ul {
+  padding-left: 24px;
+}
+
+.article code,
+.prose code {
+  padding: 1px 6px;
+  border: var(--edge) solid var(--glass-700);
+  background: var(--glass-900);
+  color: var(--glass-200);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.article strong,
+.prose strong {
+  color: var(--candle-100);
+  font-weight: 600;
+}
+
+/* Tables scroll sideways on a narrow screen rather than squeezing their words. */
+.tableWrap {
+  margin: 0 0 16px;
+  overflow-x: auto;
+  border: var(--edge) solid var(--glass-700);
+  box-shadow: var(--drop);
+}
+
+.tableWrap table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.tableWrap th,
+.tableWrap td {
+  padding: 10px 14px;
+  border-bottom: var(--edge) solid var(--glass-800);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tableWrap thead th {
+  background: var(--glass-800);
+  color: var(--glass-200);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.tableWrap tbody th {
+  color: var(--candle-100);
+  font-weight: 600;
+}
+
+.tableWrap tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* ── The docs: three columns ─────────────────────────────────────────────── */
+
+.docs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 40px max(24px, env(safe-area-inset-right)) 80px max(24px, env(safe-area-inset-left));
+}
+
+.sidebar,
+.toc {
+  display: none;
+}
+
+.article {
+  min-width: 0;
+  max-width: 72ch;
+}
+
+.article:focus,
+.legal:focus {
+  outline: none;
+}
+
+.section {
+  padding-bottom: 16px;
+  border-bottom: var(--edge) dashed var(--glass-700);
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.part {
+  padding-left: 16px;
+  border-left: 2px solid var(--glass-800);
+}
+
+.navGroup + .navGroup {
+  margin-top: 24px;
+}
+
+.navGroupTitle {
+  margin: 0 0 8px;
+  color: var(--glass-300);
+  font-family: var(--font-label);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.sidebar ul,
+.toc ul,
+.mobileNav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page .sidebar a,
+.page .toc a,
+.page .mobileNav a {
+  display: block;
+  padding: 4px 12px;
+  border-left: 2px solid var(--glass-700);
+  color: var(--glass-200);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/* Where you are: a candle bar and candle text, never colour alone. */
+.page .sidebar a[aria-current='location'],
+.page .toc a[aria-current='location'] {
+  border-left: 4px solid var(--candle-300);
+  padding-left: 10px;
+  color: var(--candle-100);
+}
+
+@media (hover: hover) {
+  .page .sidebar a:hover,
+  .page .toc a:hover,
+  .page .mobileNav a:hover {
+    color: var(--candle-200);
+  }
+}
+
+.tocPart a {
+  padding-left: 24px !important;
+}
+
+.toc .tocPart a[aria-current='location'] {
+  padding-left: 22px !important;
+}
+
+/* On a phone, the sections fold into a contents menu under the title. */
+.mobileNav {
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  border: var(--edge) solid var(--glass-700);
+  background: var(--glass-900);
+}
+
+.mobileNav summary {
+  min-height: max(32px, var(--tap));
+  color: var(--candle-300);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: max(32px, var(--tap));
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mobileNav .navGroup:first-of-type {
+  margin-top: 12px;
+}
+
+.page .mobileNav a {
+  min-height: max(24px, var(--tap));
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 860px) {
+  .docs {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .mobileNav {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .docs {
+    grid-template-columns: 230px minmax(0, 1fr) 220px;
+  }
+
+  .toc {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: block;
+    align-self: start;
+    max-height: calc(100vh - var(--header-h) - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* ── The privacy policy and the terms: one column ────────────────────────── */
+
+.legal {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: 48px max(24px, env(safe-area-inset-right)) 80px max(24px, env(safe-area-inset-left));
+}
+
+.lead {
+  padding: 16px 20px;
+  border-left: 4px solid var(--candle-300);
+  background: var(--glass-900);
+}
+
+.article > .lead {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+@media (max-width: 600px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    gap: 16px;
+  }
+}

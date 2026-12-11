@@ -57,6 +57,8 @@ Screen fit and accessibility (2026-12-10):
 - Interface text is sentence case. Toasts last at least 5 s; `danger` ones stay until closed.
 - `LocationScene.setFrozen` must clear `interacting`: freezing interrupts the interact animation, so its complete event never fires.
 
+Docs and legal pages (2026-12-11): `/docs`, `/privacy` and `/terms` are real addresses (`app/route.ts`: `usePath`, `navigate`, `followLink`), routed in `App.tsx` and lazily loaded from `src/pages/`. Vercel rewrites them to index.html (`apps/game/vercel.json`); Cloudflare Pages does it by itself. The docs read rules, chapters, controls and contract addresses from the game, so keep facts in those sources. `pages/legal/contact.ts` holds the contact email. `components/shell/StorageNotice.tsx` is the cookie notice: shown on the documents, the landing page and the menu until dismissed.
+
 ## Project
 - The PRD is `PRD.md`. Story: `TAMGA_Story_Bible.pdf` in the user's Downloads.
 - Commit only when the user asks.

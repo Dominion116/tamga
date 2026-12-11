@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { CHAPTERS } from '@tamga/content';
 import { enterLandscape } from '../app/landscape';
+import { followLink } from '../app/route';
 import { MotionButton } from '../components/shell/MotionButton';
 import { Glyph, PixelButton, PixelPanel } from '../components/ui';
 import { CANDLE, GLASS, INK } from '../phaser/art';
@@ -126,6 +127,21 @@ export function Landing() {
         </div>
         <div className={styles.street} style={{ backgroundImage: art.street }} aria-hidden="true" />
       </section>
+
+      <footer className={styles.footer}>
+        <p>A free story game on the Sepolia test network. Test funds only, never real money.</p>
+        <nav aria-label="About Tamga" className={styles.footerLinks}>
+          <a href="/docs" onClick={followLink}>
+            Docs
+          </a>
+          <a href="/privacy" onClick={followLink}>
+            Privacy
+          </a>
+          <a href="/terms" onClick={followLink}>
+            Terms
+          </a>
+        </nav>
+      </footer>
     </div>
   );
 }
