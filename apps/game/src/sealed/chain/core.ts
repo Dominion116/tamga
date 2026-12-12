@@ -57,11 +57,12 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 /**
  * How long a reveal is waited for: Zama's relayer is a test service and sometimes slow or briefly
  * down, and a table cannot go on until its reveal is opened (the contract refuses every new move),
- * so the game keeps trying for ten minutes, and says so after the first half minute.
+ * so the game keeps trying for ten minutes, and says so after twenty seconds. (By time, not by
+ * attempts: each attempt can take a while, because Zama's own library retries inside it.)
  */
 const OPEN_TRIES = 120;
 const OPEN_RETRY_MS = 5_000;
-const SAY_SLOW_AFTER = 6;
+const SAY_SLOW_MS = 20_000;
 
 /** A public cleartext as a number: booleans are 0 or 1. */
 function asBigint(value: ClearValue): bigint {
@@ -221,12 +222,13 @@ export class ChainTable<S extends TableCommon> {
     this.stage('unsealing');
     let opened: Awaited<ReturnType<typeof publicDecrypt>> | null = null;
     let saidSlow = false;
+    const startedAt = Date.now();
     for (let attempt = 0; !opened; attempt += 1) {
       try {
         opened = await publicDecrypt(handles);
       } catch (error) {
         if (attempt >= OPEN_TRIES) throw error;
-        if (attempt === SAY_SLOW_AFTER) {
+        if (!saidSlow && Date.now() - startedAt > SAY_SLOW_MS) {
           saidSlow = true;
           reportTrouble({
             words: 'Zama’s network is slow to open this result. Still trying…',
