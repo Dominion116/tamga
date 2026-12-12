@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useReducedMotion } from '../app/motion';
 import { CHAPTERS } from '@tamga/content';
 import { enterLandscape } from '../app/landscape';
 import { followLink } from '../app/route';
@@ -32,6 +33,8 @@ function Sky({ bands }: { bands: readonly string[] }) {
 export function Landing() {
   const art = landingArt();
   const pageRef = useRef<HTMLDivElement>(null);
+  const journeyRef = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
 
   // So the arrow keys and Page Down scroll the page straight away.
   useEffect(() => {
@@ -84,6 +87,16 @@ export function Landing() {
           </p>
         </div>
 
+        <button
+          type="button"
+          className={styles.scrollHint}
+          onClick={() => journeyRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })}
+        >
+          Scroll
+          <Glyph name="down" scale={2} />
+          <span className="visually-hidden"> to read how it works</span>
+        </button>
+
         <div className={styles.cast}>
           <div className={styles.person}>
             <p className={styles.bubble}>
@@ -100,7 +113,7 @@ export function Landing() {
         </div>
       </section>
 
-      <section className={styles.journey} aria-labelledby="landing-how">
+      <section ref={journeyRef} className={styles.journey} aria-labelledby="landing-how">
         <Sky bands={TO_CANDLELIGHT} />
         <div className={styles.city} style={{ backgroundImage: art.warmCity }} aria-hidden="true" />
         <div className={styles.lanterns} style={{ backgroundImage: art.lanterns }} aria-hidden="true" />

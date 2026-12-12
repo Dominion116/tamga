@@ -100,12 +100,15 @@ export class LocationScene extends Phaser.Scene {
   private padWas: Record<string, boolean> = {};
   private usedPad = false;
   private unsubscribe: (() => void)[] = [];
+  /** Set once the scene has let go of the bridge: it must not act on anything it hears after that. */
+  private disposed = false;
 
   constructor() {
     super('location');
   }
 
   init(data: SceneData): void {
+    this.disposed = false;
     this.spec = data;
     this.props = [];
     this.pickups = [];
@@ -224,11 +227,10 @@ export class LocationScene extends Phaser.Scene {
         }
       }),
     ];
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off('resize', this.fitView, this);
-      this.unsubscribe.forEach((off) => off());
-      this.unsubscribe = [];
-    });
+    // A scene that restarts shuts down; one in a game that is destroyed only gets destroyed, and
+    // would otherwise go on hearing the bridge, and crash on the next freeze (see dispose).
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => this.dispose());
 
     this.setFrozen(this.frozen);
     fromPhaser.emit('scene:ready', { location: d.location });
@@ -280,9 +282,22 @@ export class LocationScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Lets go of the bridge. The bridge channels outlive any one game, and a destroyed scene's input
+   * is gone: left listening, it threw on the next freeze, which blanked the page when the player
+   * came back to the game through the menu.
+   */
+  dispose(): void {
+    this.disposed = true;
+    this.scale?.off('resize', this.fitView, this);
+    this.unsubscribe.forEach((off) => off());
+    this.unsubscribe = [];
+  }
+
   /** Overlays freeze the player (PRD §6.1), and give the keyboard back to the page. */
   private setFrozen(frozen: boolean): void {
     this.frozen = frozen;
+    if (this.disposed) return;
     const keyboard = this.input.keyboard;
     if (keyboard) {
       keyboard.enabled = !frozen;
