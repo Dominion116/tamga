@@ -3,7 +3,8 @@
 declare module '@zama-fhe/sdk' {
   import type { Address, Hex } from 'viem';
   export type EncryptedValue = Hex;
-  export type ClearValue = boolean | bigint | string | undefined;
+  // As in the real package: its 8, 16 and 32-bit numbers come back as plain numbers, the larger ones as bigints.
+  export type ClearValue = boolean | number | bigint | string | undefined;
   export type EncryptInput =
     | { readonly type: 'euint8' | 'euint16' | 'euint32' | 'euint64' | 'euint128' | 'euint256'; readonly value: bigint }
     | { readonly type: 'ebool'; readonly value: boolean | 1n | 0n }
