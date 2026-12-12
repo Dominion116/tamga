@@ -139,6 +139,16 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
           await applyCall(table, local, call);
           return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'Your friend', value: CALL_WORDS[call], tx: made } } : { tx: null };
         }
+        // The call may already be made and opened on an earlier try whose answer was lost on the way
+        // (a dropped connection): read it from the table instead of sending the move again.
+        const now = await table.read<{ phase: number; pendingReveal: bigint }>('getTable', [id]);
+        if (now.phase !== PHASE.inspector && now.pendingReveal === 0n) {
+          const [, , , , , lastCall] = await table.read<readonly [number, number, number, number, boolean, number]>('runState', [id]);
+          const call = CALLS[lastCall] ?? 'wave';
+          const made = await table.eventTx(`${gate}: the inspector decided`, 'Called');
+          await applyCall(table, local, call);
+          return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: made } } : { tx: null };
+        }
         const { tx, opened } = await table.sendThenOpen(`${gate}: the inspector decides`, 'inspectorMove', [id], 1, `${gate}: the decision is revealed`);
         const call = CALLS[Number(opened.values[0] ?? 0n)] ?? 'wave';
         await applyCall(table, local, call);
