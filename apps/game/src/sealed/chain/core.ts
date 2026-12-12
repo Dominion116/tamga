@@ -64,9 +64,20 @@ const OPEN_TRIES = 120;
 const OPEN_RETRY_MS = 5_000;
 const SAY_SLOW_MS = 20_000;
 
+/**
+ * Zama's SDK gives its 8, 16 and 32-bit values back as plain JavaScript numbers and only the larger
+ * ones as bigints. Everything the game reads is a bigint, a boolean or an address, so numbers become
+ * bigints at the door (here and in `own`). Missing this once made every reveal with small numbers,
+ * like the Long Wick's log, fail in the game after it had already finished on-chain.
+ */
+function normalized(value: ClearValue): Exclude<ClearValue, number> {
+  return typeof value === 'number' ? BigInt(value) : value;
+}
+
 /** A public cleartext as a number: booleans are 0 or 1. */
 function asBigint(value: ClearValue): bigint {
   if (typeof value === 'boolean') return value ? 1n : 0n;
+  if (typeof value === 'number') return BigInt(value);
   if (typeof value === 'bigint') return value;
   if (typeof value === 'string') return BigInt(value);
   throw new SealError('No result came back. Try again.', 'NO_CIPHERTEXT', null);
@@ -200,10 +211,10 @@ export class ChainTable<S extends TableCommon> {
   }
 
   /** Reads a value by the player's own lamp. A refusal is NotGranted: the seal is not addressed to them. */
-  async own(handle: Hex): Promise<ClearValue> {
+  async own(handle: Hex): Promise<Exclude<ClearValue, number>> {
     this.stage('unsealing');
     try {
-      return await decryptOwn(handle, this.address);
+      return normalized(await decryptOwn(handle, this.address));
     } catch (error) {
       if (error instanceof SealError && (error.code === 'NOT_ENTITLED' || error.code === 'NO_CIPHERTEXT')) throw new NotGranted();
       throw error;
