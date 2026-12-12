@@ -31,6 +31,10 @@ export function HowToPlay({ onClose }: OverlayProps) {
           everyone, and that is what makes it fair. The rules are shown before each game.
         </p>
         <p>
+          <strong>Lamp oil.</strong> The bar under your lives. Running uses it, and walking or resting on a bench fills it up again. Save
+          some: a hint at the Long Wick costs 30.
+        </p>
+        <p>
           <strong>Built on Zama.</strong> The hidden values are encrypted on the Sepolia test network with Zama’s FHEVM. The contracts work on
           them without ever seeing them, and every reveal is checked on the blockchain.{' '}
           <a href="/docs#zama" onClick={followLink}>

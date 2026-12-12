@@ -273,7 +273,8 @@ export const SECTIONS: Section[] = [
         body: (
           <p>
             The flames at the top left are Wren’s lives. Some games cost a life when you lose, and resting on a bench brings them back. The bar
-            under them is lamp oil: running uses it, and it refills while you walk. Some games let you spend oil on a private hint.
+            under them is lamp oil: running uses it, and it fills up again while you walk or when you rest on a bench. Save some for the Long Wick,
+            where a private hint costs 30 oil.
           </p>
         ),
       },
