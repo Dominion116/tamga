@@ -1,3 +1,11 @@
+/* Invisible, over the whole screen and under the box: a click anywhere moves the dialogue on. */
+.catcher {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  cursor: pointer;
+}
+
 /* Sits on the stage's bottom edge: the overlays render outside the scaled stage. */
 .anchor {
   position: fixed;

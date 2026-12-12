@@ -34,7 +34,9 @@ export function Landing() {
   const pageRef = useRef<HTMLDivElement>(null);
 
   // So the arrow keys and Page Down scroll the page straight away.
-  useEffect(() => pageRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    pageRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // The game is played sideways: on a phone, starting it turns the screen.
   const start = () => {
