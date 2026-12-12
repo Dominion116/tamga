@@ -92,7 +92,7 @@ export default function PrivacyPage() {
           <strong>Render</strong> runs our server, and <strong>MongoDB Atlas</strong> stores the records listed above.
         </li>
         <li>
-          <strong>Privy</strong> handles sign-in with email, Google or a wallet, only if you choose to sign in. Privy keeps your sign-in details
+          <strong>Privy</strong> handles sign-in with email or a wallet, only if you choose to sign in. Privy keeps your sign-in details
           and sets its own cookies.
         </li>
         <li>

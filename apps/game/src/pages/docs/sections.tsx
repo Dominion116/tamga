@@ -199,7 +199,7 @@ export const SECTIONS: Section[] = [
               Your progress stays in that browser, and is copied to our server so it is not lost if the page is closed.
             </p>
             <p>
-              <strong>With an account</strong>, you sign in with email, Google or a wallet through Privy, and your progress follows you to any
+              <strong>With an account</strong>, you sign in with your email or a wallet through Privy, and your progress follows you to any
               device. A guest can become an account later in Settings, and keeps everything.
             </p>
           </>

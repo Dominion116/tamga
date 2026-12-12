@@ -61,7 +61,7 @@ A tamga is the seal-mark that Turkic and Mongol steppe clans stamped on their pr
 | D1 | Title **Tamga**. In-world terms: a *seal* is the wax closure, a *tamga* is the mark that makes it a cipher seal. | Story bible §3.2 |
 | D2 | **Frontend: Vite + React + TypeScript for screens and overlays; Phaser for the gameplay viewport only.** | No server rendering needed; Phaser handles sprites, camera and input; React handles UI |
 | D3 | **Contracts: Hardhat, from Zama's `fhevm-hardhat-template`.** | Zama's official tooling, mock FHE for fast tests, the documented Sepolia path |
-| D4 | **Accounts: Privy embedded wallet (email or Google login) for signed-in players; guest mode with a browser-generated wallet.** ⏳ VERIFY Privy's Sepolia support and the option to sign without a confirmation dialog. | One-click play; no popup per move |
+| D4 | **Accounts: Privy embedded wallet (email login) for signed-in players; guest mode with a browser-generated wallet.** ⏳ VERIFY Privy's Sepolia support and the option to sign without a confirmation dialog. | One-click play; no popup per move |
 | D5 | **Backend: Node.js (Fastify + TypeScript) with MongoDB Atlas.** Stores users, guest sessions, cloud saves, faucet drips and friend-seat invites. | User requirement; a small, typed API |
 | D6 | **Art: free asset packs, recoloured into Tamga's two palettes**, with every licence recorded. | User decision; §13 |
 | D7 | Wren is a fixed protagonist, not player-named. | The ending depends on who she is |
@@ -594,7 +594,7 @@ Hosting: **Render** (decided in Phase 9; `render.yaml` at the repo root). Atlas 
 ## 11. Wallets and the FHE client
 
 ### 11.1 Account mode (Privy)
-- Email and Google login create an **embedded EVM wallet** on Sepolia. External wallets (for example MetaMask) are also offered through Privy for players who prefer them.
+- Email login creates an **embedded EVM wallet** on Sepolia. External wallets (for example MetaMask) are also offered through Privy for players who prefer them.
 - The viem `WalletClient` uses Privy's EIP-1193 provider.
 - Game transactions and EIP-712 decryption permits are signed **without a confirmation dialog**, after one up-front consent screen ("Tamga will sign game moves for you on Sepolia testnet."). In `@privy-io/react-auth` 3.x this is `embeddedWallets.showWalletUIs: false` (checked in Phase 10). External wallets still ask, as their owners expect.
 - Privy's package is large, so it loads only when someone signs in or returns signed in; a guest never downloads it.
