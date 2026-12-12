@@ -88,8 +88,7 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
       case 'unsealLink': {
         if (s.phase !== 'unsealing' || s.links.length >= n) throw new Error('No link to unseal');
         if (!local.proof) {
-          await table.send('Asking for the matches and the guesses', 'unsealRing', [id]);
-          const opened = await table.mustFinalize('The matches and the guesses are proven');
+          const { opened } = await table.sendThenOpen('Asking for the matches and the guesses', 'unsealRing', [id], 0, 'The matches and the guesses are proven');
           local.order = opened.values.slice(0, n).map(Number);
           local.guesses = opened.values.slice(n, 2 * n).map(Number);
           local.proof = opened.tx;

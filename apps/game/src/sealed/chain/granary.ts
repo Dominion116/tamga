@@ -73,8 +73,7 @@ export const granaryChain: ChainRules<'granary', NightsLocal> = {
       }
       case 'morning': {
         if (s.phase !== 'night') throw new Error('Not dawn yet');
-        const { tx } = await table.send(`${night}: the stock is counted and regrows`, 'dawn', [id], 3);
-        const opened = await table.mustFinalize(`${night}: the morning bell`);
+        const { tx, opened } = await table.sendThenOpen(`${night}: the stock is counted and regrows`, 'dawn', [id], 3, `${night}: the morning bell`);
         local.proof = opened.tx;
         const survived = opened.values[0] === 1n;
         const band = BANDS[Number(opened.values[1] ?? 2n)] ?? 'critical';
@@ -154,8 +153,7 @@ export const lanternVoteChain: ChainRules<'lanternVote', VoteLocal> = {
       }
       case 'count': {
         if (s.phase !== 'counting') throw new Error('Not every ballot is in');
-        const { tx } = await table.send('The sealed votes are added up', 'tally', [id]);
-        const opened = await table.mustFinalize('The count is revealed');
+        const { tx, opened } = await table.sendThenOpen('The sealed votes are added up', 'tally', [id], 0, 'The count is revealed');
         local.proof = opened.tx;
         const yes = Number(opened.values[0] ?? 0n);
         table.set({ yes, phase: 'done', result: yes >= s.needed ? 'passed' : 'failed' });
