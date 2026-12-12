@@ -167,7 +167,17 @@ export class ChainTable<S extends TableCommon> {
       chain: sepolia,
     } as never);
     this.stage('confirming');
-    const receipt = await publicClient().waitForTransactionReceipt({ hash, timeout: 240_000 });
+    // The transaction is already sent: a dropped connection while waiting must not look like a failed
+    // move (a retry would send it again, or find the table already moved on). Keep asking for this hash.
+    let receipt: TransactionReceipt | null = null;
+    for (let tries = 0; !receipt; tries += 1) {
+      try {
+        receipt = await publicClient().waitForTransactionReceipt({ hash, timeout: 240_000 });
+      } catch (error) {
+        if (tries >= 6) throw error;
+        await wait(3_000);
+      }
+    }
     if (receipt.status !== 'success') throw new SealError('That move was not accepted.', 'TRANSACTION_REVERTED', receipt);
     const tx: TxRecord = { label, fn: `${functionName}()`, hash, block: Number(receipt.blockNumber), mock: false };
     this.set({ txs: [...this.state.txs, tx], handles: this.state.handles + handles });
