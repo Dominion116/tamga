@@ -22,7 +22,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
       'On your turn, pay 1 coin to burn some of the wick, or skip your turn.',
       'Each turn burns a random amount. Every coin paid goes into the pot.',
       'Whoever burns the last piece wins the pot. The story continues whoever wins.',
-      'Tip: spend lamp oil for a private hint about how much is left.',
+      'Tip: spend 30 lamp oil for a private hint about how much is left. Save some before you sit down: walking and resting on a bench fill the lamp again.',
     ],
     hidden: 'How long the wick is. Nobody can see it, so nobody can wait for the last turn and steal the pot.',
   },

@@ -186,7 +186,7 @@ export const CH1_SCENES: readonly Scene[] = [
       forgotten: { speaker: 'ledger', text: 'I do not know. You do not know. The Bureau does not know. For the first time in eleven years, everyone is equal.', next: 'lamp' },
       lamp: {
         speaker: 'ledger',
-        text: 'During the game, you can spend lamp oil to get a private hint: long, low or almost gone. Only you will see it.',
+        text: 'During the game, you can spend lamp oil to get a private hint: long, low or almost gone. Only you will see it. It costs 30, so save some: walk instead of running, or rest on a bench to fill your lamp.',
         effects: [{ type: 'codex', page: 'noted-own-lamp' }],
         next: 'square',
       },

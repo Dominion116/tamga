@@ -48,7 +48,7 @@ export function LampReading({ what, cost = 0, disabled = false, read, moment }: 
           {current}
         </span>
       )}
-      {!busy && !current && short && <span className={styles.note}>Not enough lamp oil. It refills slowly by itself.</span>}
+      {!busy && !current && short && <span className={styles.note}>Not enough lamp oil. It fills up while you walk, or when you rest on a bench.</span>}
     </div>
   );
 }

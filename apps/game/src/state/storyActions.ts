@@ -208,6 +208,21 @@ export function closeInspect(): void {
   setState((s) => ({ ...s, session: { ...s.session, inspect: null } }));
 }
 
+/**
+ * The first time running drains the lamp low, say what lamp oil is for. Once per game: it is kept
+ * as a flag, so it is not repeated after a reload or a later chapter.
+ */
+export function oilTip(): void {
+  const progress = getState().progress.current;
+  if (!progress || progress.flags['oil-tip']) return;
+  setState((s) => (s.progress.current ? { ...s, progress: { current: rules.setFlag(s.progress.current, 'oil-tip', true) } } : s));
+  toast.show({
+    tone: 'info',
+    title: 'Lamp oil is low',
+    body: 'Save some for hints at the game tables. It fills up again while you walk, or when you rest on a bench.',
+  });
+}
+
 /** Wren tried to open the fifth seal herself: it refused, and she will not earn Never Peeked. */
 export function notePeeked(): void {
   setState((s) => (s.progress.current ? { ...s, progress: { current: rules.setFlag(s.progress.current, 'peeked', true) } } : s));

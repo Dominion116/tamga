@@ -16,7 +16,7 @@ import { setWrenX } from '../state/position';
 import { newProgress } from '../state/progress';
 import { getState, useStore } from '../state/store';
 import { tableAt } from '../state/story';
-import { arriveAt, inspect, openTable, talkTo } from '../state/storyActions';
+import { arriveAt, inspect, oilTip, openTable, talkTo } from '../state/storyActions';
 import styles from './Gameplay.module.css';
 
 /** Play time is banked this often, and when the screen is left. */
@@ -26,6 +26,8 @@ const OIL_SPEND = 25;
 const OIL_REFILL = 10;
 /** Once dry, Wren can run again when the lamp has this much back. */
 const OIL_RECOVERED = 30;
+/** The first time the lamp runs down to this, the game says what the oil is for. */
+const OIL_TIP_AT = 40;
 
 /** What Wren's interact does in each kind of zone. */
 function answer(zone: Zone): void {
@@ -121,12 +123,17 @@ export function Gameplay() {
   // Lamp oil: spent while running, recovered otherwise; a dry lamp stops the running.
   useEffect(() => {
     let canRun = true;
+    let tipped = false;
     const STEP_MS = 100;
     const timer = setInterval(() => {
       if (frozenRef.current) return;
       const { oil } = getState().player;
       const next = running.current ? oil - (OIL_SPEND * STEP_MS) / 1000 : oil + (OIL_REFILL * STEP_MS) / 1000;
       setOil(Math.min(MAX_OIL, next));
+      if (!tipped && running.current && next < OIL_TIP_AT) {
+        tipped = true;
+        oilTip();
+      }
       if (canRun && next <= 0) {
         canRun = false;
         toPhaser.emit('player:stamina', { canRun: false });
