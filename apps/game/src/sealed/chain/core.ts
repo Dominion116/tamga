@@ -8,6 +8,7 @@ import { publicClient, sepolia } from '../../wallet/chain';
 import { getSigner } from '../../wallet/signer';
 import type { Stage, TableCommon, TxRecord } from '../engine';
 import { NotGranted } from '../engine';
+import { clearTrouble, reportTrouble } from '../trouble';
 
 /*
  * The machinery every ChainEngine game shares (PRD §6.4): a table's public state with its
@@ -52,6 +53,16 @@ export function toChainError(error: unknown): Error {
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * How long a reveal is waited for: Zama's relayer is a test service and sometimes slow or briefly
+ * down, and a table cannot go on until its reveal is opened (the contract refuses every new move),
+ * so the game keeps trying for ten minutes, and says so after twenty seconds. (By time, not by
+ * attempts: each attempt can take a while, because Zama's own library retries inside it.)
+ */
+const OPEN_TRIES = 120;
+const OPEN_RETRY_MS = 5_000;
+const SAY_SLOW_MS = 20_000;
 
 /** A public cleartext as a number: booleans are 0 or 1. */
 function asBigint(value: ClearValue): bigint {
@@ -210,14 +221,24 @@ export class ChainTable<S extends TableCommon> {
     const handles = await this.read<readonly Hex[]>('revealHandles', [revealId]);
     this.stage('unsealing');
     let opened: Awaited<ReturnType<typeof publicDecrypt>> | null = null;
+    let saidSlow = false;
+    const startedAt = Date.now();
     for (let attempt = 0; !opened; attempt += 1) {
       try {
         opened = await publicDecrypt(handles);
       } catch (error) {
-        if (attempt >= 23) throw error;
-        await wait(5_000);
+        if (attempt >= OPEN_TRIES) throw error;
+        if (!saidSlow && Date.now() - startedAt > SAY_SLOW_MS) {
+          saidSlow = true;
+          reportTrouble({
+            words: 'Zama’s network is slow to open this result. Still trying…',
+            detail: error instanceof Error ? error.message : String(error),
+          });
+        }
+        await wait(OPEN_RETRY_MS);
       }
     }
+    if (saidSlow) clearTrouble();
     const { tx } = await this.send(label, 'finalize', [revealId, opened.abiEncoded, opened.proof]);
     const values = handles.map((h) => asBigint(byHandle(opened.values, h)));
     return { values, tx };

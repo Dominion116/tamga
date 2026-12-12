@@ -38,8 +38,9 @@ export function App() {
   const hash = useHash();
   const path = usePath();
   const Page = PAGES[path];
-  // The storage notice shows on the documents and on the way in, never over a game being played.
-  const notice = useStore((s) => s.session.screen === 'landing' || s.session.screen === 'menu');
+  // The storage notice shows on the documents and on the way in, never over a game being played, and
+  // never over a window: the Judge's Path opens a game table over the menu.
+  const notice = useStore((s) => (s.session.screen === 'landing' || s.session.screen === 'menu') && s.session.overlays.length === 0);
   const privy = useStore((s) => s.session.privy);
   useApplySettings();
   useEffect(resumeAtBoot, []);

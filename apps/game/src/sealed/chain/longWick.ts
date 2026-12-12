@@ -1,5 +1,5 @@
 import type { Hex } from 'viem';
-import type { LongWickState } from '../engine';
+import type { ActResult, LongWickState } from '../engine';
 import type { ChainRules } from './ChainEngine';
 
 /*
@@ -9,12 +9,38 @@ import type { ChainRules } from './ChainEngine';
  * on-chain, so sending them reveals nothing.
  */
 
+type Tx = LongWickState['txs'][number];
+type Table = Parameters<ChainRules<'longWick', WickLocal>['act']>[0];
+
 interface WickLocal {
   /** Who sparked, in order: the log's burns are matched to them. */
   sparkSeats: number[];
+  /**
+   * A spark that is mined but whose reveal has not been opened yet. The contract refuses every new
+   * move until it is, so a retry opens it (settleSpark) instead of sending the same spark again.
+   */
+  awaiting: { seat: number; tx: Tx } | null;
   /** The burn log's finalize, and the wick's length it unsealed. */
   proof: LongWickState['txs'][number] | null;
   length: number;
+}
+
+/** Opens a spark's reveal and applies it to the table: did the wick burn out, and whose turn is next. */
+async function settleSpark(table: Table, local: WickLocal, seat: number, tx: Tx): Promise<ActResult> {
+  const s = table.state;
+  const name = s.seats[seat]?.name ?? 'Someone';
+  const opened = await table.mustFinalize(`${name}’s turn is revealed`);
+  local.awaiting = null;
+  const burst = opened.values[0] === 1n;
+  table.set({
+    sparks: s.sparks + 1,
+    pot: s.pot + 1,
+    last: { seat, burst },
+    burning: !burst,
+    winner: burst ? seat : null,
+    turn: burst ? s.turn : (seat + 1) % s.seats.length,
+  });
+  return { tx, reveal: { label: `${name}’s turn`, value: burst ? 'BURNED OUT' : 'Still burning', tx: opened.tx } };
 }
 
 export const longWickChain: ChainRules<'longWick', WickLocal> = {
@@ -41,10 +67,13 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
     const { receipt, tx } = await table.send('The Moon Well draws the wick', 'createTable', [seats.length], 3);
     table.tableIdFrom(receipt);
     table.set({ drawBlock: tx.block });
-    return { sparkSeats: [], proof: null, length: 0 };
+    return { sparkSeats: [], awaiting: null, proof: null, length: 0 };
   },
 
   async act(table, local, action) {
+    // A spark whose reveal never finished: open it now. This is how a table recovers when Zama's
+    // relayer let go for a while, instead of trying the same spark again and being refused.
+    if (local.awaiting) return settleSpark(table, local, local.awaiting.seat, local.awaiting.tx);
     const s = table.state;
     if (!s.burning || action.seat !== s.turn) throw new Error('Not this seat’s turn');
     const next = (s.turn + 1) % s.seats.length;
@@ -57,17 +86,8 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
 
     const { tx } = await table.send(`${name} takes a turn`, 'spark', [table.tableId, action.seat], 2);
     local.sparkSeats.push(action.seat);
-    const opened = await table.mustFinalize(`${name}’s turn is revealed`);
-    const burst = opened.values[0] === 1n;
-    table.set({
-      sparks: s.sparks + 1,
-      pot: s.pot + 1,
-      last: { seat: action.seat, burst },
-      burning: !burst,
-      winner: burst ? action.seat : null,
-      turn: burst ? s.turn : next,
-    });
-    return { tx, reveal: { label: `${name}’s turn`, value: burst ? 'BURNED OUT' : 'Still burning', tx: opened.tx } };
+    local.awaiting = { seat: action.seat, tx };
+    return settleSpark(table, local, action.seat, tx);
   },
 
   async readOwn(table) {
