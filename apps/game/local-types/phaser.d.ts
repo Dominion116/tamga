@@ -22,7 +22,7 @@ declare namespace Phaser {
     type Animation = any;
   }
   namespace Scenes {
-    const Events: { SHUTDOWN: string };
+    const Events: { SHUTDOWN: string; DESTROY: string };
   }
   namespace Input {
     namespace Keyboard {

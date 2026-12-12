@@ -45,5 +45,7 @@ export function setView(game: Phaser.Game, { width, height, zoom }: View): void 
 }
 
 export function destroyGame(game: Phaser.Game): void {
+  // Let each scene go of the bridge first: destroying a game does not shut its scenes down.
+  game.scene.getScenes(false).forEach((scene: Phaser.Scene) => (scene as unknown as { dispose?: () => void }).dispose?.());
   game.destroy(true);
 }

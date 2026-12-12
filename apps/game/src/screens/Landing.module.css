@@ -214,6 +214,38 @@
   padding-inline: var(--s-12);
 }
 
+/* "Scroll", bouncing at the bottom of the first screen, so nobody misses that the page goes on. */
+.scrollHint {
+  position: absolute;
+  right: 0;
+  bottom: calc(8 * var(--px));
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  width: max-content;
+  min-height: var(--tap);
+  margin-inline: auto;
+  padding: var(--s-2) var(--s-4);
+  border: 0;
+  background: transparent;
+  color: var(--candle-200);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  text-shadow: var(--px) var(--px) 0 var(--ink-950);
+  text-transform: uppercase;
+  animation: hint 1.2s steps(4, jump-none) infinite alternate;
+}
+
+@media (hover: hover) {
+  .scrollHint:hover {
+    color: var(--candle-100);
+  }
+}
+
 .cast {
   position: relative;
   display: flex;
@@ -560,6 +592,7 @@
 :root[data-motion='reduced'] .mark,
 :root[data-motion='reduced'] .tagline,
 :root[data-motion='reduced'] .builtOn,
+:root[data-motion='reduced'] .scrollHint,
 :root[data-motion='reduced'] .intro > .start,
 :root[data-motion='reduced'] .lives > svg,
 :root[data-motion='reduced'] .person,
@@ -685,5 +718,12 @@
       inset 0 0 0 var(--px) rgb(242 185 80 / 0.35),
       0 0 0 var(--px) var(--candle-600),
       var(--drop);
+  }
+}
+
+/* The Scroll hint's bounce: down a few pixels and back, in steps like the rest of the page. */
+@keyframes hint {
+  to {
+    transform: translateY(calc(4 * var(--px)));
   }
 }
