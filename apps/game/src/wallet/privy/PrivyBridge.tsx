@@ -7,7 +7,7 @@ import { publishPrivy, reportLoginError } from './link';
 
 /*
  * Privy (PRD §11.1), loaded only when a player signs in or comes back signed in: its package is
- * large, and a guest never needs it. Email, Google or an external wallet; email and Google make an
+ * large, and a guest never needs it. Email or an external wallet; email makes an
  * embedded wallet on Sepolia. showWalletUIs: false lets the embedded wallet sign game moves and
  * decryption permits without a dialog each time, after the game's own consent screen.
  */
@@ -48,7 +48,7 @@ export default function PrivyBridge() {
     <PrivyProvider
       appId={PRIVY_APP_ID}
       config={{
-        loginMethods: ['email', 'google', 'wallet'],
+        loginMethods: ['email', 'wallet'],
         appearance: { theme: 'dark', accentColor: '#e8a33d', landingHeader: 'Sign in to Tamga' },
         defaultChain: sepolia,
         supportedChains: [sepolia],

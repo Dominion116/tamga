@@ -28,7 +28,7 @@ export function FirstVisitChoice() {
             Sign in
           </PixelButton>
           <p className={styles.text}>
-            {accountsEnabled ? 'Use email, Google or a wallet, and play on any device.' : 'Accounts are not available yet.'}
+            {accountsEnabled ? 'Use your email or a wallet, and play on any device.' : 'Accounts are not available yet.'}
           </p>
         </div>
       </div>
