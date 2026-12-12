@@ -225,18 +225,40 @@ export class ChainTable<S extends TableCommon> {
    * Opens the table's pending reveal, if any: public decryption through the relayer (retried while
    * the coprocessor catches up), then finalize on-chain. Null when nothing is pending.
    */
-  async finalize(label: string): Promise<Opened | null> {
-    const table = await this.read<{ pendingReveal: bigint }>('getTable', [this.tableId]);
-    const revealId = table.pendingReveal;
-    if (revealId === 0n) return null;
-    const handles = await this.read<readonly Hex[]>('revealHandles', [revealId]);
+  async finalize(label: string, expectReveal = false): Promise<Opened | null> {
+    // The public node behind the game's reads is several servers, and one can be a block behind: right
+    // after the move is mined, it may not show the new reveal yet (the id, or its handles). Decrypting
+    // an empty list "works" and sends empty values, which the contract refuses (BadCleartexts), so a
+    // reveal that is expected is waited for, and one with no handles is never decrypted.
+    let revealId = 0n;
+    let handles: readonly Hex[] = [];
+    for (let look = 0; look < 12; look += 1) {
+      const table = await this.read<{ pendingReveal: bigint }>('getTable', [this.tableId]);
+      revealId = table.pendingReveal;
+      if (revealId !== 0n) {
+        handles = await this.read<readonly Hex[]>('revealHandles', [revealId]);
+        if (handles.length > 0) break;
+      } else if (!expectReveal) {
+        return null;
+      }
+      await wait(1500);
+    }
+    if (revealId === 0n && !expectReveal) return null;
+    if (revealId === 0n || handles.length === 0) {
+      throw new SealError('The result is not on the network yet. Try again in a moment.', 'NO_REVEAL', null);
+    }
     this.stage('unsealing');
     let opened: Awaited<ReturnType<typeof publicDecrypt>> | null = null;
     let saidSlow = false;
     const startedAt = Date.now();
     for (let attempt = 0; !opened; attempt += 1) {
       try {
-        opened = await publicDecrypt(handles);
+        const answer = await publicDecrypt(handles);
+        // The contract wants exactly 32 bytes for each handle; anything else is a bad answer, so ask again.
+        if ((answer.abiEncoded.length - 2) / 2 !== handles.length * 32) {
+          throw new SealError('The result came back incomplete. Trying again.', 'INCOMPLETE', null);
+        }
+        opened = answer;
       } catch (error) {
         if (attempt >= OPEN_TRIES) throw error;
         if (!saidSlow && Date.now() - startedAt > SAY_SLOW_MS) {
@@ -255,9 +277,31 @@ export class ChainTable<S extends TableCommon> {
     return { values, tx };
   }
 
+  /** True while a reveal is waiting to be opened (a move that was mined but not yet revealed). */
+  async hasPendingReveal(): Promise<boolean> {
+    const table = await this.read<{ pendingReveal: bigint }>('getTable', [this.tableId]);
+    return table.pendingReveal !== 0n;
+  }
+
+  /**
+   * Sends a move that asks for a reveal, then opens it. If a reveal is already waiting (the move was
+   * mined on an earlier try but its opening failed), the move is not sent again: that one is opened.
+   */
+  async sendThenOpen(
+    label: string,
+    functionName: string,
+    args: readonly unknown[],
+    handles: number,
+    openLabel: string,
+  ): Promise<{ tx: TxRecord | null; opened: Opened }> {
+    let tx: TxRecord | null = null;
+    if (!(await this.hasPendingReveal())) tx = (await this.send(label, functionName, args, handles)).tx;
+    return { tx, opened: await this.mustFinalize(openLabel) };
+  }
+
   /** Like finalize, for a reveal the rules know is pending. */
   async mustFinalize(label: string): Promise<Opened> {
-    const opened = await this.finalize(label);
+    const opened = await this.finalize(label, true);
     if (!opened) throw new SealError('There was no seal to open.', 'NO_REVEAL', null);
     return opened;
   }

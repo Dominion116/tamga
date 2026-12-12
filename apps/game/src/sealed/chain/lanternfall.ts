@@ -51,9 +51,13 @@ export const lanternfallChain: ChainRules<'lanternfall', FallLocal> = {
   async act(table, local, action) {
     const s = table.state;
     if (s.phase !== 'move') throw new Error('The floors are crossed');
-    const sealed = await table.seal([{ type: 'euint8', value: BigInt(DIRS[action.dir]) }]);
-    const { tx } = await table.send(`Floor ${s.floor + 1}, turn ${s.turn + 1}: a sealed step`, 'move', [table.tableId, sealed.handles[0], sealed.inputProof], 2);
     const turn = s.turn + 1;
+    let tx: TxRecord | null = null;
+    // A step already mined whose answer was not opened: open that one instead of sending another.
+    if (!(await table.hasPendingReveal())) {
+      const sealed = await table.seal([{ type: 'euint8', value: BigInt(DIRS[action.dir]) }]);
+      tx = (await table.send(`Floor ${s.floor + 1}, turn ${turn}: a sealed step`, 'move', [table.tableId, sealed.handles[0], sealed.inputProof], 2)).tx;
+    }
     const opened = await table.mustFinalize(`Floor ${s.floor + 1}, turn ${turn}: the lanterns answer`);
     local.proof = opened.tx;
     const [caughtBit, stairsBit, ...rest] = opened.values;

@@ -139,8 +139,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
           await applyCall(table, local, call);
           return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'Your friend', value: CALL_WORDS[call], tx: made } } : { tx: null };
         }
-        const { tx } = await table.send(`${gate}: the inspector decides`, 'inspectorMove', [id], 1);
-        const opened = await table.mustFinalize(`${gate}: the decision is revealed`);
+        const { tx, opened } = await table.sendThenOpen(`${gate}: the inspector decides`, 'inspectorMove', [id], 1, `${gate}: the decision is revealed`);
         const call = CALLS[Number(opened.values[0] ?? 0n)] ?? 'wave';
         await applyCall(table, local, call);
         return { tx, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: opened.tx } };
@@ -160,9 +159,13 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
       case 'ask': {
         if (s.phase !== 'inspect') throw new Error('No inspection now');
         let tx: TxRecord | null = null;
-        if (local.friend) await awaitFriend(table, PHASE.inspect);
-        else tx = (await table.send(`${gate}: the crate is checked`, 'inspect', [id], 1)).tx;
-        const opened = await table.mustFinalize(`${gate}: the crate answers`);
+        let opened;
+        if (local.friend) {
+          await awaitFriend(table, PHASE.inspect);
+          opened = await table.mustFinalize(`${gate}: the crate answers`);
+        } else {
+          ({ tx, opened } = await table.sendThenOpen(`${gate}: the crate is checked`, 'inspect', [id], 1, `${gate}: the crate answers`));
+        }
         const honest = opened.values[0] === 0n;
         local.proof = opened.tx;
         await settle(table, local, honest ? 'honest' : 'lied');

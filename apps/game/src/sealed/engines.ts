@@ -32,6 +32,30 @@ export function setForceStandIn(on: boolean): void {
 
 type Engine<G extends EngineGame> = SealedGameEngine<G> & { close(ref: TableRef<G>): void };
 
+type ChainModule = typeof import('./chain');
+let chainModule: Promise<ChainModule | null> | null = null;
+
+/**
+ * The blockchain code is its own file, fetched when the first table opens. A flaky connection, or a
+ * tab left open across an update (the old file is gone), makes that fetch fail; unhandled, the table
+ * never opened and the board sat empty. So it is tried three times, and if it still fails the table
+ * is played in practice mode and says why.
+ */
+function loadChain(): Promise<ChainModule | null> {
+  chainModule ??= (async () => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await import('./chain');
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+      }
+    }
+    chainModule = null;
+    return null;
+  })();
+  return chainModule;
+}
+
 /**
  * The gas one table of each game takes, from the scripted rounds on the mock (docs/contracts-gas.md),
  * rounded up. A table goes to Sepolia only when the purse covers it at today's gas price, with
@@ -59,8 +83,11 @@ async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words
   if (!contractsDeployed) return { mode: 'standIn', words: null };
   const signer = getSigner();
   if (!signer) return { mode: 'standIn', words: 'You are playing in practice mode. To play on the live network, choose “Play as guest” or sign in.' };
-  const { chainReachable } = await import('./chain');
-  if (!(await chainReachable())) return { mode: 'offline', words: 'The network can’t be reached, so you are playing in practice mode.' };
+  const chain = await loadChain();
+  if (!chain) {
+    return { mode: 'offline', words: 'The live network code could not be loaded, so you are playing in practice mode. Reload the page to try again.' };
+  }
+  if (!(await chain.chainReachable())) return { mode: 'offline', words: 'The network can’t be reached, so you are playing in practice mode.' };
   const need = await purseNeed(game);
   const short = (wei: bigint | null) => wei === null || wei < need;
   let wei = await balanceOf(signer.address).catch(() => null);
@@ -105,8 +132,8 @@ class SwitchEngine<G extends EngineGame> implements Engine<G> {
     const reason = await standInReason(this.game);
     let engine: Engine<G> = this.mock;
     if (!reason) {
-      const { chainEngine } = await import('./chain');
-      engine = (chainEngine(this.game) as Engine<G> | null) ?? this.mock;
+      const chain = await loadChain();
+      engine = (chain?.chainEngine(this.game) as Engine<G> | null | undefined) ?? this.mock;
     }
     setTableMode(engine === this.mock ? (reason?.mode ?? 'standIn') : 'chain');
     if (reason?.words) reportTrouble({ words: reason.words, detail: reason.mode });

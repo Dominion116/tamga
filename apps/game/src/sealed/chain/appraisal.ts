@@ -54,8 +54,7 @@ export const appraisalChain: ChainRules<'appraisal', HandLocal> = {
     switch (action.type) {
       case 'silas': {
         if (s.phase !== 'silas') throw new Error('Not Silas’s turn');
-        const { tx } = await table.send(`${round}: Silas chooses his move`, 'silasMove', [id], 1);
-        const opened = await table.mustFinalize(`${round}: Silas’s move is shown`);
+        const { tx, opened } = await table.sendThenOpen(`${round}: Silas chooses his move`, 'silasMove', [id], 1, `${round}: Silas’s move is shown`);
         const move = SILAS[Number(opened.values[0] ?? 0n)] ?? 'hold';
         table.set({ silas: [...s.silas, move], phase: 'wren' });
         return { tx, reveal: { label: `${round}: Silas…`, value: SILAS_WORDS[move], tx: opened.tx } };
@@ -77,8 +76,7 @@ export const appraisalChain: ChainRules<'appraisal', HandLocal> = {
       }
       case 'unseal': {
         if (s.phase !== 'reveal') throw new Error('The rounds are not over');
-        await table.send('Both cards are turned over', 'unseal', [id]);
-        const opened = await table.mustFinalize('Both cards are revealed');
+        const { opened } = await table.sendThenOpen('Both cards are turned over', 'unseal', [id], 0, 'Both cards are revealed');
         local.proof = opened.tx;
         const wren = Number(opened.values[0] ?? 0n);
         const silas = Number(opened.values[1] ?? 0n);
