@@ -10,7 +10,11 @@ export function DialogueHistory({ onClose }: OverlayProps) {
   const log = useStore((s) => s.session.log);
   const endRef = useRef<HTMLLIElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), []);
+  // In braces on purpose: Chrome's scrollIntoView now returns a promise, and an effect that returns
+  // one is taken for cleanup code, which crashes the page when this window closes.
+  useEffect(() => {
+    void endRef.current?.scrollIntoView({ block: 'end' });
+  }, []);
 
   return (
     <Modal

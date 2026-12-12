@@ -19,10 +19,11 @@ const PAGE_CHARS = 160;
 
 /**
  * The dialogue box (PRD §5.7): the speaker's portrait (Wren's on the right, whoever she is talking
- * to on the left) and name on a brass tab, the line typed out page by page,
- * ▼ when a page is done, and the choices at the end of a line, greyed out with the reason when
- * their condition is not met. Enter, Space or E (A on a pad, a tap) moves on: the first press
- * finishes the page, the next turns it. 1–4 pick a choice; H opens the history.
+ * to on the left) and name on a brass tab, the line typed out,
+ * ▼ when it is done, and the choices at the end of a line, greyed out with the reason when
+ * their condition is not met. Enter, Space or E (A on a pad), or a click or tap anywhere, moves on:
+ * the first press shows the whole line at once, however long, and the next goes to the next line.
+ * 1–4 pick a choice; H opens the history.
  */
 export function DialogueBox(_: OverlayProps) {
   const dialogue = useStore((s) => s.session.dialogue);
@@ -37,12 +38,15 @@ export function DialogueBox(_: OverlayProps) {
   const key = dialogue ? `${dialogue.scene ?? 'idle'}:${dialogue.node}` : '';
   const pages = useMemo(() => (node ? paginate(node.text, Math.round(PAGE_CHARS / textSize)) : []), [node, textSize]);
   const [pos, setPos] = useState({ key, page: 0 });
-  const page = pos.key === key ? pos.page : 0;
-  const text = pages[page] ?? '';
-  const lastPage = page >= pages.length - 1;
+  // Set when a press skips ahead: the whole line, every page of it, is on screen at once.
+  const [fullKey, setFullKey] = useState('');
+  const full = fullKey === key;
+  const page = full ? Math.max(0, pages.length - 1) : pos.key === key ? pos.page : 0;
+  const text = full ? (node?.text ?? '') : (pages[page] ?? '');
+  const lastPage = full || page >= pages.length - 1;
 
   // The typewriter. Its count belongs to one page of one node, so a new line never starts "done".
-  const instant = speed === 'instant' || reduced;
+  const instant = speed === 'instant' || reduced || full;
   const pageId = `${key}#${page}`;
   const [typed, setTyped] = useState({ id: pageId, n: 0 });
   const shown = instant ? text.length : typed.id === pageId ? typed.n : 0;
@@ -63,7 +67,7 @@ export function DialogueBox(_: OverlayProps) {
   const showChoices = lastPage && done && choices.length > 0;
 
   const press = () => {
-    if (!done) setTyped({ id: pageId, n: text.length });
+    if (!done) setFullKey(key);
     else if (!lastPage) setPos({ key, page: page + 1 });
     else if (choices.length === 0) advance();
   };
@@ -115,7 +119,10 @@ export function DialogueBox(_: OverlayProps) {
   const narrator = speaker === 'narrator';
 
   return (
-    <div className={styles.anchor}>
+    <>
+      {/* Any click or tap on the screen moves on, not only one on the box. */}
+      <div className={styles.catcher} onClick={() => pressRef.current()} aria-hidden="true" />
+      <div className={styles.anchor}>
       {!narrator && (
         <p className={styles.name} data-side={speaker === 'wren' ? 'right' : 'left'}>
           {NPC_NAMES[speaker]}
@@ -186,5 +193,6 @@ export function DialogueBox(_: OverlayProps) {
         </div>
       </div>
     </div>
+    </>
   );
 }
