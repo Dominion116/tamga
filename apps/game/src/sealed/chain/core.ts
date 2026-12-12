@@ -217,7 +217,16 @@ export class ChainTable<S extends TableCommon> {
   /** Seals values for this contract, bound to the player's address. */
   async seal(values: readonly EncryptInput[]): Promise<{ handles: readonly Hex[]; inputProof: Hex }> {
     this.stage('sealing');
-    return encrypt(this.address, values);
+    // Nothing is sent yet, so a busy or unreachable server is safe to ask again a few times.
+    for (let tries = 0; ; tries += 1) {
+      try {
+        return await encrypt(this.address, values);
+      } catch (error) {
+        const code = error instanceof SealError ? error.code : '';
+        if (tries >= 3 || !['RELAYER_REQUEST_FAILED', 'ENCRYPT_OFFLOAD_UNAVAILABLE', 'NETWORK'].includes(code)) throw error;
+        await wait(3_000);
+      }
+    }
   }
 
   /** Reads a value by the player's own lamp. A refusal is NotGranted: the seal is not addressed to them. */
