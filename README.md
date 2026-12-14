@@ -175,6 +175,13 @@ theirs. A right guess scores a point, and so does a giver nobody guessed. Then t
 
 Every unsealing in the game ends with a VERIFIED stamp and a transaction link.
 
+![A verified reveal: the Long Wick burned out, live on Sepolia](docs/screenshots/verified-reveal.png)
+
+*A real reveal on Sepolia: the wick burned out, and Ledger's VERIFIED stamp links to the transaction (block 12338619).
+Open **Technical details** under any board for every transaction in the round:*
+
+![Technical details: the contract calls and their transactions](docs/screenshots/verified-reveal-details.png)
+
 1. **Open the link.** It is a `finalize(revealId, cleartexts, proof)` call on the game's contract, and
    it emits `Revealed(revealId, tableId, kind)`.
 2. **Trust the check, not the client.** `finalize` runs `FHE.checkSignatures`: the KMS signatures must
