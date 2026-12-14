@@ -219,7 +219,7 @@ export interface AppraisalState extends TableCommon {
 
 export type AppraisalAction = { type: 'silas' } | { type: 'wren'; move: AppraisalMove } | { type: 'unseal' };
 
-// ── The Gift Ring (Chapter V) ────────────────────────────────────────────────
+// ── The Gift Ring (Chapter III) ────────────────────────────────────────────────
 
 export interface GiftRingLink {
   giver: number;

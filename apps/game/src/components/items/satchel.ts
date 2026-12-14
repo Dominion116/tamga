@@ -18,7 +18,7 @@ export interface SatchelEntry {
   readable: boolean;
 }
 
-const COLLECTIBLE_ICONS: Partial<Record<ChapterId, IconId>> = { ch1: 'stub', ch2: 'scrap', ch3: 'tally', ch4: 'folio' };
+const COLLECTIBLE_ICONS: Partial<Record<ChapterId, IconId>> = { ch1: 'stub', ch2: 'scrap' };
 
 /** Everything Wren carries, items first in story order, then the collectibles she has found. */
 export function satchel(progress: Progress): SatchelEntry[] {

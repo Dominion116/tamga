@@ -49,8 +49,8 @@ export type RingPart = 'evening' | 'waiting' | 'morning';
 
 /** Which sitting this is, from the story so far. */
 export function ringPart(done: readonly string[]): RingPart {
-  if (!done.includes('ch5-gift-ring')) return 'evening';
-  return done.includes('ch5-last-seal') ? 'morning' : 'waiting';
+  if (!done.includes('ch3-gift-ring')) return 'evening';
+  return done.includes('ch3-last-seal') ? 'morning' : 'waiting';
 }
 
 /**

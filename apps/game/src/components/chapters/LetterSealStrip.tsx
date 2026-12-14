@@ -2,7 +2,7 @@ import type { WaxSealState } from './WaxSeal';
 import { WaxSeal } from './WaxSeal';
 import styles from './LetterSealStrip.module.css';
 
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V'] as const;
+const NUMERALS = ['I', 'II', 'III'] as const;
 
 interface LetterSealStripProps {
   /** Seal indices (1–5) granted so far. */
@@ -14,10 +14,10 @@ interface LetterSealStripProps {
   numerals?: boolean;
 }
 
-/** The five seals on Tamsin's letter, I to V (PRD §5.4, story bible §6). */
+/** The three seals on Tamsin's letter, I to III (PRD §5.4, story bible §6). */
 export function LetterSealStrip({ opened, cracking, onCracked, numerals = false }: LetterSealStripProps) {
   return (
-    <ol className={styles.strip} aria-label={`Tamsin’s letter: ${opened.length} of 5 seals granted`}>
+    <ol className={styles.strip} aria-label={`Tamsin’s letter: ${opened.length} of 3 seals granted`}>
       {NUMERALS.map((numeral, i) => {
         const index = i + 1;
         const state: WaxSealState = index === cracking ? 'cracking' : opened.includes(index) ? 'pressed' : 'blank';

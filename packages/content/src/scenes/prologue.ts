@@ -153,7 +153,7 @@ export const PROLOGUE_SCENES: readonly Scene[] = [
       deliver: {
         speaker: 'tamsin',
         portrait: 'worried',
-        text: 'Take this letter to Orrin Vale, the Governor, on Midwinter’s Eve. Not before. My friends can open the first four seals for you. The fifth is only for him.',
+        text: 'Take this letter to Orrin Vale, the Governor, on Midwinter’s Eve. Not before. My friends can open the first two seals for you. The fifth is only for him.',
         choices: [
           { label: 'Why him?', next: 'who' },
           { label: 'I’ll get you out of there.', next: 'out' },

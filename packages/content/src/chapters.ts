@@ -1,7 +1,7 @@
 import type { Chapter } from './types';
 
 /**
- * The Prologue and the five chapters (PRD §7.3), from the story bible (draft 2, 6 Dec 2026).
+ * The Prologue and the three chapters (PRD §7.3), from the story bible (draft 2, 6 Dec 2026).
  * Screens render whatever is here; no component imports a specific chapter.
  */
 export const CHAPTERS: readonly Chapter[] = [
@@ -74,56 +74,6 @@ export const CHAPTERS: readonly Chapter[] = [
   {
     id: 'ch3',
     number: 3,
-    title: 'The Millreach',
-    description: 'Help a hungry village share its food, then hold a secret vote.',
-    summary:
-      'With the food store hidden, nobody panicked and everyone ate. The village voted in secret to end the Glass Law. Then you learned that Tamsin once taught Silas to cheat, and the Bureau arrested your friends.',
-    theme: 'Private choices, public results',
-    ward: 'millreach',
-    nights: 'Nights 6–5',
-    art: { card: null, complete: null, palette: { glass: 0.55, candle: 0.45 } },
-    locations: ['mill-green', 'glass-granary', 'hesper-farmhouse', 'meeting-barn', 'millreach-moon-well'],
-    objectives: ['ch3-hide-press', 'ch3-granary-nights', 'ch3-petition', 'ch3-lantern-vote'],
-    collectibles: ['ch3-grain-tally-1', 'ch3-grain-tally-2', 'ch3-grain-tally-3', 'ch3-grain-tally-4', 'ch3-grain-tally-5'],
-    scenes: ['ch3-arrival', 'ch3-hesper', 'ch3-granary', 'ch3-granary-dawn', 'ch3-petition', 'ch3-vote', 'ch3-count'],
-    sealedGames: ['granary', 'lanternVote'],
-    letterSeal: {
-      index: 3,
-      grantedBy: 'hesper',
-      fragment:
-        'I have never told anyone this. The clerk who passed those coins learned his tricks from me. He was a clever boy, and I taught him to cheat because I thought it was funny. His name is Silas Crane. You made him your Head of Records. I made him a cheat first.',
-    },
-    unlockCondition: { type: 'chapterComplete', chapter: 'ch2' },
-  },
-  {
-    id: 'ch4',
-    number: 4,
-    title: 'The Glass Spire',
-    description: 'Sneak into the Bureau’s tower, free your friends and expose Silas Crane.',
-    summary:
-      'You freed your friends and beat Silas in a game he could not cheat. Ledger’s records proved his crimes, and he was arrested. But Governor Orrin still believes in the Glass Law.',
-    theme: 'A referee that cannot be bribed',
-    ward: 'spire',
-    nights: 'Nights 4–2',
-    // The coldest, brightest palette in the game: the one place the seals glow like coals.
-    art: { card: null, complete: null, palette: { glass: 0.75, candle: 0.25 } },
-    // Wren gets in through the dry Moon Well, so it is the hub.
-    locations: ['spire-moon-well', 'lobby-of-clarity', 'archive-floors', 'prison-gallery', 'clear-room'],
-    objectives: ['ch4-enter-spire', 'ch4-lanternfall', 'ch4-free-prisoners', 'ch4-appraisal', 'ch4-prison-pacts'],
-    collectibles: ['ch4-archive-folio-1', 'ch4-archive-folio-2', 'ch4-archive-folio-3', 'ch4-archive-folio-4', 'ch4-archive-folio-5', 'ch4-archive-folio-6'],
-    scenes: ['ch4-dry-well', 'ch4-lobby', 'ch4-archive', 'ch4-pell-passes', 'ch4-prisoners', 'ch4-clear-room', 'ch4-archive-opens'],
-    sealedGames: ['lanternfall', 'appraisal'],
-    letterSeal: {
-      index: 4,
-      grantedBy: 'ledger',
-      fragment:
-        'You built a city where everyone can see everything. But someone always sees it first, and that person has the power. A seal is fairer. Nobody can look early, not even the person who made it, and anyone can check the result. I made it for you. I’m sorry it took me eleven years.',
-    },
-    unlockCondition: { type: 'chapterComplete', chapter: 'ch3' },
-  },
-  {
-    id: 'ch5',
-    number: 5,
     title: 'The Longest Night',
     description: 'Bring back Midwinter, and deliver Tamsin’s letter at last.',
     summary:
@@ -133,12 +83,12 @@ export const CHAPTERS: readonly Chapter[] = [
     nights: 'Night 1, then Midwinter morning',
     art: { card: null, complete: null, palette: { glass: 0.1, candle: 0.9 } },
     locations: ['spire-lobby', 'lit-market', 'busy-harbour', 'millreach-bonfire', 'spire-door', 'midwinter-square'],
-    objectives: ['ch5-gift-ring', 'ch5-deliveries', 'ch5-last-seal', 'ch5-midwinter-morning', 'ch5-festivals'],
+    objectives: ['ch3-gift-ring', 'ch3-deliveries', 'ch3-last-seal', 'ch3-midwinter-morning', 'ch3-festivals'],
     collectibles: [],
-    scenes: ['ch5-longest-night', 'ch5-the-ring', 'ch5-market', 'ch5-harbour', 'ch5-bonfire', 'ch5-last-seal', 'ch5-morning', 'ch5-curtains'],
+    scenes: ['ch3-longest-night', 'ch3-the-ring', 'ch3-market', 'ch3-harbour', 'ch3-bonfire', 'ch3-last-seal', 'ch3-morning', 'ch3-curtains'],
     sealedGames: ['giftRing'],
-    // The fifth seal is addressed to Orrin Vale and opens for no one else. Its text is never shown.
-    letterSeal: { index: 5, grantedBy: 'orrin', fragment: null },
-    unlockCondition: { type: 'chapterComplete', chapter: 'ch4' },
+    // The last seal is addressed to Orrin Vale and opens for no one else. Its text is never shown.
+    letterSeal: { index: 3, grantedBy: 'orrin', fragment: null },
+    unlockCondition: { type: 'chapterComplete', chapter: 'ch2' },
   },
 ];

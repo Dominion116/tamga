@@ -3,7 +3,7 @@
  * bundle; schemas.ts holds the matching zod schemas and a compile-time check that they agree.
  */
 
-export const CHAPTER_IDS = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5'] as const;
+export const CHAPTER_IDS = ['prologue', 'ch1', 'ch2', 'ch3'] as const;
 export type ChapterId = (typeof CHAPTER_IDS)[number];
 export type ChapterNumber = 0 | 1 | 2 | 3 | 4 | 5;
 
@@ -65,10 +65,10 @@ export interface PaletteWeighting {
 }
 
 export interface LetterSeal {
-  /** Which of the five seals on Tamsin's letter this chapter opens. */
+  /** Which of the three seals on Tamsin's letter this chapter opens. */
   index: 1 | 2 | 3 | 4 | 5;
   grantedBy: NpcId;
-  /** The fragment Wren reads, in Tamsin's voice. Null for the fifth seal, which is never shown. */
+  /** The fragment Wren reads, in Tamsin's voice. Null for the last seal, which is never shown. */
   fragment: string | null;
 }
 

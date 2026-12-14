@@ -51,7 +51,7 @@ export function validateContent(): string[] {
   unique('scenes', SCENES.map((s) => s.id));
   unique('chapter scenes', CHAPTERS.flatMap((c) => c.scenes));
 
-  // Exactly the Prologue and five chapters, in order (PRD §7.1).
+  // Exactly the Prologue and three chapters, in order (PRD §7.1).
   if (CHAPTERS.map((c) => c.id).join() !== CHAPTER_IDS.join()) {
     problems.push(`chapters: expected ${CHAPTER_IDS.join(', ')} in that order`);
   }
@@ -94,13 +94,13 @@ export function validateContent(): string[] {
     }
   });
 
-  // Chapters I–V open seals 1–5, one each, in order; the Prologue opens none.
+  // Chapters I–III open seals 1–3, one each, in order; the Prologue opens none.
   CHAPTERS.forEach((c) => {
     const expected = c.number === 0 ? undefined : c.number;
     if (c.letterSeal?.index !== expected) problems.push(`${c.id}: letter seal should be ${expected ?? 'none'}`);
   });
-  const fifth = CHAPTERS.find((c) => c.letterSeal?.index === 5);
-  if (fifth?.letterSeal?.fragment !== null) problems.push('the fifth seal’s fragment must stay null: it is never shown');
+  const last = CHAPTERS.find((c) => c.letterSeal?.index === 3);
+  if (last?.letterSeal?.fragment !== null) problems.push('the last seal’s fragment must stay null: it is never shown');
 
   // Locations (PRD §7.3): every listed location exists in its own chapter, the hub is there from
   // the start, and every objective, collectible and sealed game sits at exactly one location.
@@ -131,7 +131,7 @@ export function validateContent(): string[] {
     }
   });
   COURIER_ROUTE.forEach((id) => {
-    if (locations.get(id)?.chapter !== 'ch5') problems.push(`courier route: "${id}" is not a Chapter V location`);
+    if (locations.get(id)?.chapter !== 'ch3') problems.push(`courier route: "${id}" is not a Chapter III location`);
   });
 
   problems.push(...validateScenes(SCENES));

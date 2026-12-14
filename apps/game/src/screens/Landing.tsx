@@ -124,7 +124,7 @@ export function Landing() {
             How does it work?
           </h2>
           <p className={styles.lead}>
-            You are Wren, a young courier. Walk around the city, talk to people and play seven short games. In each one, something stays hidden
+            You are Wren, a young courier. Walk around the city, talk to people and play three short games. In each one, something stays hidden
             from everyone, and that is what makes it fair. The hidden values are kept encrypted on the blockchain with Zama’s FHEVM, so nobody
             can peek, not even us.
           </p>

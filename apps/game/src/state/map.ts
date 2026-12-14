@@ -87,9 +87,7 @@ const NIGHTS: Record<ChapterId, { from: number; to: number }> = {
   prologue: { from: 11, to: 11 },
   ch1: { from: 10, to: 9 },
   ch2: { from: 8, to: 7 },
-  ch3: { from: 6, to: 5 },
-  ch4: { from: 4, to: 2 },
-  ch5: { from: 1, to: 0 },
+  ch3: { from: 1, to: 0 },
 };
 
 /**

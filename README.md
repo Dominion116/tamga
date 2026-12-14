@@ -36,10 +36,10 @@ its reveals are verified onchain. *Nothing peeked, everything proven.*
 
 ## Overview
 
-- **A whole story.** A prologue and five chapters, playable from New Game to the Midwinter ending in
-  45–75 minutes, with dialogue, items, notes, a world map and saves. The screen always shows your
+- **A whole story.** A prologue and three chapters, playable from New Game to the Midwinter ending in
+  30–50 minutes, with dialogue, items, notes, a world map and saves. The screen always shows your
   goal and your next step, and every game explains its rules before it starts.
-- **Seven sealed games, six contracts.** Each chapter's game is a contract on Sepolia that keeps its
+- **Three sealed games on Sepolia.** Each chapter's game is a contract on Sepolia that keeps its
   secrets as ciphertexts, computes on them under seal and grants each value only to whoever the
   rules say may read it.
 - **Encryption without jargon.** The story never says "FHE". It talks about sealing something, looking
@@ -58,16 +58,12 @@ its reveals are verified onchain. *Nothing peeked, everything proven.*
 |---|---|---|---|
 | I · The Lamplit Market | **The Long Wick**: burn the last piece of a wick to win the pot | the wick's length, how much each turn burns | if people could see it, they would wait for the last turn and steal the pot |
 | II · Brinehook Docks | **The Tidegates**: get two machine parts past a customs inspector | what is in each crate, the inspector's plan | you can't bluff if the inspector can see inside |
-| III · The Millreach | **Granary Nights**: make a village's food last five nights | what each family takes, how much is left | when people see food running out, they panic and take too much |
-| III · The Millreach | **The Lantern Vote**: pass a petition in a secret vote | every vote | only the total is public, so nobody can be punished for a vote |
-| IV · The Glass Spire | **Lanternfall**: cross three guarded floors without being caught | where Wren is, every move | guards are looking for her, so a visible position ends the game |
-| IV · The Glass Spire | **The Appraisal**: beat Silas with a card you can't see | both cards; each player sees only the other's | the whole game is not knowing your own card |
-| V · The Longest Night | **The Gift Ring**: a secret gift exchange, then guess your giver | who gives to whom, the gifts, the guesses | a surprise only works if nobody knows |
+| III · The Longest Night | **The Gift Ring**: a secret gift exchange, then guess your giver | who gives to whom, the gifts, the guesses | a surprise only works if nobody knows |
 | all | **Wax** (ERC-7984) | every balance | how much money you have is your business |
 
 Each game reveals only what its rules need: whether the wick burned out after each turn, whether a
 checked label is true, the total of a vote, warm or cold for each guard's lantern. The last seal in
-Chapter V is never granted to the player: opening it is a real decryption request that the network
+Chapter III is never granted to the player: opening it is a real decryption request that the network
 refuses (*"This seal is not addressed to you"*). Full details are in [docs/contracts.md](docs/contracts.md).
 
 ## How Tamga meets the judging criteria

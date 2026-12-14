@@ -14,26 +14,24 @@ describe('content', () => {
     const atStart = CHAPTERS.filter((c) => c.unlockCondition.type === 'start').map((c) => c.id);
     expect(atStart).toEqual(['prologue', 'ch1']);
     expect(nextChapter('ch1')?.id).toBe('ch2');
-    expect(nextChapter('ch5')).toBeUndefined();
+    expect(nextChapter('ch3')).toBeUndefined();
   });
 
   it('requires the sealed game in every chapter that has one', () => {
     expect(requiredObjectives('ch1').map((o) => o.id)).toContain('ch1-long-wick');
-    expect(chapterFor('ch5').letterSeal?.fragment).toBeNull();
+    expect(chapterFor('ch3').letterSeal?.fragment).toBeNull();
   });
 
   it('starts each chapter at its hub', () => {
     expect(hubFor('ch1').id).toBe('market-row');
-    expect(hubFor('ch4').id).toBe('spire-moon-well');
+    expect(hubFor('ch3').id).toBe('spire-lobby');
   });
 
-  it('tells the Prologue in three scenes, Chapter I in seven and Chapter II in seven', () => {
+  it('tells the Prologue in three scenes, Chapter I in seven, Chapter II in seven and Chapter III in eight', () => {
     expect(SCENES.filter((s) => s.chapter === 'prologue').map((s) => s.id)).toEqual(chapterFor('prologue').scenes);
     expect(SCENES.filter((s) => s.chapter === 'ch1')).toHaveLength(7);
     expect(SCENES.filter((s) => s.chapter === 'ch2')).toHaveLength(7);
-    expect(SCENES.filter((s) => s.chapter === 'ch3')).toHaveLength(7);
-    expect(SCENES.filter((s) => s.chapter === 'ch4')).toHaveLength(7);
-    expect(SCENES.filter((s) => s.chapter === 'ch5')).toHaveLength(8);
+    expect(SCENES.filter((s) => s.chapter === 'ch3')).toHaveLength(8);
   });
 
   it('catches a broken dialogue graph', () => {

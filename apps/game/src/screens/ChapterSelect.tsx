@@ -27,7 +27,7 @@ function onStripWheel(event: WheelEvent<HTMLDivElement>) {
 }
 
 /**
- * Chapter Select (PRD §5.4): the Prologue and five chapters on one scroll of Vitrea, linked by a
+ * Chapter Select (PRD §5.4): the Prologue and three chapters on one scroll of Vitrea, linked by a
  * candle path that lights up as chapters complete. Works with no save: a new game's view.
  */
 export function ChapterSelect() {
