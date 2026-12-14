@@ -1,7 +1,7 @@
 import { COURIER_ROUTE, locationFor } from '@tamga/content';
 
 /*
- * The dotted courier route through the Chapter 5 gift deliveries (PRD §5.5), drawn inside the
+ * The dotted courier route through the Chapter 3 gift deliveries (PRD §5.5), drawn inside the
  * map's SVG in map pixels: a 2×2 dot every 6 px between the stops, in delivery order. Legs already
  * walked burn gold; the rest wait in dim wax, and the next stop gets a ring.
  */

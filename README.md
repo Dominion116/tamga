@@ -12,7 +12,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-[Overview](#overview) • [The games](#the-sealed-games) • [Judging criteria](#how-tamga-meets-the-judging-criteria) • [Verify a reveal](#how-to-verify-a-reveal) • [Getting started](#getting-started) • [Architecture](#architecture)
+[Overview](#overview) • [Screenshots](#screenshots) • [The games](#the-three-games) • [Judging criteria](#how-tamga-meets-the-judging-criteria) • [Verify a reveal](#how-to-verify-a-reveal) • [Getting started](#getting-started) • [Architecture](#architecture)
 
 </div>
 
@@ -21,7 +21,7 @@ keep anything private. You are Wren, a 17-year-old courier. Tamsin, the inventor
 arrested for making a wax seal that hides a value from everyone and still proves it is honest. You
 carry her letter across the city to the Governor, and change his mind on the way.
 
-Along the way you play seven short games. In each one, something stays hidden from everyone, and
+Along the way you play three short games. In each one, something stays hidden from everyone, and
 that is what makes it fair.
 
 The city stands for a public blockchain, where everyone can see everything, and the seal (the tamga)
@@ -52,26 +52,120 @@ its reveals are verified onchain. *Nothing peeked, everything proven.*
 - **Friction-free entry.** Play as a guest (a key kept in the browser) or sign in with Privy for an
   embedded wallet. A faucet tops up the purse with Sepolia ETH and confidential Wax tokens.
 
-## The sealed games
+## Screenshots
 
-| Chapter | Game and goal | What stays hidden | Why it has to be hidden |
-|---|---|---|---|
-| I · The Lamplit Market | **The Long Wick**: burn the last piece of a wick to win the pot | the wick's length, how much each turn burns | if people could see it, they would wait for the last turn and steal the pot |
-| II · Brinehook Docks | **The Tidegates**: get two machine parts past a customs inspector | what is in each crate, the inspector's plan | you can't bluff if the inspector can see inside |
-| III · The Longest Night | **The Gift Ring**: a secret gift exchange, then guess your giver | who gives to whom, the gifts, the guesses | a surprise only works if nobody knows |
-| all | **Wax** (ERC-7984) | every balance | how much money you have is your business |
+| | |
+|---|---|
+| ![The landing page](docs/screenshots/landing.png) | ![A story scene on the quayside](docs/screenshots/story-dialogue.png) |
+| *The landing page.* | *A story scene. The next step is always shown top right.* |
+| ![The world map, with the next place marked](docs/screenshots/world-map.png) | ![The Long Wick, live on Sepolia](docs/screenshots/long-wick-hidden-round.png) |
+| *The world map. A gold arrow marks where to go next.* | *The Long Wick, live on Sepolia: a hidden wick, chosen at random by the Moon Well.* |
 
-Each game reveals only what its rules need: whether the wick burned out after each turn, whether a
-checked label is true, the total of a vote, warm or cold for each guard's lantern. The last seal in
-Chapter III is never granted to the player: opening it is a real decryption request that the network
-refuses (*"This seal is not addressed to you"*). Full details are in [docs/contracts.md](docs/contracts.md).
+## The three games
+
+Each chapter ends at a table, and each table is a contract on Sepolia. All three share one rule: the
+game keeps its secrets as **ciphertexts**, computes on them while they stay sealed, and unseals only the
+single fact its rules say everyone must see. (The Prologue teaches the idea with Tamsin's seal.)
+
+### How every game uses Zama
+
+| What the game does | The Zama feature behind it |
+|---|---|
+| You pick a hidden value (a crate's contents, a gift) | The browser encrypts it with the Zama relayer SDK. The contract receives `externalEbool` or `externalEuint8` plus an `inputProof` and checks it with `FHE.fromExternal`. |
+| The game draws chance (a wick's length, Grell's plan, the gift ring) | `FHE.randEuint8/16` runs inside the transaction, so nobody, not even the player who sent it, knows the number before it is used. |
+| The game decides something from hidden values | Arithmetic and comparisons on sealed numbers: `FHE.add`, `mul`, `gt`, `ge`, `lt`, `eq`, `xor`, `min`, `max`, and `FHE.select` instead of an `if`. |
+| One player may read a private value (the lamp reading) | The contract grants that single handle to that single address with `FHE.allow`. The player decrypts it in the browser with a signed request (`decryptOwn`). |
+| Everyone must see one fact (burst or not, was the label true) | The contract marks just those handles publicly decryptable. The Zama relayer returns the cleartexts and a KMS proof, and anyone calls `finalize(revealId, cleartexts, proof)`. The contract runs `FHE.checkSignatures`, so a client cannot lie about what was sealed. |
+| Every balance | **Wax** is an ERC-7984 confidential token (OpenZeppelin Confidential Contracts), so balances are encrypted. The faucet drips it. |
+
+The plain-language story never says "FHE": sealing, a private look and a reveal are the three verbs.
+**Technical details** under each board shows the real calls, and each reveal ends with a VERIFIED
+stamp and a transaction link. See [How to verify a reveal](#how-to-verify-a-reveal).
+
+### Chapter I · The Long Wick (`LongWick.sol`)
+
+![The Long Wick, hidden round](docs/screenshots/long-wick-hidden-round.png)
+
+**The game.** A candle wick burns down. On your turn you pay a coin and burn some of it. Whoever burns the last
+bit takes the whole pot. In round 1 the wick is visible, and the story shows why that is unfair: a
+bureau player waits, then burns the last 12 and takes everything. In round 2 the wick is hidden.
+
+**What stays sealed.** The wick's length (`FHE.add(FHE.randEuint16(256), 128)`) and how much each spark
+burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
+
+**How it uses Zama.**
+- Each spark adds the sealed burn to the sealed total and compares it with the sealed length:
+  `burst = FHE.ge(burned, length)`. Only that one yes/no bit is made publicly decryptable and
+  revealed with a proof. Nobody learns how much wick is left.
+- You may take a private look at a rough band (plenty, low or embers). The contract
+  computes it with `FHE.gt`, `FHE.mul` and `FHE.select`, and grants it to you alone.
+- When the wick bursts, the length and every burn are unsealed, so you can check the story was honest.
+
+**Why it has to be sealed.** If anyone could see the wick, they would wait for the last turn and steal the pot.
+
+### Chapter II · The Tidegates (`Tidegate.sol`)
+
+![The Tidegates, a crate sealed and checked by Grell](docs/screenshots/tidegate-board.png)
+
+**The game.** You smuggle two machine parts past three customs gates. At each gate you pack a crate in
+secret (a part inside, or not) and write a label on it, which may be a lie. Grell the inspector waves
+you through, asks for a toll, or opens the crate. A false label that is checked costs you; an honest
+one that is checked pays you. Grell's ear twitches when he plans to check, right three times in four.
+A friend can take Grell's seat from an invite link.
+
+**What stays sealed.** What is in each crate, how many parts have got through, and Grell's choice before
+he makes it.
+
+**How it uses Zama.**
+- Your crate is an encrypted boolean you send as `externalEbool` with its `inputProof`.
+- Grell's decision is drawn under seal: `FHE.randEuint8()` against a threshold that rises with the
+  parts through (`FHE.mul`, `FHE.add`, `FHE.lt`, `FHE.select`). His ear twitch is `FHE.xor` of his
+  plan with a random lie bit, so it is a public hint that is not always true.
+- An inspection unseals exactly one bit: does the crate hold a part? The parts through
+  (`FHE.add`) stay sealed until the last gate, when only the total is unsealed.
+
+**Why it has to be sealed.** You cannot bluff if the inspector can see inside the crate.
+
+### Chapter III · The Gift Ring (`GiftRing.sol`)
+
+![The Gift Ring, a private lamp reading](docs/screenshots/gift-ring-lamp.png)
+
+**The game.** Eight people give each other secret presents. The Moon Well tells each of them who to
+give to, and only they see it. Each person seals a gift, and the next morning everyone guesses who gave
+theirs. A right guess scores a point, and so does a giver nobody guessed. Then the whole ring is revealed.
+
+**What stays sealed.** Who gives to whom, how much each gift holds and every guess.
+
+**How it uses Zama.**
+- Every seat gets a sealed random key (`FHE.randEuint16`). The keys are sorted under seal with a
+  sorting network of 19 compare-and-swaps (`FHE.gt` and `FHE.select`), spread over four transactions.
+  The seat at position k gives to position k+1, so the ring is one cycle and nobody draws themselves.
+- Each giver is granted only their own receiver (`FHE.allow` to one address), which is the lamp reading.
+- Gifts and guesses are encrypted inputs (`externalEuint8`). A gift is clamped to 1 to 5 with `FHE.min` and `FHE.max`.
+  The seven NPC seats draw theirs with `FHE.randEuint8`, so the host learns nothing from triggering them.
+- In the morning the ring and the guesses are unsealed together and scored.
+- **The last seal.** The letter's final seal is addressed to the Governor. The game asks the network to decrypt
+  it for you, and the network refuses (*"This seal is not addressed to you"*): a real access-control
+  denial, shown in the story.
+
+**Why it has to be sealed.** A surprise only works if nobody knows.
+
+### Under all of them: Wax and the shared base
+
+- **`Wax`** is the play token, an ERC-7984. Every balance is encrypted, and only the amount ever
+  minted is public.
+- **`SealedTable`** is the base contract that holds the tables, seats, the reveal pipeline
+  (`RevealRequested` then `finalize`), the turn lock, and the access-control helpers. Every game inherits it.
+- The contracts for four more games (Granary Nights, the Lantern Vote, Lanternfall and the Appraisal) are also
+  deployed and verified on Sepolia, but the story now plays only the three above. Full details are in
+  [docs/contracts.md](docs/contracts.md).
 
 ## How Tamga meets the judging criteria
 
 | Criterion | Where to look |
 |---|---|
 | **Gameplay and UX** | A story people want to finish, plain-language rules before every game, a next step always on screen, a one-click guest start, and the Judge's Path. Every game can also be played offline in a labelled practice mode, so the story never waits on the chain. |
-| **Confidentiality design** | [The table above](#the-sealed-games): every game states what is sealed and why it has to be. Access is granted per value with FHEVM's ACL ([docs/contracts.md](docs/contracts.md)). |
+| **Confidentiality design** | [The games above](#the-three-games): every game states what is sealed and why it has to be. Access is granted per value with FHEVM's ACL ([docs/contracts.md](docs/contracts.md)). |
 | **Fairness** | Every random draw is `FHE.randEuint8/16` inside a transaction (the Moon Well), including NPC choices. Every reveal is a `finalize` call checked with `FHE.checkSignatures`, linked from the VERIFIED stamp. |
 | **Functionality** | A full round of every game plays on Sepolia from the browser. `npm run rounds:sepolia` plays one scripted round of each and records every transaction in [docs/tx-hashes.md](docs/tx-hashes.md). |
 | **Demo quality** | A 3-minute video told through the story, pitched in person. |
@@ -191,7 +285,7 @@ The faucet gives each player 0.05 Sepolia ETH a day, sized from the measured gas
 |---|---|
 | [`apps/game`](apps/game) | the game client: Vite, React 19, Phaser 4, viem, Privy, `@zama-fhe/sdk` |
 | [`apps/api`](apps/api) | the API: Fastify 5, MongoDB Atlas, the faucet and friend invites |
-| [`packages/contracts`](packages/contracts) | Solidity 0.8.27 on FHEVM: `SealedTable`, the six games, `Wax` |
+| [`packages/contracts`](packages/contracts) | Solidity 0.8.27 on FHEVM: `SealedTable`, the game contracts, `Wax` |
 | [`packages/content`](packages/content) | the story as data: chapters, scenes, items, codex, locations |
 | [`packages/shared`](packages/shared) | shared types, contract ABIs and addresses |
 | [`docs`](docs) | contracts, HCU and gas measurements, transactions, asset licences |

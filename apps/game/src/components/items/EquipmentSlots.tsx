@@ -9,7 +9,7 @@ const SLOTS = [
 
 /**
  * What Wren wears (PRD §5.8): the Ring and the Lantern. Owning an item that belongs in a slot puts
- * it there; there is nothing to swap in v1. The Lantern slot fills in Chapter IV.
+ * it there; there is nothing to swap in v1. The Lantern slot is not used in v1.
  */
 export function EquipmentSlots({ entries }: { entries: readonly SatchelEntry[] }) {
   return (

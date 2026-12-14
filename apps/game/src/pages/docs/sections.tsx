@@ -135,7 +135,7 @@ export const SECTIONS: Section[] = [
           Wren, a young courier. Tamsin, the inventor who raised you, is arrested for making a wax seal that hides a value from everyone and still
           proves it is honest. You carry her letter across the city to the Governor, and change his mind on the way.
         </p>
-        <p>Along the way you play seven short games. In each one, something stays hidden from everyone, and that is what makes it fair.</p>
+        <p>Along the way you play three short games. In each one, something stays hidden from everyone, and that is what makes it fair.</p>
       </>
     ),
     parts: [

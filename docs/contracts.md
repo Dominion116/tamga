@@ -1,6 +1,6 @@
 # Tamga's contracts
 
-Seven contracts in `packages/contracts` (PRD §9), on Zama's FHEVM: the play token and six sealed
+Seven contracts in `packages/contracts` (PRD §9), on Zama's FHEVM (the story plays three of the games): the play token and six sealed
 games. Every secret in a game (a wick's length, a crate's piece, a household's take, a courier's
 place, a card, a ring) is a ciphertext handle on-chain. The contract computes on it under seal and
 grants each handle only to whoever the rules say may read it. Values become public only through a

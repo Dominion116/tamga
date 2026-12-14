@@ -27,7 +27,7 @@ Section order follows build priority: **the UI comes first (§5)**, then the sys
 
 ## 1. Product summary
 
-**Tamga** is a 2D pixel-art story adventure in five chapters, set in Vitrea, a winter city where a grieving ruler has made everything glass. Purses, crates, dice, ballots and gift boxes must all be transparent, so nobody can bluff, surprise anyone or keep anything private. Wren, a seventeen-year-old courier, inherits the Tamga Ring. It presses a *tamga*, a brass mark that turns wax into a cipher seal. Anything under a tamga can be played with, added up and compared without anyone opening it, and when it is broken in public, anyone can check the result is genuine.
+**Tamga** is a 2D pixel-art story adventure in a prologue and three chapters, set in Vitrea, a winter city where a grieving ruler has made everything glass. Purses, crates, dice, ballots and gift boxes must all be transparent, so nobody can bluff, surprise anyone or keep anything private. Wren, a seventeen-year-old courier, inherits the Tamga Ring. It presses a *tamga*, a brass mark that turns wax into a cipher seal. Anything under a tamga can be played with, added up and compared without anyone opening it, and when it is broken in public, anyone can check the result is genuine.
 
 Each chapter brings back one kind of game that glass destroyed. Each of those games runs on **Zama's FHEVM on Sepolia**: its hidden state is encrypted onchain, its chance is drawn onchain, and its reveals are verified onchain. The city is an allegory of a public blockchain, and the tamga is FHE. The closing motto, *"Nothing peeked, everything proven,"* is the bounty brief in five words.
 

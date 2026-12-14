@@ -8,7 +8,7 @@ import { between, rng } from './rng';
  * crisp SVG rects from a fixed seed until the painted map exists. The Millreach fields lie to the
  * north-west, the Lower Ring to the south-west, the Glass Spire inside its ring road in the middle,
  * and Brinehook Docks on the harbour to the east. A river runs from the hills to the harbour.
- * `warmth` (0–1) is the share of windows lit; Chapter 5 lights every ward.
+ * `warmth` (0–1) is the share of windows lit; Chapter 3 lights every ward.
  */
 
 interface Rect {
