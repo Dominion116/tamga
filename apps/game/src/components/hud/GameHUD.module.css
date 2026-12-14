@@ -134,6 +134,42 @@
   outline-offset: var(--px);
 }
 
+/* The Map button when the next step is in another place: lit, with a gold arrow bobbing above it. */
+.shortcut[data-point] {
+  position: relative;
+  border-color: var(--candle-300);
+  color: var(--candle-100);
+}
+
+.shortcut[data-point]::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: calc(3 * var(--px));
+  transform: translateX(-50%);
+  border-left: calc(5 * var(--px)) solid transparent;
+  border-right: calc(5 * var(--px)) solid transparent;
+  border-top: calc(6 * var(--px)) solid var(--candle-300);
+  animation: pointDown 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes pointDown {
+  50% {
+    margin-bottom: calc(7 * var(--px));
+  }
+}
+
+:root[data-motion='reduced'] .shortcut[data-point]::before {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .shortcut[data-point]::before {
+    animation: none;
+  }
+}
+
 /* Bottom left, clear of the shortcuts on the right. */
 .prompt {
   position: absolute;

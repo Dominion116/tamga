@@ -86,6 +86,43 @@
   }
 }
 
+/* The next step's place: a gold arrow bobbing above the pin, and the name always shown. */
+.arrow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2 * var(--px));
+  transform: translateX(-50%);
+  border-left: calc(4 * var(--px)) solid transparent;
+  border-right: calc(4 * var(--px)) solid transparent;
+  border-top: calc(5 * var(--px)) solid var(--candle-300);
+  animation: nextBob 0.9s steps(2, jump-none) infinite;
+}
+
+.marker[data-current] .arrow,
+.marker[data-state='current'] .arrow {
+  bottom: calc(100% + 8 * var(--px));
+}
+
+@keyframes nextBob {
+  50% {
+    bottom: calc(100% + 5 * var(--px));
+  }
+}
+
+:root[data-motion='reduced'] .arrow {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .arrow {
+    animation: none;
+  }
+}
+
+.marker[data-next] .name {
+  display: block;
+}
+
 /* The place's name, shown on hover, focus and selection. */
 .name {
   position: absolute;

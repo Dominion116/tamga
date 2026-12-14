@@ -33,6 +33,8 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
   const objective = currentObjective(progress);
   const next = nextStep(progress);
   const oilShare = player.oil / MAX_OIL;
+  /** The next step is somewhere else: the way there is the map, so the Map button is pointed out. */
+  const viaMap = !!next && next.location !== progress.currentLocation;
 
   return (
     <div className={styles.hud} data-device={device}>
@@ -64,7 +66,7 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
         <p className={styles.objective}>
           <Glyph name={objective || next ? 'drop' : 'check'} /> {objective?.title ?? (next ? 'Finish the chapter' : 'Chapter finished')}
         </p>
-        {next && <p className={styles.hint}>Next: {next.text}</p>}
+        {next && <p className={styles.hint}>Next: {next.text}{viaMap ? ' Open the map to travel there.' : ''}</p>}
       </section>
 
       {zone && (
@@ -83,7 +85,13 @@ export function GameHUD({ progress, player, device, zone, onShortcut }: GameHUDP
             ['pause', 'Pause'],
           ] as const
         ).map(([action, label]) => (
-          <button key={action} type="button" className={styles.shortcut} onClick={() => onShortcut(action)}>
+          <button
+            key={action}
+            type="button"
+            className={styles.shortcut}
+            data-point={(action === 'map' && viaMap) || undefined}
+            onClick={() => onShortcut(action)}
+          >
             <ControlGlyph action={action} device={device} />
             {label}
           </button>

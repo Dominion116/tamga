@@ -335,6 +335,7 @@ export function WorldMap() {
                   zoom={cam.z}
                   selected={selected === m.location.id}
                   chapterLabel={chapterLabelFor(m.location.id)}
+                  next={!!next && next.location === m.location.id && m.state !== 'current'}
                   onSelect={() => {
                     setSelected(m.location.id);
                     setCam((c) => keepClear(c, m.location.mapPos, view.current));
