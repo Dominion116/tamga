@@ -33,6 +33,7 @@ declare namespace Phaser {
   namespace GameObjects {
     type Sprite = any;
     type TileSprite = any;
+    type Graphics = any;
   }
   namespace Tilemaps {
     type TilemapLayer = any;

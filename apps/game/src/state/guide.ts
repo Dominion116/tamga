@@ -1,4 +1,4 @@
-import type { Effect, GameId, LocationId, Scene } from '@tamga/content';
+import type { Effect, GameId, LocationId, NpcId, Scene } from '@tamga/content';
 import { chapterFor, GAME_NAMES, locationFor, NPC_NAMES, objectiveFor, sceneFor } from '@tamga/content';
 import type { Progress } from './progress';
 import { conditionMet } from './story';
@@ -13,6 +13,8 @@ export interface NextStep {
   location: LocationId;
   /** The instruction, from where Wren stands now: "Go to Market Row and talk to Tuck." */
   text: string;
+  /** Who or what to walk up to when Wren is already at that place; null when there is nothing in particular. */
+  target: { kind: 'npc'; npc: NpcId } | { kind: 'table' } | null;
 }
 
 const effectsOf = (scene: Scene): Effect[] =>
@@ -32,13 +34,13 @@ export function nextStep(progress: Progress): NextStep | null {
   /** How many games have been started at each place: the Gift Ring's table is played twice. */
   const sittings = new Map<LocationId, number>();
 
-  const step = (location: LocationId, action: string | null): NextStep => {
+  const step = (location: LocationId, action: string | null, target: NextStep['target'] = null): NextStep => {
     if (location === progress.currentLocation) {
       const words = action ?? 'look around';
-      return { location, text: `${words.charAt(0).toUpperCase()}${words.slice(1)}.` };
+      return { location, text: `${words.charAt(0).toUpperCase()}${words.slice(1)}.`, target };
     }
     const name = (locationFor(location)?.name ?? '').replace(/^The /, 'the ');
-    return { location, text: action ? `Go to ${name} and ${action}.` : `Go to ${name}.` };
+    return { location, text: action ? `Go to ${name} and ${action}.` : `Go to ${name}.`, target };
   };
 
   for (const [i, scene] of scenes.entries()) {
@@ -50,7 +52,7 @@ export function nextStep(progress: Progress): NextStep | null {
       sittings.set(scene.location, sitting + 1);
       const required = (locationFor(scene.location)?.objectives ?? []).filter((id) => objectiveFor(id)?.required);
       const objective = required[sitting];
-      if (objective && !progress.completedObjectives.includes(objective)) return step(scene.location, `sit at the table to play ${GAME_NAMES[game]}`);
+      if (objective && !progress.completedObjectives.includes(objective)) return step(scene.location, `sit at the table to play ${GAME_NAMES[game]}`, { kind: 'table' });
       continue;
     }
     if (scene.trigger.type === 'follow') continue;
@@ -58,7 +60,9 @@ export function nextStep(progress: Progress): NextStep | null {
     // A scene that can be skipped is only suggested until the story has gone past it.
     const optional = !effectsOf(scene).some((e) => MOVES_ON.includes(e.type));
     if (optional && scenes.slice(i + 1).some(seen)) continue;
-    return step(scene.location, scene.trigger.type === 'talk' ? `talk to ${NPC_NAMES[scene.trigger.npc]}` : null);
+    return scene.trigger.type === 'talk'
+      ? step(scene.location, `talk to ${NPC_NAMES[scene.trigger.npc]}`, { kind: 'npc', npc: scene.trigger.npc })
+      : step(scene.location, null);
   }
   return null;
 }

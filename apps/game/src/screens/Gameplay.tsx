@@ -9,9 +9,10 @@ import { TouchControls } from '../components/hud/TouchControls';
 import { toast } from '../components/ui';
 import type { Zone } from '../phaser/bridge';
 import { fromPhaser, toPhaser } from '../phaser/bridge';
-import { npcOfZone, sceneFor } from '../phaser/sceneData';
+import { npcOfZone, npcZone, sceneFor } from '../phaser/sceneData';
 import { goTo, openOverlay, pickUp, recordPlayTime, rest, setOil } from '../state/actions';
 import { MAX_OIL } from '../state/player';
+import { nextStep } from '../state/guide';
 import { setWrenX } from '../state/position';
 import { newProgress } from '../state/progress';
 import { getState, useStore } from '../state/store';
@@ -84,6 +85,16 @@ export function Gameplay() {
     setWrenX(scene.spawnX);
   }, [scene]);
 
+  // Where the next step is, so the scene can point to it from the edge of the screen when it is out of view.
+  const goalRef = useRef<number | null>(null);
+  useEffect(() => {
+    const step = nextStep(progress);
+    const target = step && step.location === progress.currentLocation ? step.target : null;
+    const prop = target ? scene.props.find((p) => (target.kind === 'table' ? p.id === 'table' : p.id === npcZone(target.npc))) : undefined;
+    goalRef.current = prop ? prop.x : null;
+    toPhaser.emit('guide:goal', { x: goalRef.current });
+  }, [progress, scene]);
+
   // Any overlay freezes Wren (PRD §6.1); re-sent when a scene starts.
   const frozen = overlayOpen;
   const frozenRef = useRef(frozen);
@@ -98,6 +109,7 @@ export function Gameplay() {
     const offs = [
       fromPhaser.on('scene:ready', ({ location }) => {
         toPhaser.emit(frozenRef.current ? 'player:freeze' : 'player:unfreeze');
+        toPhaser.emit('guide:goal', { x: goalRef.current });
         // Arriving somewhere plays the scene waiting there (PRD §5.7).
         arriveAt(location);
       }),
