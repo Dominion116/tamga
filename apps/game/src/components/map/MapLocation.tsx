@@ -9,6 +9,8 @@ interface MapLocationProps {
   selected: boolean;
   /** "Chapter III" when the place belongs to another chapter than the one being played. */
   chapterLabel?: string;
+  /** This is where the next step is: a gold arrow bobs above it and its name stays shown. */
+  next?: boolean;
   onSelect: () => void;
 }
 
@@ -19,7 +21,7 @@ const STATE_TEXT = { hidden: '', locked: ', locked', available: '', current: ', 
  * frosted with a lock, available is a candle pin, current is Wren's portrait pin. Badges: a wax drop
  * where objectives wait, a brass tamga where a sealed game is played. Hidden places are not drawn.
  */
-export function MapLocation({ marker, zoom, selected, chapterLabel, onSelect }: MapLocationProps) {
+export function MapLocation({ marker, zoom, selected, chapterLabel, next, onSelect }: MapLocationProps) {
   const { location, state, hasObjective, hasSealedGame } = marker;
   const x = location.mapPos.x * zoom;
   const y = location.mapPos.y * zoom;
@@ -36,7 +38,8 @@ export function MapLocation({ marker, zoom, selected, chapterLabel, onSelect }: 
     name +
     STATE_TEXT[state] +
     (hasObjective ? ', goal here' : '') +
-    (hasSealedGame ? ', game here' : '');
+    (hasSealedGame ? ', game here' : '') +
+    (next ? ', your next step' : '');
 
   return (
     <button
@@ -44,11 +47,13 @@ export function MapLocation({ marker, zoom, selected, chapterLabel, onSelect }: 
       className={styles.marker}
       data-state={state}
       data-selected={selected || undefined}
+      data-next={next || undefined}
       style={style}
       aria-label={label}
       aria-pressed={selected}
       onClick={onSelect}
     >
+      {next && <span className={styles.arrow} aria-hidden="true" />}
       <span className={styles.pin}>
         <Glyph name={current ? 'wren' : state === 'locked' ? 'lock' : 'pin'} />
       </span>
