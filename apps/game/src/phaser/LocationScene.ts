@@ -5,6 +5,7 @@ import {
   benchArt,
   bubbleArt,
   collectibleArt,
+  CANDLE,
   GLASS,
   INK,
   lanternArt,
@@ -102,6 +103,9 @@ export class LocationScene extends Phaser.Scene {
   private unsubscribe: (() => void)[] = [];
   /** Set once the scene has let go of the bridge: it must not act on anything it hears after that. */
   private disposed = false;
+  /** Where the next step is (world x), and the arrow that points to it from the edge of the screen. */
+  private goalX: number | null = null;
+  private arrow: Phaser.GameObjects.Graphics | null = null;
 
   constructor() {
     super('location');
@@ -117,6 +121,7 @@ export class LocationScene extends Phaser.Scene {
     this.running = false;
     this.lastX = -1;
     this.backdrops = [];
+    this.arrow = null;
   }
 
   create(): void {
@@ -203,6 +208,9 @@ export class LocationScene extends Phaser.Scene {
     // The bridge.
     this.unsubscribe = [
       toPhaser.on('scene:load', (next) => this.scene.restart(next)),
+      toPhaser.on('guide:goal', ({ x }) => {
+        this.goalX = x;
+      }),
       toPhaser.on('player:freeze', () => this.setFrozen(true)),
       toPhaser.on('player:unfreeze', () => this.setFrozen(false)),
       toPhaser.on('player:stamina', ({ canRun }) => {
@@ -232,6 +240,7 @@ export class LocationScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dispose());
     this.events.once(Phaser.Scenes.Events.DESTROY, () => this.dispose());
 
+    this.makeArrow();
     this.setFrozen(this.frozen);
     fromPhaser.emit('scene:ready', { location: d.location });
   }
@@ -255,6 +264,40 @@ export class LocationScene extends Phaser.Scene {
         .setScrollFactor(0)
         .setDepth(-30 + i),
     );
+  }
+
+  /** A chunky pixel arrow pointing right (flipped for left), in candle gold with a dark edge. */
+  private makeArrow(): void {
+    const g = this.add.graphics().setScrollFactor(0).setDepth(1000).setVisible(false);
+    const draw = (inset: number, color: string) => {
+      g.fillStyle(Number.parseInt(color.slice(1), 16), 1);
+      // The shaft, then the head in three steps.
+      g.fillRect(-10 - inset, -2 - inset, 12 + inset * 2, 4 + inset * 2);
+      g.fillRect(0 - inset, -6 - inset, 4 + inset * 2, 12 + inset * 2);
+      g.fillRect(4 - inset, -4 - inset, 3 + inset * 2, 8 + inset * 2);
+      g.fillRect(7 - inset, -2 - inset, 3 + inset * 2, 4 + inset * 2);
+    };
+    draw(1, INK[950]);
+    draw(0, CANDLE[300]);
+    this.arrow = g;
+  }
+
+  /** Shows the arrow at the edge of the screen when the next step is out of view; hides it otherwise. */
+  private updateArrow(time: number): void {
+    const arrow = this.arrow;
+    if (!arrow) return;
+    const view = this.cameras.main.worldView;
+    const goal = this.goalX;
+    const off = goal !== null && !this.frozen && (goal < view.x + 8 || goal > view.right - 8);
+    if (!off || goal === null) {
+      arrow.setVisible(false);
+      return;
+    }
+    const right = goal > view.right;
+    const nudge = this.spec.reducedMotion ? 0 : Math.round(Math.sin(time / 180) * 2);
+    arrow.setVisible(true);
+    arrow.setScale(right ? 1 : -1, 1);
+    arrow.setPosition(right ? this.scale.width - 16 - nudge : 16 + nudge, this.scale.height - VIEW_H + 70);
   }
 
   private makeTextures(): void {
@@ -358,9 +401,10 @@ export class LocationScene extends Phaser.Scene {
     return { dx, run: pad.B || Math.abs(stick) > 0.9, interact };
   }
 
-  update(): void {
+  update(time: number): void {
     if (!this.wren) return;
     const camera = this.cameras.main;
+    this.updateArrow(time);
     this.backdrops.forEach((layer, i) => {
       layer.tilePositionX = Math.round(camera.scrollX * PARALLAX[i]!);
     });

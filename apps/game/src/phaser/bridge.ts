@@ -52,6 +52,8 @@ export type InputDevice = 'keyboard' | 'gamepad' | 'touch';
 /** React → Phaser. */
 export interface ToPhaser {
   'scene:load': SceneData;
+  /** Where Wren should head next, as a world x, or null when there is nowhere in particular. */
+  'guide:goal': { x: number | null };
   'player:freeze': undefined;
   'player:unfreeze': undefined;
   'npc:emote': { id: string; emote: 'talk' | 'alert' };
