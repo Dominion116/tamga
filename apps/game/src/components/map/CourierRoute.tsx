@@ -37,7 +37,7 @@ export function CourierRoute({ reached = 0 }: { reached?: number }) {
 
 /** How far along the route the story is: each delivery is a flag or an objective. */
 export function routeReached(flags: Readonly<Record<string, boolean>>, done: readonly string[]): number {
-  const steps = [flags['delivered-market'], flags['delivered-harbour'], done.includes('ch5-deliveries'), done.includes('ch5-last-seal'), done.includes('ch5-midwinter-morning')];
+  const steps = [flags['delivered-market'], flags['delivered-harbour'], done.includes('ch3-deliveries'), done.includes('ch3-last-seal'), done.includes('ch3-midwinter-morning')];
   const first = steps.findIndex((s) => !s);
   return first === -1 ? steps.length : first;
 }

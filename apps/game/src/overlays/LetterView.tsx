@@ -9,13 +9,13 @@ import { useStore } from '../state/store';
 import { notePeeked } from '../state/storyActions';
 import styles from './Satchel.module.css';
 
-const NUMERALS = ['I', 'II', 'III', 'IV', 'V'] as const;
+const NUMERALS = ['I', 'II', 'III'] as const;
 const NONE: readonly number[] = [];
 const NO_OBJECTIVES: readonly string[] = [];
 
 /**
- * Tamsin's letter (PRD §5.8, story bible §6): five seals of oxblood wax. A seal opened for Wren
- * shows its fragment; the others stay shut. The fifth is not hers to open, ever: it only says who
+ * Tamsin's letter (PRD §5.8, story bible §6): three seals of oxblood wax. A seal opened for Wren
+ * shows its fragment; the others stay shut. The last is not hers to open, ever: it only says who
  * the letter is for.
  */
 export function LetterView({ onClose }: OverlayProps) {
@@ -24,8 +24,8 @@ export function LetterView({ onClose }: OverlayProps) {
   const chapter = useStore((s) => s.progress.current?.currentChapter);
   const done = useStore((s) => s.progress.current?.completedObjectives ?? NO_OBJECTIVES);
   const [asking, setAsking] = useState<'idle' | 'asking' | 'refused'>('idle');
-  // Chapter V, four seals open, the letter not yet delivered: the game offers the choice.
-  const canTry = chapter === 'ch5' && [1, 2, 3, 4].every((n) => opened.includes(n)) && !done.includes('ch5-last-seal');
+  // Chapter III, two seals open, the letter not yet delivered: the game offers the choice.
+  const canTry = chapter === 'ch3' && [1, 2].every((n) => opened.includes(n)) && !done.includes('ch3-last-seal');
 
   const tryLast = async () => {
     setAsking('asking');

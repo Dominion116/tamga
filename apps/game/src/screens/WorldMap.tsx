@@ -104,7 +104,7 @@ export function WorldMap() {
   const chapter = chapterFor(progress.currentChapter);
   const next = nextStep(progress);
   const numeral = chapterNumeral(chapter);
-  const lit = progress.currentChapter === 'ch5';
+  const lit = progress.currentChapter === 'ch3';
   const completed = progress.completedChapters.filter((c) => c !== 'prologue').length;
   const warmth = lit ? 0.9 : Math.min(0.4, 0.06 + completed * 0.07);
   const markers = visibleMarkers(progress);

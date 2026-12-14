@@ -98,9 +98,9 @@ export async function renderProofImage(input: ProofImageInput): Promise<Blob> {
   ctx.fillStyle = C.glassText;
   ctx.fillText(input.title, 64, 236);
 
-  // The five seals on Tamsin's letter, top right.
-  for (let i = 0; i < 5; i++) {
-    const x = 760 + i * 76;
+  // The three seals on Tamsin's letter, top right.
+  for (let i = 0; i < 3; i++) {
+    const x = 912 + i * 76;
     const granted = input.sealsOpened.includes(i + 1);
     octagon(ctx, x, 72, 60, granted ? C.wax : C.inkWax);
     if (granted) glyph(ctx, glyphRows('tamga'), x + 4, 76, 4, C.brass);

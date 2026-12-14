@@ -157,8 +157,8 @@ export const SECTIONS: Section[] = [
         title: 'At a glance',
         body: (
           <ul>
-            <li>A prologue and five chapters, about 45 to 75 minutes from start to finish.</li>
-            <li>Seven games on six contracts, plus Wax, a token whose balances are encrypted.</li>
+            <li>A prologue and three chapters, about 30 to 50 minutes from start to finish.</li>
+            <li>Three games, each on its own contract, plus Wax, a token whose balances are encrypted.</li>
             <li>Plays in any modern browser on a computer, tablet or phone. No extension and no download.</li>
             <li>Free. It uses test funds on Sepolia only, never real money.</li>
           </ul>
@@ -331,7 +331,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: 'the-games',
-    title: 'The seven games',
+    title: 'The three games',
     group: 'The games',
     intro: (
       <p>
@@ -483,8 +483,8 @@ export const SECTIONS: Section[] = [
     group: 'Under the hood',
     intro: (
       <p>
-        Seven contracts on Sepolia, all verified on Etherscan, so anyone can read their source code. The six games share one base contract,{' '}
-        <code>SealedTable</code>.
+        Seven contracts on Sepolia, all verified on Etherscan, so anyone can read their source code. The story plays three of them (Long Wick, Tidegate and the Gift Ring);
+        the other games’ contracts stay deployed. The games share one base contract, <code>SealedTable</code>.
       </p>
     ),
     parts: [

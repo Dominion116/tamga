@@ -327,7 +327,7 @@ export function sanitizeProgress(raw: unknown): Progress | null {
     completedChapters: ids(r.completedChapters, isChapter),
     completedObjectives: ids(r.completedObjectives, (v): v is string => typeof v === 'string' && OBJECTIVE_SET.has(v)),
     collectedItems: ids(r.collectedItems, (v): v is string => typeof v === 'string' && COLLECTIBLE_SET.has(v)),
-    letterSealsOpened: ids(r.letterSealsOpened, (v): v is number => typeof v === 'number' && [1, 2, 3, 4, 5].includes(v)),
+    letterSealsOpened: ids(r.letterSealsOpened, (v): v is number => typeof v === 'number' && [1, 2, 3].includes(v)),
     sealedResults: Array.isArray(r.sealedResults)
       ? r.sealedResults.map(parseResult).filter((x): x is SealedResult => x !== null)
       : [],
