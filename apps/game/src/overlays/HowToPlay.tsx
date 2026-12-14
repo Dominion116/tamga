@@ -27,7 +27,7 @@ export function HowToPlay({ onClose }: OverlayProps) {
           the Governor, and change his mind.
         </p>
         <p>
-          <strong>What you do.</strong> Walk around, talk to people and play seven short games. In each one, something stays hidden from
+          <strong>What you do.</strong> Walk around, talk to people and play three short games. In each one, something stays hidden from
           everyone, and that is what makes it fair. The rules are shown before each game.
         </p>
         <p>

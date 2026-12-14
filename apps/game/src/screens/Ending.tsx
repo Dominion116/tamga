@@ -12,7 +12,7 @@ import styles from './Ending.module.css';
 
 const NONE: readonly (keyof typeof ACHIEVEMENTS)[] = [];
 
-/** The morning, a beat at a time (story bible Chapter 5, Resolution). */
+/** The morning, a beat at a time (story bible Resolution). */
 const BEATS = [
   'It is Midwinter morning.',
   'For the first time in eleven years, there are curtains in the windows of Vitrea.',

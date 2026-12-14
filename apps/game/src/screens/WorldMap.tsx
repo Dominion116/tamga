@@ -86,7 +86,7 @@ function centredOn(z: Zoom, pos: { x: number; y: number }, view: Size): Camera {
 /**
  * The World Map (PRD §5.5): Vitrea at 640×360, panned by drag, arrow keys or touch, zoomed 1× or
  * 2× by wheel, pinch or +/-. Markers for every known place; the panel to travel; the night counter
- * in the corner. In Chapter 5 every ward is lit and the courier route is drawn.
+ * in the corner. In Chapter 3 every ward is lit and the courier route is drawn.
  */
 export function WorldMap() {
   const saved = useStore((s) => s.progress.current);
