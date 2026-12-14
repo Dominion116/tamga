@@ -335,7 +335,7 @@ export function WorldMap() {
                   zoom={cam.z}
                   selected={selected === m.location.id}
                   chapterLabel={chapterLabelFor(m.location.id)}
-                  next={!!next && next.location === m.location.id && m.state !== 'current'}
+                  next={!!next && next.location === m.location.id}
                   onSelect={() => {
                     setSelected(m.location.id);
                     setCam((c) => keepClear(c, m.location.mapPos, view.current));
@@ -353,7 +353,11 @@ export function WorldMap() {
         </PixelButton>
         <h1 className={styles.title}>
           {numeral ? `Chapter ${numeral}` : 'Prologue'} · {chapter.title}
-          {next && <span className={styles.next}>Next: {next.text}</span>}
+          {next && (
+            <span className={styles.next}>
+              Next: {next.location === progress.currentLocation ? 'Select Wren’s pin, then choose Go in.' : next.text}
+            </span>
+          )}
         </h1>
         <NightCounter nights={nightsToMidwinter(progress)} />
       </header>
