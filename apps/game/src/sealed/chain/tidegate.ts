@@ -2,6 +2,7 @@ import type { Hex } from 'viem';
 import type { GateCall, GateOutcome, TidegateState, TxRecord } from '../engine';
 import { GOODS } from '../engine';
 import { COMPENSATION, FINE, GATES, TOLL } from '../mock/tidegate';
+import { SealError } from '../../fhe';
 import type { ChainTable } from './core';
 import type { ChainRules } from './ChainEngine';
 
@@ -14,6 +15,9 @@ import type { ChainRules } from './ChainEngine';
  */
 
 const CALLS: readonly GateCall[] = ['wave', 'toll', 'inspect'];
+/** Tidegate.sol's reveal kinds, and its gate outcomes by number. */
+const REVEAL = { twitch: 1, call: 2, crate: 3, pieces: 4 } as const;
+const OUTCOMES: readonly (GateOutcome | undefined)[] = [undefined, 'waved', 'tolled', 'honest', 'lied'];
 const CALL_WORDS: Record<GateCall, string> = { wave: 'WAVES YOU ON', toll: 'ASKS A TOLL', inspect: 'INSPECTS' };
 /** Tidegate.sol's phases. */
 const PHASE = { pack: 1, inspector: 2, toll: 3, inspect: 4, done: 5 } as const;
@@ -141,6 +145,16 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
         }
         // The call may already be made and opened on an earlier try whose answer was lost on the way
         // (a dropped connection): read it from the table instead of sending the move again.
+        // A wave already settled the gate on an earlier try, and what waits now is the next tell or the
+        // count: carry on from the chain's GateSettled event instead of reading that reveal as the call.
+        const waiting = await table.pendingKind();
+        if (waiting !== null && waiting !== REVEAL.call) {
+          const settled = await table.lastEvent<{ outcome: number }>('GateSettled');
+          const outcome = OUTCOMES[settled?.outcome ?? 0];
+          if (!outcome) throw new SealError('The last result is not on the network yet. Try again in a moment.', 'NO_REVEAL', null);
+          await settle(table, local, outcome);
+          return { tx: null };
+        }
         const now = await table.read<{ phase: number; pendingReveal: bigint }>('getTable', [id]);
         if (now.phase !== PHASE.inspector && now.pendingReveal === 0n) {
           const [, , , , , lastCall] = await table.read<readonly [number, number, number, number, boolean, number]>('runState', [id]);
@@ -149,7 +163,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
           await applyCall(table, local, call);
           return made ? { tx: made, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: made } } : { tx: null };
         }
-        const { tx, opened } = await table.sendThenOpen(`${gate}: the inspector decides`, 'inspectorMove', [id], 1, `${gate}: the decision is revealed`);
+        const { tx, opened } = await table.sendThenOpen(`${gate}: the inspector decides`, 'inspectorMove', [id], 1, `${gate}: the decision is revealed`, REVEAL.call);
         const call = CALLS[Number(opened.values[0] ?? 0n)] ?? 'wave';
         await applyCall(table, local, call);
         return { tx, reveal: { label: s.seats[1]?.name ?? 'The inspector', value: CALL_WORDS[call], tx: opened.tx } };
@@ -174,7 +188,20 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
           await awaitFriend(table, PHASE.inspect);
           opened = await table.mustFinalize(`${gate}: the crate answers`);
         } else {
-          ({ tx, opened } = await table.sendThenOpen(`${gate}: the crate is checked`, 'inspect', [id], 1, `${gate}: the crate answers`));
+          // The crate may already have answered on an earlier try, whose next step then failed (the pieces
+          // count, or Grell's next tell, is what waits now). That answer is in the chain's GateSettled
+          // event: carry on from it, rather than reading the wrong reveal as the crate's.
+          const waiting = await table.pendingKind();
+          if (waiting !== null && waiting !== REVEAL.crate) {
+            const settled = await table.lastEvent<{ outcome: number }>('GateSettled');
+            const outcome = OUTCOMES[settled?.outcome ?? 0];
+            if (!outcome) throw new SealError('The last result is not on the network yet. Try again in a moment.', 'NO_REVEAL', null);
+            await settle(table, local, outcome);
+            const proof = local.proof ?? table.state.txs.at(-1);
+            if (!proof) return { tx: null };
+            return { tx: null, reveal: { label: `${gate}: is the label true?`, value: outcome === 'lied' ? 'NO, IT IS FALSE' : 'YES, IT IS TRUE', tx: proof } };
+          }
+          ({ tx, opened } = await table.sendThenOpen(`${gate}: the crate is checked`, 'inspect', [id], 1, `${gate}: the crate answers`, REVEAL.crate));
         }
         const honest = opened.values[0] === 0n;
         local.proof = opened.tx;

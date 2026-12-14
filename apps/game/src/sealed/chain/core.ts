@@ -302,6 +302,27 @@ export class ChainTable<S extends TableCommon> {
     return table.pendingReveal !== 0n;
   }
 
+  /** What kind of reveal is waiting (the game's own number for it), or null when none is. */
+  async pendingKind(): Promise<number | null> {
+    const table = await this.read<{ pendingReveal: bigint }>('getTable', [this.tableId]);
+    if (table.pendingReveal === 0n) return null;
+    const [, kind] = await this.read<readonly [bigint, number, boolean]>('revealInfo', [table.pendingReveal]);
+    return Number(kind);
+  }
+
+  /** The arguments of the table's latest event of this name (since the last transaction recorded), or null. */
+  async lastEvent<T>(eventName: string): Promise<T | null> {
+    const fromBlock = BigInt(Math.max(0, (this.state.txs.at(-1)?.block ?? 0) - 200));
+    const logs = (await publicClient().getContractEvents({
+      address: this.address,
+      abi: this.abi,
+      eventName,
+      args: { tableId: this.tableId },
+      fromBlock,
+    } as never)) as unknown as { args: T }[];
+    return logs.at(-1)?.args ?? null;
+  }
+
   /**
    * Sends a move that asks for a reveal, then opens it. If a reveal is already waiting (the move was
    * mined on an earlier try but its opening failed), the move is not sent again: that one is opened.
@@ -312,9 +333,15 @@ export class ChainTable<S extends TableCommon> {
     args: readonly unknown[],
     handles: number,
     openLabel: string,
+    /** The kind of reveal this move asks for. A different kind waiting is not this move's answer. */
+    expectKind?: number,
   ): Promise<{ tx: TxRecord | null; opened: Opened }> {
     let tx: TxRecord | null = null;
-    if (!(await this.hasPendingReveal())) tx = (await this.send(label, functionName, args, handles)).tx;
+    const waiting = await this.pendingKind();
+    if (waiting !== null && expectKind !== undefined && waiting !== expectKind) {
+      throw new SealError('An earlier result is still being settled. Trying again.', 'MOVED_ON', null);
+    }
+    if (waiting === null) tx = (await this.send(label, functionName, args, handles)).tx;
     return { tx, opened: await this.mustFinalize(openLabel) };
   }
 
