@@ -105,7 +105,7 @@ burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
 
 ### Chapter II · The Tidegates (`Tidegate.sol`)
 
-![The Tidegates, a crate sealed and checked by Grell](docs/screenshots/tidegate-board.png)
+![The Tidegates, two gates and one part to get through, live on Sepolia](docs/screenshots/tidegate-board.png)
 
 **The game.** You smuggle a machine part past two customs gates. At each gate you pack a crate in
 secret (a part inside, or not) and write a label on it, which may be a lie. Grell the inspector waves
