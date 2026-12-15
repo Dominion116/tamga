@@ -54,8 +54,8 @@ const schema = z.object({
    * and still leaves room if gas spikes (docs/contracts-gas.md has the gas each game uses).
    */
   FAUCET_DRIP_WEI: wei(ETH / 200n),
-  /** 0.1 ETH a day in all, so a burst of visitors cannot drain the faucet. */
-  FAUCET_DAILY_CAP_WEI: wei(ETH / 10n),
+  /** 1 ETH a day in all. The faucet's own balance is the real limit: it refuses a drip it cannot cover. */
+  FAUCET_DAILY_CAP_WEI: wei(ETH),
   /** /health warns below 0.02 ETH, about four drips. */
   FAUCET_LOW_WEI: wei(ETH / 50n),
 });
