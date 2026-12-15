@@ -32,10 +32,10 @@ function on the FHEVM mock, against Sepolia's limits of 20,000,000 HCU and
 | `Lanternfall.createTable` | 64 | 0.0% | 32 | 0.0% |
 | `Lanternfall.finalize` | 64 | 0.0% | 32 | 0.0% |
 | `Lanternfall.move` | 3,022,128 | 15.1% | 540,032 | 10.8% |
-| `LongWick.createTable` | 116,064 | 0.6% | 116,000 | 2.3% |
+| `LongWick.createTable` | 116,096 | 0.6% | 116,000 | 2.3% |
 | `LongWick.finalize` | 0 | 0.0% | 0 | 0.0% |
 | `LongWick.revealLog` | 0 | 0.0% | 0 | 0.0% |
-| `LongWick.spark` | 1,150,128 | 5.8% | 596,032 | 11.9% |
+| `LongWick.spark` | 1,898,192 | 9.5% | 596,032 | 11.9% |
 | `Tidegate.createTable` | 388,032 | 1.9% | 287,032 | 5.7% |
 | `Tidegate.finalize` | 476,032 | 2.4% | 375,032 | 7.5% |
 | `Tidegate.inspect` | 0 | 0.0% | 0 | 0.0% |

@@ -92,6 +92,15 @@ export async function playRounds(addresses: Record<string, string>, pick: string
   if (pick.includes("LongWick")) {
     const wick = (await ethers.getContractAt("LongWick", addresses.LongWick)) as unknown as LongWick;
     log("The Long Wick");
+    // The game plays for the confidential token: the player lets it move their coins first.
+    if (addresses.Token) {
+      const token = await ethers.getContractAt("MockConfidentialToken", addresses.Token);
+      if (!live) {
+        await token.mintPlain(user, 50_000_000n);
+        await token.mintPlain(addresses.LongWick, 50_000_000n);
+      }
+      await send("setOperator (the game may move the player's coins)", token.setOperator(addresses.LongWick, 281474976710655n));
+    }
     const id = await created(wick, "createTable (3 seats)", wick.createTable(3));
     let burst = 0n;
     while (burst === 0n) {

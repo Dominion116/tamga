@@ -134,6 +134,11 @@ export function changeWax(amount: number): void {
   updateProgress((p) => rules.addWax(p, amount));
 }
 
+/** Shows the player's real coins (their cUSDT balance) in the purse. */
+export function setCoins(coins: number): void {
+  updateProgress((p) => rules.addWax(p, coins - p.wax));
+}
+
 export function setOil(oil: number): void {
   const next = Math.min(MAX_OIL, Math.max(0, oil));
   setState((s) => (s.player.oil === next ? s : { ...s, player: { ...s.player, oil: next } }));

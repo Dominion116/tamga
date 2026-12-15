@@ -2,7 +2,7 @@ import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signer
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 import { FhevmType } from "@fhevm/hardhat-plugin";
-import type { LongWick } from "../typechain-types";
+import type { LongWick, MockConfidentialToken } from "../typechain-types";
 import { decryptPending, finalizePending, measure } from "./helpers";
 
 describe("LongWick", function () {
@@ -10,6 +10,10 @@ describe("LongWick", function () {
   let other: HardhatEthersSigner;
   let wick: LongWick;
   let address: string;
+  let token: MockConfidentialToken;
+  let tokenAddress: string;
+  const PURSE = 50_000_000n; // 50 cUSDT
+  const FOREVER = 281474976710655n; // the largest uint48
 
   before(async function () {
     [host, other] = await ethers.getSigners();
@@ -17,8 +21,14 @@ describe("LongWick", function () {
 
   beforeEach(async function () {
     if (!fhevm.isMock) this.skip();
-    wick = await (await ethers.getContractFactory("LongWick")).deploy();
+    token = await (await ethers.getContractFactory("MockConfidentialToken")).deploy();
+    tokenAddress = await token.getAddress();
+    wick = await (await ethers.getContractFactory("LongWick")).deploy(tokenAddress);
     address = await wick.getAddress();
+    // The player holds coins and lets the game move them; the house purse pays the computer players.
+    await token.mintPlain(host.address, PURSE);
+    await token.mintPlain(address, PURSE);
+    await token.connect(host).setOperator(address, FOREVER);
   });
 
   async function newTable(seats = 4): Promise<bigint> {
@@ -27,15 +37,52 @@ describe("LongWick", function () {
   }
 
   /** Sparks in turn until it bursts; returns the bursting seat and the number of sparks. */
-  async function burnOut(id: bigint): Promise<{ winner: number; sparks: number }> {
+  async function burnOut(id: bigint): Promise<{ winner: number; sparks: number; hostSparks: number }> {
+    let hostSparks = 0;
     for (let i = 0; i < 400; i++) {
       const { turn } = await wick.getTable(id);
+      if (turn === 0n) hostSparks++;
       await measure("LongWick.spark", wick.spark(id, turn));
       const [burst] = await finalizePending(wick, id, "LongWick.finalize");
-      if (burst === 1n) return { winner: Number(turn), sparks: i + 1 };
+      if (burst === 1n) return { winner: Number(turn), sparks: i + 1, hostSparks };
     }
     throw new Error("The wick never burst");
   }
+
+  const balanceOf = async (who: string) =>
+    fhevm.userDecryptEuint(FhevmType.euint64, await token.confidentialBalanceOf(who), tokenAddress, who === host.address ? host : other);
+
+  it("plays for coins: the player pays each spark and the one who bursts the wick takes the pot", async function () {
+    const STAKE = await wick.STAKE();
+    const before = await balanceOf(host.address);
+    const id = await newTable();
+    const { winner, sparks, hostSparks } = await burnOut(id);
+    const after = await balanceOf(host.address);
+    const paid = BigInt(hostSparks) * STAKE;
+    const pot = BigInt(sparks) * STAKE;
+    expect(after).to.eq(before - paid + (winner === 0 ? pot : 0n));
+    // Whatever the house paid out, it never gave away more than the pot.
+    expect(await balanceOf(host.address)).to.be.gte(before - paid);
+  });
+
+  it("needs the player to let the game move their coins", async function () {
+    const id = await newTable();
+    await token.connect(host).setOperator(address, 0n);
+    await expect(wick.spark(id, 0)).to.be.reverted;
+  });
+
+  it("takes nothing from a player who cannot pay, and keeps playing", async function () {
+    const id = await newTable();
+    // Spend the purse away first: with nothing left the spark still runs, and the balance stays at zero.
+    const drain = ethers.Wallet.createRandom().address;
+    const bal = await balanceOf(host.address);
+    const { fhevm: f } = await import("hardhat");
+    const enc = await f.createEncryptedInput(tokenAddress, host.address).add64(bal).encrypt();
+    await token.connect(host)["confidentialTransfer(address,bytes32,bytes)"](drain, enc.handles[0], enc.inputProof);
+    expect(await balanceOf(host.address)).to.eq(0n);
+    await wick.spark(id, 0);
+    expect(await balanceOf(host.address)).to.eq(0n);
+  });
 
   it("plays a full round: sparks until it bursts, then unseals the log", async function () {
     const id = await newTable();

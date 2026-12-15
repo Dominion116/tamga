@@ -2,6 +2,7 @@ import { contractsDeployed } from '@tamga/shared';
 import { apiEnabled } from '../net/config';
 import { topUp } from '../wallet/account';
 import { balanceOf, publicClient } from '../wallet/chain';
+import { ensureCoins, STAKED_GAMES } from '../wallet/cusdt';
 import { getSigner } from '../wallet/signer';
 import type { Action, ActResult, EngineGame, OpenParams, OwnValue, RevealResult, SealedGameEngine, TableRef, TableState } from './engine';
 import { appraisalRules } from './mock/appraisal';
@@ -62,7 +63,7 @@ function loadChain(): Promise<ChainModule | null> {
  * half again to spare, so a table never runs dry halfway through a round.
  */
 export const ROUND_GAS: Record<EngineGame, bigint> = {
-  longWick: 7_500_000n,
+  longWick: 20_000_000n,
   tidegate: 1_700_000n,
   granary: 8_000_000n,
   lanternVote: 2_000_000n,
@@ -111,6 +112,13 @@ async function standInReason(game: EngineGame): Promise<{ mode: TableMode; words
   }
   if (wei < need) {
     return { mode: 'offline', words: 'You don’t have enough test funds for this game, so you are playing in practice mode. Top up in Settings → Account.' };
+  }
+  // A game that plays for coins needs some: cUSDT in the wallet, or a drip from the faucet, waited for.
+  if (STAKED_GAMES.includes(game)) {
+    reportTrouble({ words: 'Getting your coins ready. This can take a minute…', detail: 'reading the cUSDT balance' });
+    if (!(await ensureCoins())) {
+      return { mode: 'offline', words: 'You have no coins to play with, so you are playing in practice mode. Try again in a little while.' };
+    }
   }
   return null;
 }

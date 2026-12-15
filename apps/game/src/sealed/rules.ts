@@ -25,6 +25,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
     steps: [
       'On your turn, pay 1 coin to burn some of the wick, or skip your turn.',
       'Each turn burns a random amount. Every coin paid goes into the pot.',
+      'On the live network a coin is 0.1 cUSDT, a confidential token: your stake and your balance stay sealed, and the prize is paid to you the same way.',
       'Whoever burns the last piece wins the pot. The story continues whoever wins.',
       'Tip: spend 30 lamp oil for a private hint about how much is left. Save some before you sit down: walking and resting on a bench fill the lamp again.',
     ],

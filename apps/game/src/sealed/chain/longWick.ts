@@ -64,6 +64,7 @@ export const longWickChain: ChainRules<'longWick', WickLocal> = {
   }),
 
   async create(table, { seats }) {
+    await table.allowCoins();
     const { receipt, tx } = await table.send('The Moon Well draws the wick', 'createTable', [seats.length], 3);
     table.tableIdFrom(receipt);
     table.set({ drawBlock: tx.block });

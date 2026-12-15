@@ -5,6 +5,8 @@ import type { EncryptInput } from '../../fhe';
 import { decryptOwn, encrypt, publicDecrypt, SealError } from '../../fhe';
 import { toSealError } from '../../fhe/errors';
 import { publicClient, sepolia } from '../../wallet/chain';
+import { tokenAddress } from '@tamga/shared';
+import { ERC7984_ABI, isCoinOperator } from '../../wallet/cusdt';
 import { getSigner } from '../../wallet/signer';
 import type { Stage, TableCommon, TxRecord } from '../engine';
 import { NotGranted } from '../engine';
@@ -153,14 +155,31 @@ export class ChainTable<S extends TableCommon> {
   }
 
   /** Sends a transaction from the player's seal and waits for it to be mined. */
-  async send(label: string, functionName: string, args: readonly unknown[], handles = 0): Promise<Sent> {
+  send(label: string, functionName: string, args: readonly unknown[], handles = 0): Promise<Sent> {
+    return this.transact(this.address, this.abi, label, functionName, args, handles);
+  }
+
+  /**
+   * Lets this game move the player's coins (cUSDT), once: ERC-7984's setOperator, good for a week. The game
+   * charges stakes, tolls and gifts from the player's own balance, and pays prizes back, all sealed.
+   */
+  async allowCoins(): Promise<void> {
+    const token = tokenAddress();
+    const signer = getSigner();
+    if (!token || !signer) return;
+    if (await isCoinOperator(signer.address as Hex, this.address)) return;
+    const until = Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
+    await this.transact(token, ERC7984_ABI as unknown as Abi, 'The game may move your coins', 'setOperator', [this.address, until]);
+  }
+
+  private async transact(address: Hex, abi: Abi, label: string, functionName: string, args: readonly unknown[], handles = 0): Promise<Sent> {
     const signer = getSigner();
     if (!signer) throw new SealError('You are not signed in. Choose “Play as guest” or sign in first.', 'no_wallet', null);
     const wallet = await signer.walletClient();
     this.stage('sending');
     const hash = await wallet.writeContract({
-      address: this.address,
-      abi: this.abi,
+      address,
+      abi,
       functionName,
       args,
       account: wallet.account ?? signer.address,

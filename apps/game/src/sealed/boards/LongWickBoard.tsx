@@ -3,9 +3,11 @@ import { PixelButton } from '../../components/ui';
 import { changeWax } from '../../state/actions';
 import type { SealedResult } from '../../state/progress';
 import { useStore } from '../../state/store';
+import { refreshCoins } from '../../wallet/cusdt';
 import type { LongWickState, RevealResult, Seat, TableRef, WickBand } from '../engine';
 import { WICK_BANDS } from '../engine';
 import { engines } from '../engines';
+import { useTableFrame } from '../trouble';
 import { LampReading, MoonWellDraw, TableSeat, TamgaToken, TurnBanner, UnderTheHood, UnsealCeremony } from '../kit';
 import styles from './boards.module.css';
 
@@ -95,6 +97,11 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
   const [log, setLog] = useState<RevealResult | null>(null);
   const wax = useStore((s) => s.progress.current?.wax ?? 0);
   const paid = useRef(false);
+  // On the live network the coins are real cUSDT in the player's wallet: read them, never count them here.
+  const live = useTableFrame().mode === 'chain';
+  useEffect(() => {
+    if (live) void refreshCoins();
+  }, [live]);
 
   // Open a table, and follow it.
   useEffect(() => {
@@ -121,13 +128,14 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
     if (!ref) return;
     setBusy(true);
     try {
-      if (seat === 0) changeWax(-SPARK_COST);
+      if (seat === 0 && !live) changeWax(-SPARK_COST);
       const result = await engine.act(ref, { type: 'spark', seat });
+      if (seat === 0 && live) void refreshCoins();
       if (result.reveal?.value === 'BURNED OUT') setBurst(result.reveal);
       else if (result.reveal) setFlash(`${result.reveal.label}: the wick is still burning.`);
     } catch (error) {
       // Shown on the table's frame; the spark can be tried again.
-      if (seat === 0) changeWax(SPARK_COST);
+      if (seat === 0 && !live) changeWax(SPARK_COST);
       console.warn(error);
     } finally {
       setBusy(false);
@@ -152,7 +160,8 @@ function SealedRound({ onFinish }: { onFinish: FinishTable }) {
     if (!ref || !table) return;
     if (table.winner === 0 && !paid.current) {
       paid.current = true;
-      changeWax(table.pot);
+      if (live) void refreshCoins();
+      else changeWax(table.pot);
     }
     setBusy(true);
     try {
