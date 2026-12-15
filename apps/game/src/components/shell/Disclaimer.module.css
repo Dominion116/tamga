@@ -1,0 +1,8 @@
+.disclaimer {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1.4;
+  color: var(--glass-300);
+}

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { followLink, navigate } from '../app/route';
 import { Glyph, PixelButton } from '../components/ui';
+import { Disclaimer } from '../components/shell/Disclaimer';
 import styles from './Pages.module.css';
 
 const LINKS = [
@@ -76,6 +77,7 @@ export function PageShell({ title, description, current, children }: PageShellPr
           </a>
           , on the Sepolia test network. It uses test funds only, never real money.
         </p>
+        <Disclaimer />
         <nav aria-label="Footer" className={styles.footerLinks}>
           <a href="/" onClick={followLink}>
             Play

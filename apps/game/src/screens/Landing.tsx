@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useReducedMotion } from '../app/motion';
 import { CHAPTERS } from '@tamga/content';
 import { enterLandscape } from '../app/landscape';
+import { Disclaimer } from '../components/shell/Disclaimer';
 import { followLink } from '../app/route';
 import { MotionButton } from '../components/shell/MotionButton';
 import { Glyph, PixelButton, PixelPanel } from '../components/ui';
@@ -159,6 +160,7 @@ export function Landing() {
           </a>{' '}
           FHEVM, on the Sepolia test network. Test funds only, never real money.
         </p>
+        <Disclaimer />
         <nav aria-label="About Tamga" className={styles.footerLinks}>
           <a href="/docs" onClick={followLink}>
             Docs
