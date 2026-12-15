@@ -12,13 +12,14 @@ import { CourierWipe } from '../components/map/CourierWipe';
 import { CourierRoute, routeReached } from '../components/map/CourierRoute';
 import { LocationPanel } from '../components/map/LocationPanel';
 import { MapLocation } from '../components/map/MapLocation';
+import { NextPointer } from '../components/map/NextPointer';
 import { NightCounter } from '../components/map/NightCounter';
 import { PixelButton } from '../components/ui';
 import { goTo, travelTo } from '../state/actions';
 import { markerFor, nightsToMidwinter, travelBlock, visibleMarkers } from '../state/map';
 import { nextStep } from '../state/guide';
 import { newProgress } from '../state/progress';
-import { useStore } from '../state/store';
+import { getState, useStore } from '../state/store';
 import styles from './WorldMap.module.css';
 
 /** Whole-number zoom only (PRD §5.5): each map pixel is 1 or 2 art pixels. */
@@ -108,6 +109,8 @@ export function WorldMap() {
   const completed = progress.completedChapters.filter((c) => c !== 'prologue').length;
   const warmth = lit ? 0.9 : Math.min(0.4, 0.06 + completed * 0.07);
   const markers = visibleMarkers(progress);
+  /** The next step's place, when it is a place on the map that Wren can see and is not standing at. */
+  const nextPlace = next && next.location !== progress.currentLocation ? markers.find((m) => m.location.id === next.location)?.location : undefined;
   const selectedMarker = selected ? markers.find((m) => m.location.id === selected) : undefined;
 
   // Measure the viewport in art pixels; the first time, centre on Wren.
@@ -121,7 +124,13 @@ export function WorldMap() {
       if (!centred.current && here) {
         centred.current = true;
         // Close up on a touch screen, where the places need room between them for a finger.
-        setCam(centredOn(coarsePointer() ? 2 : 1, here.mapPos, view.current));
+        const z: Zoom = coarsePointer() ? 2 : 1;
+        // With the next place close enough, centre between it and Wren so both are in view.
+        const goal = nextStep(getState().progress.current ?? newProgress());
+        const there = goal && goal.location !== here.id ? locationFor(goal.location)?.mapPos : undefined;
+        const fits = there && Math.abs(there.x - here.mapPos.x) * z < view.current.w - 160 && Math.abs(there.y - here.mapPos.y) * z < view.current.h - 140;
+        const middle = there && fits ? { x: (there.x + here.mapPos.x) / 2, y: (there.y + here.mapPos.y) / 2 } : here.mapPos;
+        setCam(centredOn(z, middle, view.current));
       } else {
         setCam((c) => clamp(c, view.current));
       }
@@ -345,6 +354,15 @@ export function WorldMap() {
             ))}
           </ul>
         </div>
+        {nextPlace && !trip && (
+          <NextPointer
+            x={nextPlace.mapPos.x * cam.z - cam.x}
+            y={nextPlace.mapPos.y * cam.z - cam.y}
+            view={view.current}
+            name={nextPlace.name}
+            onGo={() => setCam((c) => centredOn(c.z, nextPlace.mapPos, view.current))}
+          />
+        )}
       </div>
 
       <header className={styles.header}>

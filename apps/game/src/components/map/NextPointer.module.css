@@ -1,0 +1,65 @@
+/* A pointer on the map's edge: a gold arrow turned toward the next place, with its name. */
+.pointer {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: max(calc(24 * var(--px)), var(--tap));
+  min-height: max(calc(24 * var(--px)), var(--tap));
+  padding: 0 var(--s-2);
+  border: var(--edge) solid var(--candle-300);
+  background: var(--ink-950);
+  color: var(--candle-100);
+  font-family: var(--font-label);
+  font-size: var(--size-label);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.pointer:focus-visible {
+  outline: var(--edge) solid var(--focus-color);
+  outline-offset: var(--px);
+}
+
+@media (hover: hover) {
+  .pointer:hover {
+    background: var(--ink-800);
+  }
+}
+
+/* Points right at 0 degrees; the inline style turns it. */
+.arrow {
+  display: block;
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: calc(5 * var(--px)) solid transparent;
+  border-bottom: calc(5 * var(--px)) solid transparent;
+  border-left: calc(8 * var(--px)) solid var(--candle-300);
+  animation: nudge 0.9s steps(2, jump-none) infinite;
+}
+
+@keyframes nudge {
+  50% {
+    margin-left: calc(2 * var(--px));
+  }
+}
+
+:root[data-motion='reduced'] .arrow {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .arrow {
+    animation: none;
+  }
+}
+
+.label {
+  max-width: calc(120 * var(--px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
