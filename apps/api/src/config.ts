@@ -49,10 +49,15 @@ const schema = z.object({
   /** Privy (PRD §11.1). Without both, /auth/privy and /auth/upgrade answer 503 and guests still play. */
   PRIVY_APP_ID: z.string().min(1).optional(),
   PRIVY_APP_SECRET: z.string().min(1).optional(),
-  /** 0.05 ETH: a whole table of any game but Lanternfall at 1–2 gwei (docs/contracts-gas.md). */
-  FAUCET_DRIP_WEI: wei(ETH / 20n),
-  FAUCET_DAILY_CAP_WEI: wei(ETH),
-  FAUCET_LOW_WEI: wei(ETH / 5n),
+  /**
+   * 0.005 ETH: Sepolia gas is about 0.001 gwei, so a whole game costs around 0.00002 ETH. This covers hundreds of rounds
+   * and still leaves room if gas spikes (docs/contracts-gas.md has the gas each game uses).
+   */
+  FAUCET_DRIP_WEI: wei(ETH / 200n),
+  /** 0.1 ETH a day in all, so a burst of visitors cannot drain the faucet. */
+  FAUCET_DAILY_CAP_WEI: wei(ETH / 10n),
+  /** /health warns below 0.02 ETH, about four drips. */
+  FAUCET_LOW_WEI: wei(ETH / 50n),
 });
 
 export type Config = z.output<typeof schema>;
