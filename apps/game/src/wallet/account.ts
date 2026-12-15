@@ -303,6 +303,8 @@ export async function topUp(options: { quiet?: boolean } = {}): Promise<boolean>
     return false;
   }
   patchPurse({ toppingUp: true });
+  // The games' coins (cUSDT) come on their own, so a wallet that already has test ETH can still ask for them.
+  void api.coins(session.token, session.address).catch(() => undefined);
   try {
     await api.drip(session.token, session.address);
     toast.show({ tone: 'success', title: 'Test funds are on the way', body: 'They usually arrive in under a minute.' });

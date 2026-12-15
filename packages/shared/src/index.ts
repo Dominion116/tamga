@@ -5,6 +5,6 @@
 export const BASE_WIDTH = 320;
 export const BASE_HEIGHT = 180;
 
-export { CONTRACT_NAMES, contractAddress, contractsDeployed } from './contracts';
+export { CONTRACT_NAMES, contractAddress, contractsDeployed, tokenAddress } from './contracts';
 export type { ContractName } from './contracts';
 export * from './abis';

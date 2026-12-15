@@ -128,6 +128,8 @@ export const api = {
   getSave: (token: string, slot: CloudSlot) => call<CloudSave>('GET', `/saves/${slot}`, { token }),
   putSave: (token: string, slot: CloudSlot, save: PutSave) => call<CloudSave>('PUT', `/saves/${slot}`, { token, body: save }),
   drip: (token: string, address?: string) => call<DripReply>('POST', '/faucet/drip', { token, body: address ? { address } : {} }),
+  /** The games' coins: a drip of confidential cUSDT. */
+  coins: (token: string, address?: string) => call<{ address: string; coins: { minted: boolean; txHash?: string } }>('POST', '/faucet/coins', { token, body: address ? { address } : {} }),
   createInvite: (token: string, contract: string, tableId: bigint) =>
     call<TableInvite>('POST', '/tables', { token, body: { game: 'tidegate', contract, tableId: tableId.toString() } }),
   getInvite: (code: string) => call<TableInvite>('GET', `/tables/${encodeURIComponent(code)}`),

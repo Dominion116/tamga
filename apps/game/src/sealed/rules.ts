@@ -25,6 +25,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
     steps: [
       'On your turn, pay 1 coin to burn some of the wick, or skip your turn.',
       'Each turn burns a random amount. Every coin paid goes into the pot.',
+      'On the live network a coin is 0.1 cUSDT, a confidential token: your stake and your balance stay sealed, and the prize is paid to you the same way.',
       'Whoever burns the last piece wins the pot. The story continues whoever wins.',
       'Tip: spend 30 lamp oil for a private hint about how much is left. Save some before you sit down: walking and resting on a bench fill the lamp again.',
     ],
@@ -39,6 +40,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
       `The inspector lets you pass, asks for ${TOLL} coins, or checks whether your label is true.`,
       `If he checks a crate with a hidden part, you are caught: you pay ${FINE} coins and start again.`,
       `If he checks an honest crate, he pays you ${COMPENSATION} coins.`,
+      'On the live network your coins are cUSDT, a confidential token: tolls and fines are paid from your sealed balance, and Grell pays you back the same way.',
       'Tip: Grell’s ear usually twitches when he plans to check.',
     ],
     hidden: 'What is inside your crates. The inspector only learns whether the label is true or false.',
@@ -98,7 +100,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
     steps: [
       'The Moon Well secretly puts all eight people in a circle.',
       'Look privately to see who you give to. Nobody else can see it.',
-      'Choose how many coins to give, and seal your present.',
+      'Choose how many coins to give, and seal your present. On the live network they are cUSDT, a confidential token: your gift leaves your sealed balance, and the one you are given arrives the same way.',
       'Tomorrow morning, everyone guesses who gave them their present.',
     ],
     hidden: 'Who gives to whom, and how much. Each person knows only the name of the person they give to.',

@@ -24,9 +24,37 @@ const body = z.object({
 /** Drips in flight in this process: two taps at once must not both pass the daily check. */
 const inFlight = new Set<string>();
 
+/** When each address last had coins, in this process: a few hours apart, so a tap cannot drain the faucet. */
+const coinsAt = new Map<string, number>();
+const COINS_EVERY_MS = 6 * 3600_000;
+
 export const faucetRoutes =
   ({ store, chain, config, user, now }: Deps): FastifyPluginAsync =>
   async (app) => {
+    // The games' coins (confidential cUSDT), on their own: a wallet that already has test ETH can still ask.
+    app.post('/faucet/coins', { config: { rateLimit: LIMITS.faucet } }, async (request) => {
+      const { userId } = await user(request);
+      const faucet = chain.faucet;
+      if (!faucet?.mintCoins) throw new HttpError(503, 'faucet_off', 'The faucet is resting. Try again later.');
+      const profile = await store.userById(userId);
+      if (!profile) throw new HttpError(401, 'unauthenticated', 'This account no longer exists.');
+      const { address: asked } = parse(body, request.body ?? {});
+      const to = asked ?? profile.addresses[0];
+      if (!to || !profile.addresses.includes(to)) throw new HttpError(403, 'not_your_address', 'The faucet only pays an address you signed in with.');
+      const last = coinsAt.get(to);
+      if (last !== undefined && now().getTime() - last < COINS_EVERY_MS) {
+        throw new HttpError(429, 'coins_cooldown', 'You were given coins a little while ago.', { retryAt: new Date(last + COINS_EVERY_MS).toISOString() });
+      }
+      coinsAt.set(to, now().getTime());
+      try {
+        return { address: to, coins: { minted: true, txHash: await faucet.mintCoins(to) } };
+      } catch (error) {
+        coinsAt.delete(to);
+        request.log.error(error);
+        throw new HttpError(502, 'coins_failed', 'The faucet could not send coins right now. Try again in a minute.');
+      }
+    });
+
     app.post('/faucet/drip', { config: { rateLimit: LIMITS.faucet } }, async (request) => {
       const { userId } = await user(request);
       const faucet = chain.faucet;
@@ -76,12 +104,23 @@ export const faucetRoutes =
             wax = { minted: false, note: 'The Wax could not be minted this time.' };
           }
         }
+        // The games' coins: confidential cUSDT wrapped for the player. Also reported, never undone.
+        let coins: { minted: boolean; txHash?: string; note?: string } = { minted: false, note: 'Coins are not minted by this faucet.' };
+        if (faucet.mintCoins) {
+          try {
+            coins = { minted: true, txHash: await faucet.mintCoins(to) };
+          } catch (error) {
+            request.log.error(error);
+            coins = { minted: false, note: 'The coins could not be minted this time.' };
+          }
+        }
         return {
           address: to,
           amountWei: amount.toString(),
           txHash,
           nextAt: new Date(at.getTime() + DAY_MS).toISOString(),
           wax,
+          coins,
         };
       } finally {
         keys.forEach((k) => inFlight.delete(k));

@@ -11,8 +11,11 @@ describe("Scripted rounds (dry run)", function () {
     if (!fhevm.isMock || process.env.SOLIDITY_COVERAGE) this.skip();
     const [owner] = await ethers.getSigners();
     const addresses: Record<string, string> = {};
+    // The games that play for coins take the confidential token (a mock here; cUSDT on Sepolia).
+    addresses.Token = await (await (await ethers.getContractFactory("MockConfidentialToken")).deploy()).getAddress();
+    const args: Record<string, unknown[]> = { Wax: [owner.address], LongWick: [addresses.Token], Tidegate: [addresses.Token], GiftRing: [addresses.Token] };
     for (const name of ["Wax", "LongWick", "Tidegate", "Granary", "Lanternfall", "Appraisal", "GiftRing"]) {
-      const c = await (await ethers.getContractFactory(name)).deploy(...(name === "Wax" ? [owner.address] : []));
+      const c = await (await ethers.getContractFactory(name)).deploy(...(args[name] ?? []));
       addresses[name] = await c.getAddress();
     }
     const sections = await playRounds(addresses);

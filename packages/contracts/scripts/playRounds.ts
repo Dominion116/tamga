@@ -72,6 +72,17 @@ function section(title: string, address: string, outcome: string) {
   rows = [];
 }
 
+/** A game that plays for coins: the player holds some and lets the game move them (the house purse is funded on the mock). */
+async function coinsFor(addresses: Record<string, string>, game: string, user: string) {
+  if (!addresses.Token) return;
+  const token = await ethers.getContractAt("MockConfidentialToken", addresses.Token);
+  if (!live) {
+    await token.mintPlain(user, 50_000_000n);
+    await token.mintPlain(addresses[game]!, 50_000_000n);
+  }
+  await send("setOperator (the game may move the player's coins)", token.setOperator(addresses[game]!, 281474976710655n));
+}
+
 /** Plays the picked games against `addresses` (contract name → address); returns one section each. */
 export async function playRounds(addresses: Record<string, string>, pick: string[] = ALL): Promise<string[]> {
   sections.length = 0;
@@ -92,6 +103,7 @@ export async function playRounds(addresses: Record<string, string>, pick: string
   if (pick.includes("LongWick")) {
     const wick = (await ethers.getContractAt("LongWick", addresses.LongWick)) as unknown as LongWick;
     log("The Long Wick");
+    await coinsFor(addresses, "LongWick", user);
     const id = await created(wick, "createTable (3 seats)", wick.createTable(3));
     let burst = 0n;
     while (burst === 0n) {
@@ -108,6 +120,7 @@ export async function playRounds(addresses: Record<string, string>, pick: string
   if (pick.includes("Tidegate")) {
     const gate = (await ethers.getContractAt("Tidegate", addresses.Tidegate)) as unknown as Tidegate;
     log("The Tidegate");
+    await coinsFor(addresses, "Tidegate", user);
     const id = await created(gate, "createTable (Grell inspects)", gate.createTable(false));
     for (let step = 0; step < 40; step++) {
       const t = await gate.getTable(id);
@@ -184,6 +197,7 @@ export async function playRounds(addresses: Record<string, string>, pick: string
   if (pick.includes("GiftRing")) {
     const ring = (await ethers.getContractAt("GiftRing", addresses.GiftRing)) as unknown as GiftRing;
     log("The Gift Ring");
+    await coinsFor(addresses, "GiftRing", user);
     const id = await created(ring, "createTable (8 seats)", ring.createTable());
     for (let b = 0; b < 4; b++) await send(`form (batch ${b + 1})`, ring.form(id));
     const gift = await fhevm.createEncryptedInput(addresses.GiftRing, user).add8(3).encrypt();

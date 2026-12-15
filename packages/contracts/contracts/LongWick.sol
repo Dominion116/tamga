@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FHE, ebool, euint8, euint16} from "@fhevm/solidity/lib/FHE.sol";
-import {SealedTable} from "./SealedTable.sol";
+import {FHE, ebool, euint8, euint16, euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {Staked} from "./Staked.sol";
 
 /// @title The Long Wick (Chapter I)
 /// @notice A wick of sealed length burns a sealed amount at every spark. After each spark only one
@@ -10,7 +11,9 @@ import {SealedTable} from "./SealedTable.sol";
 ///         host reads a rough band of what is left by their own lamp; the full log is unsealed at
 ///         the end. Under glass, whoever saw the remaining length would snipe the last spark.
 /// @dev Crowd sparks are NPC turns: public actions the host's client sends from the story script.
-contract LongWick is SealedTable {
+contract LongWick is Staked {
+    /// @notice What a spark costs: one coin (0.1 cUSDT), paid into the pot.
+    uint64 public constant STAKE = COIN;
     uint8 public constant MIN_SEATS = 2;
     uint8 public constant MAX_SEATS = 6;
     /// @dev The wick is 128–383 long; each spark burns 1–64.
@@ -39,6 +42,8 @@ contract LongWick is SealedTable {
 
     mapping(uint256 tableId => Wick) internal _wicks;
     mapping(uint256 tableId => euint16[]) internal _burns;
+    /// @dev Every stake paid in, sealed. The computer players' stakes come from the house purse.
+    mapping(uint256 tableId => euint64) internal _pots;
     mapping(uint256 tableId => uint8[]) internal _burnSeats;
 
     event Sparked(uint256 indexed tableId, uint8 seat, bool burst);
@@ -46,6 +51,8 @@ contract LongWick is SealedTable {
 
     error NotYourTurn(uint256 tableId, uint8 seat);
     error BadSeatCount(uint8 seats);
+
+    constructor(IERC7984 token_) Staked(token_) {}
 
     function createTable(uint8 seatCount) external returns (uint256 tableId) {
         if (seatCount < MIN_SEATS || seatCount > MAX_SEATS) revert BadSeatCount(seatCount);
@@ -58,6 +65,8 @@ contract LongWick is SealedTable {
         w.length = FHE.add(FHE.randEuint16(256), MIN_WICK);
         w.burned = FHE.asEuint16(0);
         w.band = FHE.asEuint8(BAND_LONG);
+        _pots[tableId] = FHE.asEuint64(0);
+        FHE.allowThis(_pots[tableId]);
         FHE.allowThis(w.length);
         FHE.allowThis(w.burned);
         _grant(w.band, msg.sender);
@@ -68,6 +77,11 @@ contract LongWick is SealedTable {
         Table storage t = _ready(tableId, PHASE_BURNING);
         _onlyHost(t, tableId);
         if (seat != t.turn) revert NotYourTurn(tableId, seat);
+
+        // The stake goes into the pot: the player's from their own coins, a computer player's from the house.
+        euint64 paid = seat == 0 ? _charge(t.host, FHE.asEuint64(STAKE)) : FHE.asEuint64(STAKE);
+        _pots[tableId] = FHE.add(_pots[tableId], paid);
+        FHE.allowThis(_pots[tableId]);
 
         Wick storage w = _wicks[tableId];
         euint16 burn = FHE.add(FHE.asEuint16(FHE.randEuint8(64)), 1);
@@ -121,6 +135,8 @@ contract LongWick is SealedTable {
             if (burst) {
                 t.phase = PHASE_BURST;
                 w.winner = w.lastSeat;
+                // The player who burns the last piece takes the pot; a computer player's win stays in the house.
+                if (w.lastSeat == 0) _pay(t.host, _pots[tableId]);
             } else {
                 t.turn = (w.lastSeat + 1) % t.seatCount;
             }

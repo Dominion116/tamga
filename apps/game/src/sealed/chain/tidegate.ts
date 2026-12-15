@@ -105,6 +105,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
 
   async create(table, { seats }) {
     const friend = seats[1]?.kind === 'friend';
+    await table.allowCoins();
     const { receipt } = await table.send(friend ? 'The gates open for a friend' : 'The gates open; Grell takes his post', 'createTable', [friend], 2);
     table.tableIdFrom(receipt);
     if (!friend) {
@@ -222,7 +223,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
     if (s.phase !== 'done' || !local.proof) throw new Error('The gates are not finished');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
+      value: `${Math.min(s.piecesThrough, s.piecesNeeded)} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx: local.proof,
     };
   },

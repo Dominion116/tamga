@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FHE, ebool, euint8, euint16, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
-import {SealedTable} from "./SealedTable.sol";
+import {FHE, ebool, euint8, euint16, euint64, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
+import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {Staked} from "./Staked.sol";
 
 /// @title The Gift Ring (Chapter V)
 /// @notice Eight seats go into the Moon Well with sealed random keys; the keys are sorted under seal
@@ -14,7 +15,7 @@ import {SealedTable} from "./SealedTable.sol";
 /// @dev Seat 0 is the host; seats 1–7 are contract-held NPC seats whose gifts and guesses are
 ///      on-chain draws. Keys are 12 random bits times 8 plus the seat, so they never tie. The sort is
 ///      Batcher's odd–even merge network for 8 (19 compare-and-swaps in 6 layers).
-contract GiftRing is SealedTable {
+contract GiftRing is Staked {
     uint8 public constant SEATS = 8;
     uint8 public constant BATCHES = 4;
     uint8 public constant MAX_GIFT = 5;
@@ -50,6 +51,8 @@ contract GiftRing is SealedTable {
     event RingShown(uint256 indexed tableId, uint8[8] order, uint8[8] guesses, uint8[8] scores);
 
     error AlreadyDone(uint256 tableId);
+
+    constructor(IERC7984 token_) Staked(token_) {}
 
     function createTable() external returns (uint256 tableId) {
         SeatKind[] memory kinds = new SeatKind[](SEATS);
@@ -124,6 +127,8 @@ contract GiftRing is SealedTable {
         if (r.hostGifted) revert AlreadyDone(tableId);
         r.gifts[0] = FHE.max(FHE.min(FHE.fromExternal(amountIn, inputProof), MAX_GIFT), 1);
         _grant(r.gifts[0], t.host);
+        // The present is real coins: its sealed amount leaves the player's balance (to a computer player's purse).
+        _charge(t.host, FHE.mul(FHE.asEuint64(r.gifts[0]), COIN));
         r.hostGifted = true;
         emit Acted(tableId, 0, "gift");
     }
@@ -151,6 +156,8 @@ contract GiftRing is SealedTable {
         for (uint8 i = 1; i < SEATS; i++) received = FHE.select(FHE.eq(r.hostGiver, i), r.gifts[i], received);
         r.hostReceived = received;
         _grant(received, t.host);
+        // And the one the host is given arrives the same way, paid from the house purse.
+        _pay(t.host, FHE.mul(FHE.asEuint64(received), COIN));
         t.phase = PHASE_GUESS;
         emit Acted(tableId, 0, "morning");
     }

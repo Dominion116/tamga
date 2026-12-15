@@ -24,11 +24,23 @@ export interface Faucet {
   send(to: Address, amountWei: bigint): Promise<Hex>;
   /** Mints the day's sealed Wax (Wax.drip); absent when no Wax contract is configured. */
   mintWax?(to: Address): Promise<Hex>;
+  /** Wraps a drip of test USDT into confidential cUSDT for `to`: the coins the games are played for. */
+  mintCoins?(to: Address): Promise<Hex>;
 }
 
 /** Wax.drip(address): the faucet is the contract's minter. */
 const WAX_ABI = [
   { type: 'function', name: 'drip', stateMutability: 'nonpayable', inputs: [{ name: 'to', type: 'address' }], outputs: [] },
+] as const;
+
+/**
+ * Zama's confidential USDT (Mock) on Sepolia, an ERC-7984 wrapper over a test USDT that anyone can mint. The
+ * faucet wallet holds the test USDT and has approved the wrapper; each drip wraps 5 of it (50 coins) for the player.
+ */
+const CUSDT_ADDRESS = '0x4E7B06D78965594eB5EF5414c357ca21E1554491' as Hex;
+const COINS_DRIP = 5_000_000n;
+const WRAPPER_ABI = [
+  { type: 'function', name: 'wrap', stateMutability: 'nonpayable', inputs: [{ name: 'to', type: 'address' }, { name: 'amount', type: 'uint256' }], outputs: [{ name: '', type: 'bytes32' }] },
 ] as const;
 
 export async function verifySignature(address: Address, message: string, signature: Hex): Promise<boolean> {
@@ -52,6 +64,7 @@ export function sepoliaChain(config: Config): Chain {
       address: account.address.toLowerCase() as Address,
       balance: () => reader.getBalance({ address: account.address }),
       send: (to, amountWei) => wallet.sendTransaction({ to, value: amountWei }),
+      mintCoins: (to: Address) => wallet.writeContract({ address: CUSDT_ADDRESS, abi: WRAPPER_ABI, functionName: 'wrap', args: [to, COINS_DRIP] }),
       ...(config.WAX_ADDRESS
         ? { mintWax: (to: Address) => wallet.writeContract({ address: config.WAX_ADDRESS as Hex, abi: WAX_ABI, functionName: 'drip', args: [to] }) }
         : {}),

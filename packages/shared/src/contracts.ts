@@ -17,5 +17,15 @@ export function contractAddress(name: ContractName): Hex | null {
   return address && /^0x[0-9a-fA-F]{40}$/.test(address) ? (address as Hex) : null;
 }
 
+const tokenListed = (deployment as { token?: string }).token;
+
+/**
+ * The confidential token the games play for: Zama's own Confidential USDT (Mock) on Sepolia, an ERC-7984 wrapper
+ * over a test USDT anyone can mint. One coin is 0.1 of it.
+ */
+export function tokenAddress(): Hex | null {
+  return tokenListed && /^0x[0-9a-fA-F]{40}$/.test(tokenListed) ? (tokenListed as Hex) : null;
+}
+
 /** Whether all seven are deployed. */
 export const contractsDeployed = CONTRACT_NAMES.every((name) => contractAddress(name) !== null);

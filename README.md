@@ -53,7 +53,7 @@ its reveals are verified onchain. *Nothing peeked, everything proven.*
   the contracts, so not even the developers can peek. The Tidegate also lets a friend take the
   inspector's seat from an invite link.
 - **Friction-free entry.** Play as a guest (a key kept in the browser) or sign in with Privy for an
-  embedded wallet. A faucet tops up the purse with Sepolia ETH and confidential Wax tokens.
+  embedded wallet. A faucet tops up the purse with Sepolia ETH for gas and with confidential cUSDT, the coins the games are played for.
 
 ## Screenshots
 
@@ -79,7 +79,7 @@ single fact its rules say everyone must see. (The Prologue teaches the idea with
 | The game decides something from hidden values | Arithmetic and comparisons on sealed numbers: `FHE.add`, `mul`, `gt`, `ge`, `lt`, `eq`, `xor`, `min`, `max`, and `FHE.select` instead of an `if`. |
 | One player may read a private value (the lamp reading) | The contract grants that single handle to that single address with `FHE.allow`. The player decrypts it in the browser with a signed request (`decryptOwn`). |
 | Everyone must see one fact (burst or not, was the label true) | The contract marks just those handles publicly decryptable. The Zama relayer returns the cleartexts and a KMS proof, and anyone calls `finalize(revealId, cleartexts, proof)`. The contract runs `FHE.checkSignatures`, so a client cannot lie about what was sealed. |
-| Every balance | **Wax** is an ERC-7984 confidential token (OpenZeppelin Confidential Contracts), so balances are encrypted. The faucet drips it. |
+| Stakes, tolls, gifts and prizes (the coins) | The games play for **cUSDT**, Zama's own Confidential USDT (Mock) on Sepolia, an ERC-7984 token whose balances are encrypted. A game takes a coin with `confidentialTransferFrom` (the player lets it once with `setOperator`) and pays prizes with `confidentialTransfer`. Every amount is a sealed value, and a stake the player cannot afford moves nothing, so a short balance is never revealed. |
 
 The plain-language story never says "FHE": sealing, a private look and a reveal are the three verbs.
 
@@ -99,8 +99,8 @@ stamp and a transaction link. See [How to verify a reveal](#how-to-verify-a-reve
 bit takes the whole pot. In round 1 the wick is visible, and the story shows why that is unfair: a
 bureau player waits, then burns the last 12 and takes everything. In round 2 the wick is hidden.
 
-**What stays sealed.** The wick's length (`FHE.add(FHE.randEuint16(256), 128)`) and how much each spark
-burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
+**What stays sealed.** The wick's length (`FHE.add(FHE.randEuint16(256), 128)`), how much each spark
+burns (`FHE.randEuint8(64) + 1`), and every stake and the pot (cUSDT amounts). All are encrypted and live only on chain.
 
 **How it uses Zama.**
 - Each spark adds the sealed burn to the sealed total and compares it with the sealed length:
@@ -109,6 +109,8 @@ burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
 - You may take a private look at a rough band (plenty, low or embers). The contract
   computes it with `FHE.gt`, `FHE.mul` and `FHE.select`, and grants it to you alone.
 - When the wick bursts, the length and every burn are unsealed, so you can check the story was honest.
+- **Coins.** Each spark moves one coin (0.1 cUSDT) from you into a sealed pot with `confidentialTransferFrom`. The player who
+  burns the last piece is paid the whole pot with `confidentialTransfer`. Nobody learns the pot or your balance.
 
 **Why it has to be sealed.** If anyone could see the wick, they would wait for the last turn and steal the pot.
 
@@ -138,6 +140,9 @@ he makes it.
   plan with a random lie bit, so it is a public hint that is not always true.
 - An inspection unseals exactly one bit: does the crate hold a part? The parts through
   (`FHE.add`) stay sealed until the last gate, when only the total is unsealed.
+
+- **Coins.** A toll is 2 coins and a fine is 3, taken from your sealed cUSDT balance with `confidentialTransferFrom`. An honest
+  crate that gets checked is paid 2 coins by the game with `confidentialTransfer`. All of it stays sealed.
 
 **Why it has to be sealed.** You cannot bluff if the inspector can see inside the crate.
 
@@ -169,6 +174,9 @@ theirs. A right guess scores a point, and so does a giver nobody guessed. Then t
   it for you, and the network refuses (*"This seal is not addressed to you"*): a real access-control
   denial, shown in the story.
 
+- **Coins.** Your gift is a sealed amount of cUSDT that leaves your balance, and the present your giver sent you is paid to you the
+  same way, a sealed `confidentialTransfer`. Nobody sees either amount.
+
 **Why it has to be sealed.** A surprise only works if nobody knows.
 
 **What is random.** Who gives to whom is shuffled at random by the Moon Well. The other seven people's gifts and guesses
@@ -179,10 +187,15 @@ morning. Each step takes about 20 to 30 seconds, so allow 10 to 15 minutes in al
 
 ### Under all of them: Wax and the shared base
 
-- **`Wax`** is the play token, an ERC-7984 confidential token. Every balance is encrypted, and only the amount ever
-  minted is public. The faucet drips it to each player, and the story uses it for the last seal's refused decryption.
-  The coins you pay and win inside a game are a simple counter kept in the browser, not Wax transfers: moving them
-  on-chain is the next step, not something this version does.
+- **cUSDT** is what the games are played for: Zama's Confidential USDT (Mock) at
+  [`0x4E7B…4491`](https://sepolia.etherscan.io/address/0x4E7B06D78965594eB5EF5414c357ca21E1554491) on Sepolia, an ERC-7984
+  wrapper over a test USDT that anyone can mint. **One coin is 0.1 cUSDT.** `Staked.sol` is the base the three games share:
+  it holds the token, takes a player's coins with `confidentialTransferFrom` and pays prizes from the game's own purse with
+  `confidentialTransfer`. Each game contract holds a house purse (cUSDT wrapped into it) that pays the computer players'
+  stakes and the prizes. The faucet wraps 5 cUSDT (50 coins) for each new player. In practice mode, with no live network,
+  coins are counted in the browser instead.
+- **`Wax`** is our own small ERC-7984 token, kept for the story's last seal: asking the network to decrypt Wax's total
+  supply is a real access-control refusal that the story shows.
 - **`SealedTable`** is the base contract that holds the tables, seats, the reveal pipeline
   (`RevealRequested` then `finalize`), the turn lock, and the access-control helpers. Every game inherits it.
 - The contracts for four more games (Granary Nights, the Lantern Vote, Lanternfall and the Appraisal) are also

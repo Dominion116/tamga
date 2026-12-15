@@ -7,14 +7,14 @@ ETH at a given gas price is gas × price; Sepolia's price moves, so three are sh
 | Round | Transactions | Gas | ETH at 1 gwei | ETH at 5 gwei | ETH at 20 gwei |
 |---|---:|---:|---:|---:|---:|
 | Wax | 1 | 318,542 | 0.0003 | 0.0016 | 0.0064 |
-| The Long Wick | 23 | 7,505,915 | 0.0075 | 0.0375 | 0.1501 |
-| The Tidegate | 12 | 2,730,323 | 0.0027 | 0.0137 | 0.0546 |
-| Granary Nights | 21 | 7,326,957 | 0.0073 | 0.0366 | 0.1465 |
+| The Long Wick | 34 | 13,084,014 | 0.0131 | 0.0654 | 0.2617 |
+| The Tidegate | 7 | 1,546,092 | 0.0015 | 0.0077 | 0.0309 |
+| Granary Nights | 21 | 7,327,005 | 0.0073 | 0.0366 | 0.1465 |
 | The Lantern Vote | 11 | 1,788,284 | 0.0018 | 0.0089 | 0.0358 |
-| Lanternfall | 133 | 80,828,763 | 0.0808 | 0.4041 | 1.6166 |
-| The Appraisal | 12 | 1,957,622 | 0.0020 | 0.0098 | 0.0392 |
-| The Gift Ring | 12 | 7,649,847 | 0.0076 | 0.0382 | 0.1530 |
-| **All** | 225 | 110,106,253 | 0.1101 | 0.5505 | 2.2021 |
+| Lanternfall | 133 | 80,828,811 | 0.0808 | 0.4041 | 1.6166 |
+| The Appraisal | 12 | 1,957,771 | 0.0020 | 0.0098 | 0.0392 |
+| The Gift Ring | 12 | 7,649,837 | 0.0076 | 0.0382 | 0.1530 |
+| **All** | 231 | 114,500,356 | 0.1145 | 0.5725 | 2.2900 |
 
 Chapters: I is the Long Wick, II the Tidegate, III Granary Nights and the Lantern Vote, IV Lanternfall and the
 Appraisal, V the Gift Ring. Wax is the faucet's mint, paid by the faucet, not the player.

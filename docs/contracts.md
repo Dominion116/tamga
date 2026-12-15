@@ -17,6 +17,21 @@ grants each handle only to whoever the rules say may read it. Values become publ
 | `GiftRing` | The Gift Ring | V | the ring, the gifts, the guesses | each giver's own receiver (to them); the ring and guesses together at the end |
 | `Wax` | the play token | all | every balance (ERC-7984) | the amount ever minted |
 
+## Playing for coins: `Staked` and cUSDT
+
+The Long Wick, the Tidegate and the Gift Ring inherit `Staked.sol`, which takes the confidential token at construction. On Sepolia
+that is Zama's **Confidential USDT (Mock)** (`0x4E7B06D78965594eB5EF5414c357ca21E1554491`), an ERC-7984 wrapper over a test
+USDT that anyone can mint. **One coin is 0.1 cUSDT** (`COIN = 100_000` at 6 decimals).
+
+- `_charge(from, amount)` takes a player's coins into the game with `token.confidentialTransferFrom`. The player lets the game do
+  this once with `setOperator(game, until)`. It returns the amount actually moved, which is zero if the player could not pay: an
+  ERC-7984 transfer never reverts on a short balance, because that would leak it.
+- `_pay(to, amount)` pays from the game's own purse with `token.confidentialTransfer`. The deployer wraps cUSDT straight into each
+  game contract as its house purse (`scripts/setupCoins.ts`); it pays the computer players' stakes and the prizes.
+- Long Wick: each spark's stake goes into a sealed pot, and the player who bursts the wick is paid it. Tidegate: the toll and the
+  fine are taken, the compensation paid. Gift Ring: the gift leaves the player's balance and the present they are given arrives.
+- The tests use `MockConfidentialToken`, a plain ERC-7984 anyone can mint, in place of cUSDT.
+
 ## The shared base: `SealedTable`
 
 `SealedTable.sol` is abstract and inherits `ZamaEthereumConfig`. It holds:

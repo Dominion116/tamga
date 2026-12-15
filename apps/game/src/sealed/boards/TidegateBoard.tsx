@@ -5,9 +5,11 @@ import { api } from '../../net/api';
 import { getSession } from '../../net/session';
 import { changeWax } from '../../state/actions';
 import { useStore } from '../../state/store';
+import { refreshCoins } from '../../wallet/cusdt';
 import type { GateOutcome, Goods, RevealResult, Seat, TableRef, TidegateState } from '../engine';
 import { GOODS } from '../engine';
 import { engines } from '../engines';
+import { useTableFrame } from '../trouble';
 import { COMPENSATION, FINE, GATES, TOLL } from '../mock/tidegate';
 import { SealedHand, TableSeat, TurnBanner, UnderTheHood, UnsealCeremony } from '../kit';
 import type { FinishTable } from './LongWickBoard';
@@ -74,6 +76,11 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
   const [final, setFinal] = useState<RevealResult | null>(null);
   const [invite, setInvite] = useState<TableInvite | 'opening' | null>(withFriend ? 'opening' : null);
   const wax = useStore((s) => s.progress.current?.wax ?? 0);
+  // On the live network the coins are real cUSDT in the player's wallet: read them, never count them here.
+  const live = useTableFrame().mode === 'chain';
+  useEffect(() => {
+    if (live) void refreshCoins();
+  }, [live]);
 
   useEffect(() => {
     let alive = true;
@@ -120,7 +127,9 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
     const was = money.current;
     const delta = table.compensation - was.compensation - (table.fines - was.fines) - (table.tolls - was.tolls);
     money.current = { fines: table.fines, compensation: table.compensation, tolls: table.tolls };
-    if (delta !== 0) changeWax(delta);
+    if (delta === 0) return;
+    if (live) void refreshCoins();
+    else changeWax(delta);
   }, [table]);
 
   const act = async (action: Parameters<typeof engine.act>[1]) => {
@@ -190,7 +199,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
     onFinish(table.result === 'won', {
       game: 'tidegate',
       table: table.id,
-      outcome: `${table.piecesThrough} of ${table.piecesNeeded} machine ${table.piecesNeeded === 1 ? 'part' : 'parts'} through · fines ${table.fines} · payments ${table.compensation}`,
+      outcome: `${Math.min(table.piecesThrough, table.piecesNeeded)} of ${table.piecesNeeded} machine ${table.piecesNeeded === 1 ? 'part' : 'parts'} through · fines ${table.fines} · payments ${table.compensation}`,
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -201,7 +210,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
         <span className={styles.stat}>
-          Parts through: {table.piecesThrough}/{table.piecesNeeded}
+          Parts through: {Math.min(table.piecesThrough, table.piecesNeeded)}/{table.piecesNeeded}
         </span>
         <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>

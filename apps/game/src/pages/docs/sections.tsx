@@ -164,7 +164,7 @@ export const SECTIONS: Section[] = [
         body: (
           <ul>
             <li>A prologue and three chapters, about 30 to 50 minutes from start to finish.</li>
-            <li>Three games, each on its own contract, plus Wax, a token whose balances are encrypted.</li>
+            <li>Three games, each on its own contract, played for cUSDT (Zama’s confidential USDT, an ERC-7984 token whose balances are encrypted).</li>
             <li>Plays in any modern browser on a computer, tablet or phone. No extension and no download.</li>
             <li>Free. It uses test funds on Sepolia only, never real money.</li>
           </ul>

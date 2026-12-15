@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-import {FHE, ebool, euint8, externalEbool} from "@fhevm/solidity/lib/FHE.sol";
-import {SealedTable} from "./SealedTable.sol";
+import {FHE, ebool, euint8, euint64, externalEbool} from "@fhevm/solidity/lib/FHE.sol";
+import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
+import {Staked} from "./Staked.sol";
 
 /// @title The Tidegate (Chapter II)
 /// @notice Two gates. At each, the smuggler packs a crate in secret (does it hide a piece?) and
@@ -13,7 +14,7 @@ import {SealedTable} from "./SealedTable.sol";
 /// @dev Seat 1 is the inspector: Grell (an NPC whose call is drawn sealed before each crate is
 ///      packed, against a public threshold that rises as pieces get through) or a Friend who chooses
 ///      in the open. Grell's ear twitch is a public tell, right three times in four.
-contract Tidegate is SealedTable {
+contract Tidegate is Staked {
     uint8 public constant GATES = 2;
     uint8 public constant PIECES_NEEDED = 1;
     uint8 public constant FINE = 3;
@@ -74,6 +75,8 @@ contract Tidegate is SealedTable {
     error NotTheInspector(uint256 tableId);
     error BadCall(uint8 call);
 
+    constructor(IERC7984 token_) Staked(token_) {}
+
     /// @param withFriend Seat 1 is a Friend seat (a friend inspects) instead of Grell.
     function createTable(bool withFriend) external returns (uint256 tableId) {
         SeatKind[] memory kinds = new SeatKind[](2);
@@ -130,6 +133,8 @@ contract Tidegate is SealedTable {
         Table storage t = _ready(tableId, PHASE_TOLL);
         _onlyHost(t, tableId);
         emit Acted(tableId, 0, "pay");
+        // The toll is real coins, paid from the player's own sealed balance into the house.
+        _charge(t.host, FHE.asEuint64(uint64(TOLL) * COIN));
         _settle(tableId, OUTCOME_TOLLED);
     }
 
@@ -182,13 +187,17 @@ contract Tidegate is SealedTable {
         emit GateSettled(tableId, r.gate, outcome);
         if (outcome == OUTCOME_LIED) {
             r.fines += FINE;
+            _charge(t.host, FHE.asEuint64(uint64(FINE) * COIN));
             t.phase = PHASE_DONE;
             r.result = RESULT_LOST;
             emit RunEnded(tableId, RESULT_LOST, 0);
             _close(tableId);
             return;
         }
-        if (outcome == OUTCOME_HONEST) r.compensation += COMPENSATION;
+        if (outcome == OUTCOME_HONEST) {
+            r.compensation += COMPENSATION;
+            _pay(t.host, FHE.asEuint64(uint64(COMPENSATION) * COIN));
+        }
         if (outcome == OUTCOME_TOLLED) r.tolls += TOLL;
         // A piece that was not caught is through (waved, tolled, or inspected while honest: none).
         if (outcome != OUTCOME_HONEST) {
