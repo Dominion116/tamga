@@ -161,7 +161,7 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
     const tx = table.tx('The gates are settled and checked', 'settle(revealId, cleartexts, proof)');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
+      value: `${Math.min(s.piecesThrough, s.piecesNeeded)} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx,
     };
   },

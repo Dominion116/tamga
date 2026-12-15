@@ -199,7 +199,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
     onFinish(table.result === 'won', {
       game: 'tidegate',
       table: table.id,
-      outcome: `${table.piecesThrough} of ${table.piecesNeeded} machine ${table.piecesNeeded === 1 ? 'part' : 'parts'} through · fines ${table.fines} · payments ${table.compensation}`,
+      outcome: `${Math.min(table.piecesThrough, table.piecesNeeded)} of ${table.piecesNeeded} machine ${table.piecesNeeded === 1 ? 'part' : 'parts'} through · fines ${table.fines} · payments ${table.compensation}`,
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -210,7 +210,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
       <div className={styles.topRow}>
         <TurnBanner text={turnText} stage={table.stage} />
         <span className={styles.stat}>
-          Parts through: {table.piecesThrough}/{table.piecesNeeded}
+          Parts through: {Math.min(table.piecesThrough, table.piecesNeeded)}/{table.piecesNeeded}
         </span>
         <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>
