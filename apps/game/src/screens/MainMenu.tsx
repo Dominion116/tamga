@@ -6,6 +6,7 @@ import { ConfirmDialog, Glyph, PixelButton, Tooltip } from '../components/ui';
 import { continueGame, goTo, openOverlay, startNewGame } from '../state/actions';
 import { useStore } from '../state/store';
 import { formatPurse } from '../wallet/chain';
+import { Disclaimer } from '../components/shell/Disclaimer';
 import { FirstVisitChoice } from './menu/FirstVisitChoice';
 import { VitreaBackdrop } from './menu/VitreaBackdrop';
 import styles from './MainMenu.module.css';
@@ -57,6 +58,7 @@ export function MainMenu() {
         <div className={styles.centre}>
           <h1 className="visually-hidden">Tamga</h1>
           <FirstVisitChoice />
+          <Disclaimer className={styles.disclaimer} />
         </div>
       ) : (
         <div className={styles.column}>
@@ -95,6 +97,7 @@ export function MainMenu() {
               Credits
             </PixelButton>
           </nav>
+          <Disclaimer className={styles.disclaimer} />
         </div>
       )}
 

@@ -29,6 +29,9 @@ stands for fully homomorphic encryption. Each game is built to run on
 **Zama's FHEVM on Sepolia**: its hidden state is encrypted onchain, its chance is drawn onchain, and
 its reveals are verified onchain. *Nothing peeked, everything proven.*
 
+> [!WARNING]
+> This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
 > [!TIP]
 > **Judging?** Open the [Judge's Path](https://tamgagame.pages.dev/?judge=1) (`?judge=1`, or the button on the main menu).
 > It creates a guest wallet, asks the faucet for Sepolia ETH and opens the first game
@@ -176,8 +179,10 @@ morning. Each step takes about 20 to 30 seconds, so allow 10 to 15 minutes in al
 
 ### Under all of them: Wax and the shared base
 
-- **`Wax`** is the play token, an ERC-7984. Every balance is encrypted, and only the amount ever
-  minted is public.
+- **`Wax`** is the play token, an ERC-7984 confidential token. Every balance is encrypted, and only the amount ever
+  minted is public. The faucet drips it to each player, and the story uses it for the last seal's refused decryption.
+  The coins you pay and win inside a game are a simple counter kept in the browser, not Wax transfers: moving them
+  on-chain is the next step, not something this version does.
 - **`SealedTable`** is the base contract that holds the tables, seats, the reveal pipeline
   (`RevealRequested` then `finalize`), the turn lock, and the access-control helpers. Every game inherits it.
 - The contracts for four more games (Granary Nights, the Lantern Vote, Lanternfall and the Appraisal) are also
@@ -335,6 +340,10 @@ Story, design and code: the Tamga team. Built on Zama FHEVM and OpenZeppelin Con
 Contracts, with Phaser, React, Vite, viem, Privy, Hardhat, Fastify and MongoDB Atlas. All art is
 authored for a 320×180 canvas and scaled by whole numbers only; every asset and its licence is
 listed in [docs/asset-licences.md](docs/asset-licences.md) and on the in-game Credits screen.
+
+## Disclaimer
+
+This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 ## License
 

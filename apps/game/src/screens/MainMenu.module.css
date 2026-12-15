@@ -72,3 +72,8 @@
     width: calc(200 * var(--px));
   }
 }
+
+/* The required notice, under the buttons (or the first-visit choice). */
+.disclaimer {
+  max-width: calc(180 * var(--px));
+}
