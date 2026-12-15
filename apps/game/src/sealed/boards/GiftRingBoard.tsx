@@ -4,8 +4,10 @@ import { NPC_NAMES } from '@tamga/content';
 import { PixelButton, PixelChoice, PixelSlider } from '../../components/ui';
 import { changeWax } from '../../state/actions';
 import { useStore } from '../../state/store';
+import { refreshCoins } from '../../wallet/cusdt';
 import type { RevealResult, Seat, TableRef } from '../engine';
 import { engines } from '../engines';
+import { useTableFrame } from '../trouble';
 import { MAX_GIFT } from '../mock/giftRing';
 import { LampReading, TableSeat, TamgaToken, TurnBanner, UnderTheHood, UnsealCeremony } from '../kit';
 import type { FinishTable } from './LongWickBoard';
@@ -89,6 +91,11 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
     },
   });
   const wax = useStore((s) => s.progress.current?.wax ?? 0);
+  // On the live network the coins are real cUSDT in the player's wallet: read them, never count them here.
+  const live = useTableFrame().mode === 'chain';
+  useEffect(() => {
+    if (live) void refreshCoins();
+  }, [live]);
   const [gift, setGift] = useState(2);
   const [guess, setGuess] = useState(1);
   const [link, setLink] = useState<string | null>(null);
@@ -139,8 +146,10 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
 
   const sealGift = () => {
     const amount = Math.max(1, Math.min(gift, wax, MAX_GIFT));
-    changeWax(-amount);
-    void t.act({ type: 'gift', amount });
+    if (!live) changeWax(-amount);
+    void t.act({ type: 'gift', amount }).then(() => {
+      if (live) void refreshCoins();
+    });
   };
 
   const finish = (won: boolean) => {
@@ -207,8 +216,8 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
           <PixelButton variant="candle" size="sm" disabled={!idle(t) || wax < 1} onClick={sealGift}>
             Seal the present
           </PixelButton>
-          {wax < 1 && <p className={styles.note}>You have no coins left, but Tamsin will give you one.</p>}
-          {wax < 1 && (
+          {wax < 1 && <p className={styles.note}>{live ? 'You have no coins left. Ask for more in Settings, then Account.' : 'You have no coins left, but Tamsin will give you one.'}</p>}
+          {wax < 1 && !live && (
             <PixelButton variant="glass" size="sm" onClick={() => changeWax(1)}>
               Take one coin
             </PixelButton>
@@ -228,7 +237,8 @@ function RingTable({ part, onFinish }: { part: Exclude<RingPart, 'waiting'>; onF
               what="Open your present"
               read={async () => {
                 const got = Number((await t.readOwn('gift')) ?? 0n);
-                changeWax(got);
+                if (live) void refreshCoins();
+                else changeWax(got);
                 setReceived(true);
                 return `${got} ${got === 1 ? 'coin' : 'coins'}! But who is it from?`;
               }}

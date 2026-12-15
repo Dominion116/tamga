@@ -55,7 +55,7 @@ export async function refreshCoins(): Promise<void> {
 }
 
 /** The games that play for coins on the live network. The rest still count coins in the browser. */
-export const STAKED_GAMES: readonly string[] = ['longWick'];
+export const STAKED_GAMES: readonly string[] = ['longWick', 'tidegate', 'giftRing'];
 
 /**
  * Makes sure the player has coins to play with: enough cUSDT in their wallet, or a drip from the faucet,

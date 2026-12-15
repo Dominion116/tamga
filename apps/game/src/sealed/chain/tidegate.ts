@@ -105,6 +105,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
 
   async create(table, { seats }) {
     const friend = seats[1]?.kind === 'friend';
+    await table.allowCoins();
     const { receipt } = await table.send(friend ? 'The gates open for a friend' : 'The gates open; Grell takes his post', 'createTable', [friend], 2);
     table.tableIdFrom(receipt);
     if (!friend) {

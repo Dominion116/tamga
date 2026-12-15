@@ -2,7 +2,7 @@ import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signer
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 import { FhevmType } from "@fhevm/hardhat-plugin";
-import type { Tidegate } from "../typechain-types";
+import type { MockConfidentialToken, Tidegate } from "../typechain-types";
 import { decryptPending, finalizePending, measure, sealBool } from "./helpers";
 
 describe("Tidegate", function () {
@@ -10,6 +10,10 @@ describe("Tidegate", function () {
   let friend: HardhatEthersSigner;
   let gate: Tidegate;
   let address: string;
+  let token: MockConfidentialToken;
+  let tokenAddress: string;
+  const PURSE = 50_000_000n;
+  const FOREVER = 281474976710655n;
 
   before(async function () {
     [host, friend] = await ethers.getSigners();
@@ -17,9 +21,16 @@ describe("Tidegate", function () {
 
   beforeEach(async function () {
     if (!fhevm.isMock) this.skip();
-    gate = await (await ethers.getContractFactory("Tidegate")).deploy();
+    token = await (await ethers.getContractFactory("MockConfidentialToken")).deploy();
+    tokenAddress = await token.getAddress();
+    gate = await (await ethers.getContractFactory("Tidegate")).deploy(tokenAddress);
     address = await gate.getAddress();
+    await token.mintPlain(host.address, PURSE);
+    await token.mintPlain(address, PURSE);
+    await token.connect(host).setOperator(address, FOREVER);
   });
+
+  const coins = async () => fhevm.userDecryptEuint(FhevmType.euint64, await token.confidentialBalanceOf(host.address), tokenAddress, host);
 
   async function newTable(withFriend: boolean): Promise<bigint> {
     await measure("Tidegate.createTable", gate.createTable(withFriend));
@@ -66,10 +77,13 @@ describe("Tidegate", function () {
     const id = await newTable(true);
     await gate.connect(friend).joinSeat(id, 1);
 
+    const COIN = await gate.COIN();
+    const start = await coins();
     // Gate one: a piece, the toll paid. The piece is through, and nothing is unsealed yet.
     await pack(id, true);
     await gate.connect(friend).inspectorChoose(id, await gate.CALL_TOLL());
     await gate.payToll(id);
+    expect(await coins()).to.eq(start - BigInt(await gate.TOLL()) * COIN);
 
     // Gate two: an honest crate, inspected. Its bit is unsealed, then the pieces through.
     await pack(id, false);
@@ -83,11 +97,14 @@ describe("Tidegate", function () {
     expect(state.tolls).to.eq(await gate.TOLL());
     expect(state.compensation).to.eq(await gate.COMPENSATION());
     expect((await gate.getTable(id)).closed).to.eq(true);
+    // The toll went to the house, and the honest crate was paid back by it.
+    expect(await coins()).to.eq(start - BigInt(await gate.TOLL()) * COIN + BigInt(await gate.COMPENSATION()) * COIN);
   });
 
   it("fines a lie that is inspected and ends the run", async function () {
     const id = await newTable(true);
     await gate.connect(friend).joinSeat(id, 1);
+    const start = await coins();
     await pack(id, true);
     await gate.connect(friend).inspectorChoose(id, await gate.CALL_TOLL());
     await gate.refuseToll(id);
@@ -96,6 +113,8 @@ describe("Tidegate", function () {
     const state = await gate.runState(id);
     expect(state.result).to.eq(await gate.RESULT_LOST());
     expect(state.fines).to.eq(await gate.FINE());
+    // The fine is paid in coins.
+    expect(await coins()).to.eq(start - BigInt(await gate.FINE()) * (await gate.COIN()));
     await expect(gate.pack(id, ethers.ZeroHash, "0x", 0, 0)).to.be.revertedWithCustomError(gate, "TableIsClosed");
   });
 

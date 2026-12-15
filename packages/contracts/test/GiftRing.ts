@@ -2,7 +2,7 @@ import type { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signer
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 import { FhevmType } from "@fhevm/hardhat-plugin";
-import type { GiftRing } from "../typechain-types";
+import type { GiftRing, MockConfidentialToken } from "../typechain-types";
 import { decryptPending, finalizePending, measure, seal8 } from "./helpers";
 
 describe("GiftRing", function () {
@@ -10,6 +10,10 @@ describe("GiftRing", function () {
   let other: HardhatEthersSigner;
   let ring: GiftRing;
   let address: string;
+  let token: MockConfidentialToken;
+  let tokenAddress: string;
+  const PURSE = 50_000_000n;
+  const FOREVER = 281474976710655n;
 
   before(async function () {
     [host, other] = await ethers.getSigners();
@@ -17,8 +21,13 @@ describe("GiftRing", function () {
 
   beforeEach(async function () {
     if (!fhevm.isMock) this.skip();
-    ring = await (await ethers.getContractFactory("GiftRing")).deploy();
+    token = await (await ethers.getContractFactory("MockConfidentialToken")).deploy();
+    tokenAddress = await token.getAddress();
+    ring = await (await ethers.getContractFactory("GiftRing")).deploy(tokenAddress);
     address = await ring.getAddress();
+    await token.mintPlain(host.address, PURSE);
+    await token.mintPlain(address, PURSE);
+    await token.connect(host).setOperator(address, FOREVER);
   });
 
   async function formed(): Promise<bigint> {
@@ -64,13 +73,19 @@ describe("GiftRing", function () {
     expect(await fhevm.userDecryptEuint(FhevmType.euint8, receiverHandle, address, host)).to.eq(BigInt(receiver));
     await expect(fhevm.userDecryptEuint(FhevmType.euint8, receiverHandle, address, other)).to.be.rejected;
 
+    const coins = async () => fhevm.userDecryptEuint(FhevmType.euint64, await token.confidentialBalanceOf(host.address), tokenAddress, host);
+    const start = await coins();
     const gift = await seal8(address, host, 9);
     await measure("GiftRing.gift", ring.gift(id, gift.handle, gift.proof));
+    // A gift of 9 is clamped to 5 coins, and they leave the player's balance.
+    expect(await coins()).to.eq(start - 5n * (await ring.COIN()));
     await measure("GiftRing.npcGifts", ring.npcGifts(id));
     await measure("GiftRing.morning", ring.morning(id));
     const [, receivedHandle] = await ring.hostLinksOf(id);
     const received = await fhevm.userDecryptEuint(FhevmType.euint8, receivedHandle, address, host);
     expect(received).to.be.gte(1n).and.lte(4n);
+    // The present from the giver arrives as coins.
+    expect(await coins()).to.eq(start - 5n * (await ring.COIN()) + received * (await ring.COIN()));
 
     const g = await seal8(address, host, giver);
     await measure("GiftRing.guess", ring.guess(id, g.handle, g.proof));

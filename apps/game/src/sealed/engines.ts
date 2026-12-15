@@ -64,12 +64,12 @@ function loadChain(): Promise<ChainModule | null> {
  */
 export const ROUND_GAS: Record<EngineGame, bigint> = {
   longWick: 20_000_000n,
-  tidegate: 1_700_000n,
+  tidegate: 9_000_000n,
   granary: 8_000_000n,
   lanternVote: 2_000_000n,
   lanternfall: 88_000_000n,
   appraisal: 2_200_000n,
-  giftRing: 8_500_000n,
+  giftRing: 15_000_000n,
 };
 
 /** The wei a table of this game needs in the purse, at the current gas price. */

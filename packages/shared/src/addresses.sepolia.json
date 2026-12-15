@@ -5,20 +5,20 @@
   "contracts": {
     "Wax": "0xE60D97cBBbf99Ce3bC17A436Ed9eb57c3B3aC7c3",
     "LongWick": "0x46A63BC59955270A650aC854950426D14dF0F588",
-    "Tidegate": "0x94C904c8cff665D7bf0258951805CB4de762d9D6",
+    "Tidegate": "0x959E29408C4F9209a435ffE1Fe3c4C1C432e6D78",
     "Granary": "0x157cbdD9074930a39e07e3fA8f4a042Ceaa13de8",
     "Lanternfall": "0xBcAFBD23a8BbF284bbdaFbc78537fC696CECB078",
     "Appraisal": "0x2266461AF2CEED3b87709f34eC136DE841791f03",
-    "GiftRing": "0x3fc9bEf44b87d5245ef051876cB3Bd0c0Ac0Ae20"
+    "GiftRing": "0xb151E57650C788393EF64fe7cba9F0170f42fFf1"
   },
   "deployTx": {
     "Wax": "0x2aa668fef558bf8db8b84491d9585523d9602a7b0af3dcf486fe609fe895792b",
     "LongWick": "0xe7d76d4996948e5e61631c08e0515d6c890f8ca1c0a3afc7a0c6d515c7a0d155",
-    "Tidegate": "0xb1badb13c6e250e0d51026b48e051e818e23bc17120d6a690ed76f9619c1adff",
+    "Tidegate": "0xdc8ca1587f5fc803f2aab2b83c52d05c4d14eb9c34caac5dbb631c60d2a965e4",
     "Granary": "0x842d9d7fcd33a386f59381d7a88315258e97c74eb2b0fc5e3d3ec21562302802",
     "Lanternfall": "0xc1c6560d35c2436ab9b931b76bac26f1f0e366a36f1f9029e1578e4b0f248cd1",
     "Appraisal": "0x574560487de47173545fb600a1aabed937a8f0cd027a4fe9ad49a61b024d099e",
-    "GiftRing": "0x33fa08fdf5d90688e65c3da4e267b4979f182ed4ff22eb1e4e1b781b1aa76d18"
+    "GiftRing": "0xd3024e516f03778c1036d0962f966d163076be70d40a8726df3ce61db8147054"
   },
   "token": "0x4E7B06D78965594eB5EF5414c357ca21E1554491"
 }

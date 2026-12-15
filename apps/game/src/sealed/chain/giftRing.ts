@@ -40,6 +40,7 @@ export const giftRingChain: ChainRules<'giftRing', RingLocal> = {
   }),
 
   async create(table) {
+    await table.allowCoins();
     const { receipt } = await table.send('Eight names go into the Moon Well', 'createTable', []);
     table.tableIdFrom(receipt);
     return { order: [], guesses: [], proof: null };
