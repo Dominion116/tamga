@@ -41,5 +41,6 @@ function on the FHEVM mock, against Sepolia's limits of 20,000,000 HCU and
 | `Tidegate.inspect` | 0 | 0.0% | 0 | 0.0% |
 | `Tidegate.inspectorMove` | 518,096 | 2.6% | 459,000 | 9.2% |
 | `Tidegate.pack` | 0 | 0.0% | 0 | 0.0% |
+| `Tidegate.payToll` | 476,032 | 2.4% | 375,032 | 7.5% |
 | `Wax.burn` | 586,032 | 2.9% | 369,000 | 7.4% |
 | `Wax.drip` | 217,128 | 1.1% | 217,032 | 4.3% |

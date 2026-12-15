@@ -13,6 +13,7 @@
     "coverage": "cross-env SOLIDITY_COVERAGE=true hardhat coverage --solcoverjs ./.solcover.js --temp artifacts --testfiles \"test/**/*.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "deploy:sepolia": "hardhat run scripts/deploy.ts --network sepolia",
+    "redeploy:sepolia": "hardhat run scripts/redeployOne.ts --network sepolia",
     "rounds": "hardhat run scripts/rounds.ts",
     "rounds:sepolia": "hardhat run scripts/rounds.ts --network sepolia",
     "abis": "hardhat compile && node scripts/exportAbis.js"

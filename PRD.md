@@ -286,7 +286,7 @@ Phaser never touches game state directly. This is the integration boundary the o
 - **On a burst:** the full burn log is unsealed as a scroll.
 
 **Board 2: the Tidegate (Chapter 2).**
-- **Layout:** three gates in sequence. The packing step uses a crate with slots for goods plus the hidden contraband item, and the result is sealed. The declaration is a public slate on which Wren writes "4 apples".
+- **Layout:** two gates in sequence. The packing step uses a crate with slots for goods plus the hidden contraband item, and the result is sealed. The declaration is a public slate on which Wren writes "4 apples".
 - **Turn:** the inspector (Grell, or a friend) chooses Wave, Bribe or Inspect. An inspection runs a one-bit ceremony: HONEST or LIED.
 - **Scoreboard:** fines and compensation.
 - **Friend mode:** an invite panel with a link and code, and the seat shows the friend's guest name.

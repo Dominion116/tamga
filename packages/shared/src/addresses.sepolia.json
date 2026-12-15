@@ -5,7 +5,7 @@
   "contracts": {
     "Wax": "0xE60D97cBBbf99Ce3bC17A436Ed9eb57c3B3aC7c3",
     "LongWick": "0xF0BaFb4664298E5e9e2d03eF453bdbEEcAAB8440",
-    "Tidegate": "0x897B2A14E902f42af4cdc6CBd31C32D845f0CE9e",
+    "Tidegate": "0x94C904c8cff665D7bf0258951805CB4de762d9D6",
     "Granary": "0x157cbdD9074930a39e07e3fA8f4a042Ceaa13de8",
     "Lanternfall": "0xBcAFBD23a8BbF284bbdaFbc78537fC696CECB078",
     "Appraisal": "0x2266461AF2CEED3b87709f34eC136DE841791f03",
@@ -14,7 +14,7 @@
   "deployTx": {
     "Wax": "0x2aa668fef558bf8db8b84491d9585523d9602a7b0af3dcf486fe609fe895792b",
     "LongWick": "0xef15f56677171c528c85c977021d651ac8e5c1fbf5088c7c300f7b426ed588ea",
-    "Tidegate": "0x32f84c49f9c5e29cb5b204a0e9ae7253ba838048e295de3b997271a8bbcb6603",
+    "Tidegate": "0xb1badb13c6e250e0d51026b48e051e818e23bc17120d6a690ed76f9619c1adff",
     "Granary": "0x842d9d7fcd33a386f59381d7a88315258e97c74eb2b0fc5e3d3ec21562302802",
     "Lanternfall": "0xc1c6560d35c2436ab9b931b76bac26f1f0e366a36f1f9029e1578e4b0f248cd1",
     "Appraisal": "0x574560487de47173545fb600a1aabed937a8f0cd027a4fe9ad49a61b024d099e",

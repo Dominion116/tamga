@@ -62,26 +62,26 @@ describe("Tidegate", function () {
     expect(results.size).to.be.gte(1);
   });
 
-  it("plays a friend's run in the open: honest inspected, waved, tolled, won", async function () {
+  it("plays a friend's run in the open: tolled, then honest and inspected, won", async function () {
     const id = await newTable(true);
     await gate.connect(friend).joinSeat(id, 1);
 
+    // Gate one: a piece, the toll paid. The piece is through, and nothing is unsealed yet.
+    await pack(id, true);
+    await gate.connect(friend).inspectorChoose(id, await gate.CALL_TOLL());
+    await gate.payToll(id);
+
+    // Gate two: an honest crate, inspected. Its bit is unsealed, then the pieces through.
     await pack(id, false);
     await gate.connect(friend).inspectorChoose(id, await gate.CALL_INSPECT());
     await measure("Tidegate.inspect", gate.connect(friend).inspect(id));
     expect(await finalize(id)).to.deep.eq([0n]);
-    expect((await gate.runState(id)).compensation).to.eq(await gate.COMPENSATION());
-
-    await pack(id, true);
-    await gate.connect(friend).inspectorChoose(id, await gate.CALL_WAVE());
-    await pack(id, true);
-    await gate.connect(friend).inspectorChoose(id, await gate.CALL_TOLL());
-    await gate.payToll(id);
-    expect(await finalize(id)).to.deep.eq([2n]);
+    expect(await finalize(id)).to.deep.eq([1n]);
 
     const state = await gate.runState(id);
     expect(state.result).to.eq(await gate.RESULT_WON());
     expect(state.tolls).to.eq(await gate.TOLL());
+    expect(state.compensation).to.eq(await gate.COMPENSATION());
     expect((await gate.getTable(id)).closed).to.eq(true);
   });
 

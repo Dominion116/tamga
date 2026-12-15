@@ -17,7 +17,7 @@ export const OBJECTIVES: readonly Objective[] = [
 
   { id: 'ch2-find-press', chapter: 'ch2', title: 'Find Tamsin’s seal machine', required: true },
   { id: 'ch2-tidegate-rules', chapter: 'ch2', title: 'Find out how the customs gates work', required: true },
-  { id: 'ch2-tidegate', chapter: 'ch2', title: 'Get two machine parts through the gates', required: true },
+  { id: 'ch2-tidegate', chapter: 'ch2', title: 'Get a machine part through the gates', required: true },
   { id: 'ch2-grell', chapter: 'ch2', title: 'See whether Grell lets you go', required: true },
 
 

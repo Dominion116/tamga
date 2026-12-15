@@ -106,7 +106,7 @@ export const LOCATIONS: readonly Location[] = [
     chapter: 'ch2',
     ward: 'brinehook',
     name: 'The Customs House',
-    blurb: 'Three customs gates, run by Grell. Everything leaving the docks is checked here.',
+    blurb: 'Two customs gates, run by Grell. Everything leaving the docks is checked here.',
     mapPos: { x: 512, y: 202 },
     discoveredBy: { type: 'objective', objective: 'ch2-tidegate-rules' },
     objectives: ['ch2-tidegate', 'ch2-grell'],

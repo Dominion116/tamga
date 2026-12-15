@@ -26,7 +26,7 @@ const NPC_DELAY = 900;
 const OUTCOME_WORDS: Record<GateOutcome, string> = { waved: 'Let through', tolled: 'Fee paid', honest: 'Label true', lied: 'Caught' };
 
 /**
- * The Tidegate (PRD §5.11 Board 2, story bible Chapter 2): three gates, a crate packed in secret
+ * The Tidegate (PRD §5.11 Board 2, story bible Chapter 2): two gates, a crate packed in secret
  * at each, a public slate, and Grell's call. Two press pieces must get through. Losing starts the
  * gates again, with the pieces back in Wren's hands.
  */
@@ -190,7 +190,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
     onFinish(table.result === 'won', {
       game: 'tidegate',
       table: table.id,
-      outcome: `${table.piecesThrough} of ${table.piecesNeeded} machine parts through · fines ${table.fines} · payments ${table.compensation}`,
+      outcome: `${table.piecesThrough} of ${table.piecesNeeded} machine ${table.piecesNeeded === 1 ? 'part' : 'parts'} through · fines ${table.fines} · payments ${table.compensation}`,
       reveals: txs.map((tx) => ({ txHash: tx.hash, label: tx.label })),
       mock: txs.some((tx) => tx.mock) || undefined,
     });
@@ -206,7 +206,7 @@ function TidegateTable({ withFriend, onFinish, onRetry, onInvite, onGrell }: Tab
         <span className={styles.stat}>You have: {wax} {wax === 1 ? 'coin' : 'coins'}</span>
       </div>
 
-      <ol className={styles.gates} aria-label="The three gates">
+      <ol className={styles.gates} aria-label="The two gates">
         {Array.from({ length: GATES }, (_, i) => {
           const outcome = table.outcomes[i];
           const declared = table.declarations[i];
