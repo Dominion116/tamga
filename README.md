@@ -79,6 +79,12 @@ single fact its rules say everyone must see. (The Prologue teaches the idea with
 | Every balance | **Wax** is an ERC-7984 confidential token (OpenZeppelin Confidential Contracts), so balances are encrypted. The faucet drips it. |
 
 The plain-language story never says "FHE": sealing, a private look and a reveal are the three verbs.
+
+> [!NOTE]
+> **Games take a few minutes.** Every sealed move is a real transaction on Sepolia, and each reveal waits for Zama's
+> network to decrypt it, so a step takes about 20 to 30 seconds. Chance is drawn on-chain too, so no two games last the
+> same time. Each game's rules card says what is random and how long to allow, before you start.
+
 **Technical details** under each board shows the real calls, and each reveal ends with a VERIFIED
 stamp and a transaction link. See [How to verify a reveal](#how-to-verify-a-reveal).
 
@@ -103,6 +109,12 @@ burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
 
 **Why it has to be sealed.** If anyone could see the wick, they would wait for the last turn and steal the pot.
 
+**What is random.** How long the wick is, and how much each turn burns, are chosen at random by the Moon Well, the
+game's random draw. Nobody picks them, not even the game.
+
+**How long it takes.** You never know how long the wick is, so you do not know how long the game will last. It may end
+in a few turns or take many. Each turn waits for the network, about 20 to 30 seconds, so allow 5 to 10 minutes.
+
 ### Chapter II · The Tidegates (`Tidegate.sol`)
 
 ![The Tidegates, two gates and one part to get through, live on Sepolia](docs/screenshots/tidegate-board.png)
@@ -125,6 +137,12 @@ he makes it.
   (`FHE.add`) stay sealed until the last gate, when only the total is unsealed.
 
 **Why it has to be sealed.** You cannot bluff if the inspector can see inside the crate.
+
+**What is random.** Grell's decision at each gate is drawn at random, in secret, before you pack your crate. His ear
+twitch is a hint that is right 3 times out of 4, so it is not a promise.
+
+**How long it takes.** There are 2 gates, and every step waits for the network, about 20 to 30 seconds. Your first move
+can take longer while the sealing tools load. Allow 5 to 10 minutes.
 
 ### Chapter III · The Gift Ring (`GiftRing.sol`)
 
@@ -149,6 +167,12 @@ theirs. A right guess scores a point, and so does a giver nobody guessed. Then t
   denial, shown in the story.
 
 **Why it has to be sealed.** A surprise only works if nobody knows.
+
+**What is random.** Who gives to whom is shuffled at random by the Moon Well. The other seven people's gifts and guesses
+are random too.
+
+**How long it takes.** The shuffle takes four steps on the network, and the game has two sittings: tonight, and tomorrow
+morning. Each step takes about 20 to 30 seconds, so allow 10 to 15 minutes in all (the morning sitting is about 5 of them).
 
 ### Under all of them: Wax and the shared base
 
