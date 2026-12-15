@@ -16,6 +16,12 @@ export function RulesCard({ rules }: { rules: GameRules }) {
       <p>
         <strong>What stays hidden:</strong> {rules.hidden}
       </p>
+      <p>
+        <strong>What is random:</strong> {rules.random}
+      </p>
+      <p>
+        <strong>How long it takes:</strong> {rules.time}
+      </p>
     </div>
   );
 }

@@ -109,6 +109,12 @@ const gameParts: Part[] = CHAPTERS.flatMap((chapter) =>
           <p>
             <strong>Why it has to:</strong> {WHY[game]}
           </p>
+          <p>
+            <strong>What is random:</strong> {rules.random}
+          </p>
+          <p>
+            <strong>How long it takes:</strong> {rules.time}
+          </p>
           {game === 'giftRing' && (
             <>
               <p>
