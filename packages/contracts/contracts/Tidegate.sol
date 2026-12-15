@@ -5,7 +5,7 @@ import {FHE, ebool, euint8, externalEbool} from "@fhevm/solidity/lib/FHE.sol";
 import {SealedTable} from "./SealedTable.sol";
 
 /// @title The Tidegate (Chapter II)
-/// @notice Three gates. At each, the smuggler packs a crate in secret (does it hide a piece?) and
+/// @notice Two gates. At each, the smuggler packs a crate in secret (does it hide a piece?) and
 ///         declares it on a public slate. The inspector waves it on, asks a toll, or inspects; an
 ///         inspection unseals one bit, whether the crate holds a piece. A caught crate ends the run
 ///         with a fine; an honest crate inspected is paid compensation. How many pieces got through
@@ -14,8 +14,8 @@ import {SealedTable} from "./SealedTable.sol";
 ///      packed, against a public threshold that rises as pieces get through) or a Friend who chooses
 ///      in the open. Grell's ear twitch is a public tell, right three times in four.
 contract Tidegate is SealedTable {
-    uint8 public constant GATES = 3;
-    uint8 public constant PIECES_NEEDED = 2;
+    uint8 public constant GATES = 2;
+    uint8 public constant PIECES_NEEDED = 1;
     uint8 public constant FINE = 3;
     uint8 public constant COMPENSATION = 2;
     uint8 public constant TOLL = 2;

@@ -51,7 +51,7 @@ export const CHAPTERS: readonly Chapter[] = [
     id: 'ch2',
     number: 2,
     title: 'Brinehook Docks',
-    description: 'Smuggle Tamsin’s seal machine past three customs gates.',
+    description: 'Smuggle Tamsin’s seal machine past two customs gates.',
     summary:
       'Customs Master Grell could check your labels without seeing inside your crates, and he stood up to Silas Crane. Captain Marrow opened the second seal: the fake coins came from inside the mint.',
     theme: 'Proving something without showing it',

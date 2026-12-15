@@ -2,7 +2,7 @@ import type { GateCall, GateOutcome, Goods, TidegateState } from '../engine';
 import type { MockRules, MockTable } from './core';
 
 /*
- * The Tidegate on the MockEngine (PRD §8, story bible Chapter 2). Three gates. At each, Wren packs
+ * The Tidegate on the MockEngine (PRD §8, story bible Chapter 2). Two gates. At each, Wren packs
  * a crate in secret and declares it on a public slate; the inspector waves it on, asks a toll, or
  * inspects. An inspection unseals one bit: whether the crate matches its declaration. A caught
  * liar loses the crate and pays a fine; an honest crate inspected is paid compensation.
@@ -12,8 +12,8 @@ import type { MockRules, MockTable } from './core';
  * His ear twitch is a public tell, right three times in four.
  */
 
-export const GATES = 3;
-export const PIECES_NEEDED = 2;
+export const GATES = 2;
+export const PIECES_NEEDED = 1;
 export const FINE = 3;
 export const COMPENSATION = 2;
 export const TOLL = 2;
@@ -161,7 +161,7 @@ export const tidegateRules: MockRules<'tidegate', GateSecret> = {
     const tx = table.tx('The gates are settled and checked', 'settle(revealId, cleartexts, proof)');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} machine parts got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
+      value: `${s.piecesThrough} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx,
     };
   },

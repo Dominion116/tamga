@@ -99,7 +99,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
     compensation: 0,
     tolls: 0,
     piecesThrough: 0,
-    piecesNeeded: 2,
+    piecesNeeded: 1,
     result: null,
   }),
 
@@ -222,7 +222,7 @@ export const tidegateChain: ChainRules<'tidegate', GateLocal> = {
     if (s.phase !== 'done' || !local.proof) throw new Error('The gates are not finished');
     return {
       label: 'The Tidegates',
-      value: `${s.piecesThrough} of ${s.piecesNeeded} machine parts got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
+      value: `${s.piecesThrough} of ${s.piecesNeeded} machine ${s.piecesNeeded === 1 ? 'part' : 'parts'} got through. You paid ${s.fines} coins in fines and received ${s.compensation}`,
       tx: local.proof,
     };
   },

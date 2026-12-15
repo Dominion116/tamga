@@ -100,9 +100,9 @@ export function FriendSeat({ onClose }: OverlayProps) {
         ) : (
           <>
             <p className={styles.kicker}>
-              {seat.host}is trying to get two hidden machine parts past you. Catch a crate with a false label to win.
+              {seat.host}is trying to get a hidden machine part past you. Catch a crate with a false label to win.
             </p>
-            <ol className={styles.gates} aria-label="The three gates">
+            <ol className={styles.gates} aria-label="The two gates">
               {[0, 1, 2].map((i) => {
                 const outcome = view.outcomes[i];
                 const declared = view.declarations[i];

@@ -107,7 +107,7 @@ burns (`FHE.randEuint8(64) + 1`). Both are encrypted and live only on chain.
 
 ![The Tidegates, a crate sealed and checked by Grell](docs/screenshots/tidegate-board.png)
 
-**The game.** You smuggle two machine parts past three customs gates. At each gate you pack a crate in
+**The game.** You smuggle a machine part past two customs gates. At each gate you pack a crate in
 secret (a part inside, or not) and write a label on it, which may be a lie. Grell the inspector waves
 you through, asks for a toll, or opens the crate. A false label that is checked costs you; an honest
 one that is checked pays you. Grell's ear twitches when he plans to check, right three times in four.

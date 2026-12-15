@@ -98,7 +98,7 @@ export const CH2_SCENES: readonly Scene[] = [
       },
       gates: {
         speaker: 'silas',
-        text: 'You have a problem. There are three gates between you and the river. At each one, Customs Master Grell can let you pass, ask for a fee or inspect your crate.',
+        text: 'You have a problem. There are two gates between you and the river. At each one, Customs Master Grell can let you pass, ask for a fee or inspect your crate.',
         next: 'offer',
       },
       offer: {
@@ -114,7 +114,7 @@ export const CH2_SCENES: readonly Scene[] = [
       know: { speaker: 'silas', portrait: 'smile', text: 'I read every public record before anyone else does. That’s my job. If you know first, my dear, you win.', next: 'noted' },
       noted: {
         speaker: 'ledger',
-        text: 'He does not know what is in the crate, and it bothers him. Good. The Customs House is next. We must pass all three gates.',
+        text: 'He does not know what is in the crate, and it bothers him. Good. The Customs House is next. We must pass both gates.',
         effects: [{ type: 'objective', objective: 'ch2-tidegate-rules' }],
       },
     },
@@ -169,7 +169,7 @@ export const CH2_SCENES: readonly Scene[] = [
         text: 'One question. Fair enough. If the label is false, I take the crate and you pay a fine. If it’s true, I pay you for wasting your time.',
         next: 'ears',
       },
-      ears: { speaker: 'ledger', text: 'Wren, a quiet word. We must get two machine parts through three gates. Hide one when he is not likely to inspect. His ear usually twitches when he is.', next: 'go' },
+      ears: { speaker: 'ledger', text: 'Wren, a quiet word. We must get one machine part through two gates. Hide it when he is not likely to inspect. His ear usually twitches when he is.', next: 'go' },
       go: {
         speaker: 'grell',
         portrait: 'stern',
@@ -216,7 +216,7 @@ export const CH2_SCENES: readonly Scene[] = [
     participants: ['marrow', 'ledger'],
     start: 'done',
     nodes: {
-      done: { speaker: 'marrow', portrait: 'smile', text: 'You got through all three gates, and Grell stood up to Silas! I wish I’d seen it.', next: 'letter' },
+      done: { speaker: 'marrow', portrait: 'smile', text: 'You got through both gates, and Grell stood up to Silas! I wish I’d seen it.', next: 'letter' },
       letter: { speaker: 'marrow', text: 'Give me Tamsin’s letter. She trusted me with the second seal.', next: 'opens' },
       opens: {
         speaker: 'narrator',

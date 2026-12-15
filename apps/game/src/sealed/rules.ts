@@ -33,7 +33,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
     time: 'You never know how long the wick is, so you do not know how long the game will last. It may end in a few turns or take many. Each turn waits for the network, about 20 to 30 seconds, so allow 5 to 10 minutes.',
   },
   tidegate: {
-    goal: 'Get 2 machine parts through 3 customs gates.',
+    goal: 'Get a machine part through 2 customs gates.',
     steps: [
       'At each gate, write a label for your crate and choose whether to hide a machine part inside.',
       `The inspector lets you pass, asks for ${TOLL} coins, or checks whether your label is true.`,
@@ -43,7 +43,7 @@ export const GAME_RULES: Record<GameId, GameRules> = {
     ],
     hidden: 'What is inside your crates. The inspector only learns whether the label is true or false.',
     random: 'Grell’s decision at each gate is drawn at random, in secret, before you pack your crate. His ear twitch is a hint that is right 3 times out of 4, so it is not a promise.',
-    time: 'There are 3 gates, and every step waits for the network, about 20 to 30 seconds. Your first move can take longer while the sealing tools load. Allow 5 to 10 minutes.',
+    time: 'There are 2 gates, and every step waits for the network, about 20 to 30 seconds. Your first move can take longer while the sealing tools load. Allow 5 to 10 minutes.',
   },
   granary: {
     goal: 'Make the village’s food last 5 nights, and keep your own home fed.',
